@@ -744,8 +744,8 @@
     </main>
 
     <!-- Footer -->
-    <footer class="max-w-7xl mx-auto px-4 py-4 text-center text-xs text-sky-800/70 font-medium" id="teacher-footer-school-name">
-      Trường THCS An Nhơn • Tác giả: Nguyễn Phi Hùng (Zalo: 0938750424)
+    <footer class="max-w-7xl mx-auto px-4 py-4 text-center text-xs sm:text-sm font-bold text-slate-700" id="teacher-footer-school-name">
+      Tác giả: Nguyễn Phi Hùng (Zalo: 0938750424)
     </footer>
   </div>
 
@@ -8432,7 +8432,7 @@ function handleGetAllGdtcData() {
 
       const teacherFooter = document.getElementById('teacher-footer-school-name');
       if (teacherFooter) {
-        teacherFooter.innerHTML = `${escapeHtml(schoolName)} • Tác giả: Nguyễn Phi Hùng (Zalo: 0938750424)`;
+        teacherFooter.innerHTML = `Tác giả: Nguyễn Phi Hùng (Zalo: 0938750424)`;
       }
 
       const adminFooter = document.getElementById('admin-footer-school-name');
