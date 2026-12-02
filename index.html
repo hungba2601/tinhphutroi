@@ -1297,11 +1297,11 @@
                 <span id="btn-hn-global-lock-text">Khóa Kê Khai Toàn Trường</span>
               </button>
 
-              <!-- Nút 2: Xuất PDF Thống Kê -->
+              <!-- Nút 2: Xuất PDF Báo Cáo -->
               <button type="button" onclick="exportHoaNhapTeachersStatusPdf()" id="btn-hn-export-teachers-pdf"
                 class="px-3.5 py-2 bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-700 hover:to-red-800 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-2">
                 <i class="fa-solid fa-file-pdf text-rose-200 text-sm"></i>
-                <span>Xuất PDF Thống Kê</span>
+                <span>Xuất PDF Báo Cáo</span>
               </button>
 
               <!-- Nút 3: Xuất Excel Thống Kê -->
@@ -19469,6 +19469,7 @@ function handleGetAllGdtcData() {
       const sem = targetSem || hoaNhapActiveSem;
       currentHoaNhapPdfTeacher = teacher;
       currentHoaNhapPdfSem = sem;
+      currentHoaNhapPdfFileName = null;
       let store = {};
 
       if (targetTeacher) {
@@ -19688,6 +19689,7 @@ function handleGetAllGdtcData() {
 
     let currentHoaNhapPdfTeacher = null;
     let currentHoaNhapPdfSem = null;
+    let currentHoaNhapPdfFileName = null;
 
     function downloadHoaNhapPdf() {
       const paper = document.getElementById('hoanhap-pdf-paper');
@@ -19709,8 +19711,8 @@ function handleGetAllGdtcData() {
 
       const targetTeacher = currentHoaNhapPdfTeacher || currentUser;
       const sem = currentHoaNhapPdfSem || hoaNhapActiveSem;
-      let filename = `Phieu_Day_Hoa_Nhap_${getSchoolFilenameSlug('_')}_${(targetTeacher.tenGv || 'GiaoVien').replace(/\s+/g, '_')}.pdf`;
-      if (!currentHoaNhapPdfTeacher) {
+      let filename = currentHoaNhapPdfFileName || `Phieu_Day_Hoa_Nhap_${getSchoolFilenameSlug('_')}_${(targetTeacher.tenGv || 'GiaoVien').replace(/\s+/g, '_')}.pdf`;
+      if (!currentHoaNhapPdfFileName && !currentHoaNhapPdfTeacher) {
         filename = `Tong_Hop_Tiet_Day_Hoa_Nhap_${getSchoolFilenameSlug('_')}_${sem}.pdf`;
       }
 
@@ -21479,6 +21481,7 @@ function handleGetAllGdtcData() {
       const sem = hoaNhapAdminActiveSem;
       currentHoaNhapPdfTeacher = null;
       currentHoaNhapPdfSem = sem;
+      currentHoaNhapPdfFileName = null;
       const semLabel = sem === 'hk1' ? 'HỌC KỲ 1 (18 TUẦN THỰC HỌC)' : (sem === 'hk2' ? 'HỌC KỲ 2 (17 TUẦN THỰC HỌC)' : 'CẢ NĂM HỌC');
 
       const modal = document.getElementById('modal-pdf-hoanhap');
@@ -21646,13 +21649,13 @@ function handleGetAllGdtcData() {
               <h1 class="text-xs sm:text-sm font-black uppercase text-slate-900 leading-tight">
                 BẢNG TỔNG HỢP SỐ TIẾT DẠY HỌC SINH KHUYẾT TẬT HỌC HÒA NHẬP TOÀN TRƯỜNG
               </h1>
-              <p class="text-[11px] font-bold text-indigo-800 mt-0.5">${semLabel}${gradeTitleNote} - NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}</p>
+              <p class="text-[11px] font-bold text-indigo-800 mt-0.5">${semLabel}${filterTitleNote} - NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}</p>
             </div>
           </div>
         ` : `
           <div class="mb-1.5 flex items-center justify-between border-b border-slate-300 pb-0.5 text-[9.5px]">
             <span class="font-bold uppercase text-slate-700">${getCurrentSchoolName()}</span>
-            <span class="font-black text-indigo-900 uppercase">BẢNG TỔNG HỢP SỐ TIẾT DẠY HÒA NHẬP TOÀN TRƯỜNG (${semLabel}${gradeTitleNote}) - Tiếp theo</span>
+            <span class="font-black text-indigo-900 uppercase">BẢNG TỔNG HỢP SỐ TIẾT DẠY HÒA NHẬP TOÀN TRƯỜNG (${semLabel}${filterTitleNote}) - Tiếp theo</span>
           </div>
         `;
 
@@ -21678,6 +21681,7 @@ function handleGetAllGdtcData() {
       });
 
       paper.innerHTML = fullDocHtml;
+      if (paper.parentElement) paper.parentElement.scrollTop = 0;
       modal.classList.remove('hidden');
     }
     function exportHoaNhapTeachersStatusPdf() {
@@ -21705,35 +21709,29 @@ function handleGetAllGdtcData() {
         return;
       }
 
+      const modal = document.getElementById('modal-pdf-hoanhap');
+      const paper = document.getElementById('hoanhap-pdf-paper');
+      const titleEl = document.getElementById('pdf-hn-modal-title');
+      if (!modal || !paper) return;
+
       const now = new Date();
       const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const todayDay = String(now.getDate()).padStart(2, '0');
+      const todayMonth = String(now.getMonth() + 1).padStart(2, '0');
+      const todayYear = now.getFullYear();
+
       const totalGv = list.length;
       const hnGvCount = list.filter(t => getTeacherHoaNhapStats(t).hasHnClasses).length;
       const declaredCount = list.filter(t => getTeacherHoaNhapStats(t).isDeclared).length;
 
-      let rowsHtml = "";
-      list.forEach((t, idx) => {
+      let sumHk1 = 0, sumHk2 = 0, sumYear = 0, totalHnClassesCount = 0;
+      list.forEach(t => {
         const stats = getTeacherHoaNhapStats(t);
-        const tClasses = parseTeacherLopDay(t.lopDay || '');
-        const displayClasses = formatTeacherClassesSummary(tClasses) || tClasses.join(", ") || "--";
-        const hnClassesText = stats.hnClassesList.join(", ") || "--";
-        const statusText = stats.isDeclared ? "Đã kê khai" : "Chưa kê khai";
-
-        rowsHtml += `
-          <tr class="border-b border-slate-300 text-center">
-            <td class="py-1 px-1 border border-slate-300 font-bold">${idx + 1}</td>
-            <td class="py-1 px-1.5 border border-slate-300 text-left font-mono text-[10px]">${escapeHtml(t.taiKhoan || '--')}</td>
-            <td class="py-1 px-2 border border-slate-300 text-left font-bold text-slate-800">${escapeHtml(t.tenGv || '--')}</td>
-            <td class="py-1 px-1 border border-slate-300">${escapeHtml(getHoaNhapDisplaySubjectText(stats.store, t, 'Tin học'))}</td>
-            <td class="py-1 px-1.5 border border-slate-300 text-left text-[9.5px]">${escapeHtml(displayClasses)}</td>
-            <td class="py-1 px-1.5 border border-slate-300 text-center text-[9.5px] font-bold text-indigo-900">${escapeHtml(hnClassesText)}</td>
-            <td class="py-1 px-1 border border-slate-300 font-bold">${stats.hnClassesList.length || 0}</td>
-            <td class="py-1 px-1 border border-slate-300 ${stats.isDeclared ? 'font-bold text-emerald-800' : 'text-slate-400'}">${statusText}</td>
-            <td class="py-1 px-1 border border-slate-300 font-bold text-slate-800">${stats.hk1Total > 0 ? formatNumber(stats.hk1Total) : '--'}</td>
-            <td class="py-1 px-1 border border-slate-300 font-bold text-slate-800">${stats.hk2Total > 0 ? formatNumber(stats.hk2Total) : '--'}</td>
-            <td class="py-1 px-1 border border-slate-300 font-black text-purple-950 bg-purple-50/50">${stats.yearTotal > 0 ? formatNumber(stats.yearTotal) : '--'}</td>
-          </tr>
-        `;
+        totalHnClassesCount += stats.hnClassesList.length || 0;
+        sumHk1 += stats.hk1Total || 0;
+        sumHk2 += stats.hk2Total || 0;
+        sumYear += stats.yearTotal || 0;
       });
 
       let filterTitleNote = "";
@@ -21749,88 +21747,164 @@ function handleGetAllGdtcData() {
         filterTitleNote = " - GIÁO VIÊN ĐÃ KÊ KHAI KHÔNG CÓ HS HÒA NHẬP";
       }
 
-      const pdfContainer = document.createElement('div');
-      pdfContainer.className = "bg-white p-6 text-slate-900 text-xs";
-      pdfContainer.style.width = "100%";
-      pdfContainer.innerHTML = `
-        <div class="mb-3">
-          <div class="text-left inline-block text-center">
-            <p class="font-bold text-[11px] uppercase tracking-wider text-slate-700">${getCurrentSchoolWard()}</p>
-            <p class="font-bold text-[11px] uppercase tracking-wider text-slate-900 mt-0.5">${getCurrentSchoolName()}</p>
-            <div class="w-24 h-[1px] bg-slate-400 mx-auto my-1"></div>
-          </div>
-          <div class="text-center mt-2">
-            <h1 class="text-base font-black uppercase text-slate-900 leading-tight">
-              BÁO CÁO THỐNG KÊ TÌNH HÌNH KÊ KHAI TIẾT DẠY HÒA NHẬP${filterTitleNote}
-            </h1>
-            <p class="text-xs font-bold text-indigo-800 mt-0.5">
-              Năm học ${escapeHtml(getCurrentSchoolYear())} • Danh Sách Toàn Trường • Ngày lập: ${dateStr}
-            </p>
-            <p class="text-[11px] text-slate-500 mt-0.5">
-              Tổng số giáo viên: <strong>${totalGv}</strong> | GV có lớp hòa nhập: <strong>${hnGvCount}</strong> | Đã kê khai: <strong>${declaredCount}/${totalGv}</strong>
-            </p>
-          </div>
-        </div>
+      currentHoaNhapPdfTeacher = null;
+      currentHoaNhapPdfSem = 'teachers_status';
+      currentHoaNhapPdfFileName = `Thong_Ke_Giao_Vien_Hoa_Nhap_${getSchoolFilenameSlug('_')}_${todayYear}${todayMonth}${todayDay}.pdf`;
 
-        <table class="w-full border-collapse border border-slate-400 text-center text-[10px] mb-3" style="table-layout: fixed; width: 100%;">
-          <thead>
-            <tr class="bg-slate-100 font-bold text-slate-800 border-b border-slate-300">
-              <th style="width: 4%;" class="py-1.5 px-0.5 border border-slate-300">STT</th>
-              <th style="width: 11%;" class="py-1.5 px-1 border border-slate-300 text-left">Tài khoản</th>
-              <th style="width: 18%;" class="py-1.5 px-1.5 border border-slate-300 text-left">Tên Giáo Viên</th>
-              <th style="width: 8%;" class="py-1.5 px-0.5 border border-slate-300">Môn dạy</th>
-              <th style="width: 16%;" class="py-1.5 px-1 border border-slate-300 text-left">Lớp dạy</th>
-              <th style="width: 14%;" class="py-1.5 px-1 border border-slate-300">Lớp có HS HN</th>
-              <th style="width: 6%;" class="py-1.5 px-0.5 border border-slate-300">Số lớp</th>
-              <th style="width: 9%;" class="py-1.5 px-0.5 border border-slate-300">Trạng thái</th>
-              <th style="width: 5%;" class="py-1.5 px-0.5 border border-slate-300">HK1</th>
-              <th style="width: 5%;" class="py-1.5 px-0.5 border border-slate-300">HK2</th>
-              <th style="width: 6%;" class="py-1.5 px-0.5 border border-slate-300 bg-slate-200/70 font-black">Cả năm</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHtml}
-          </tbody>
-        </table>
+      if (titleEl) {
+        titleEl.textContent = `Báo Cáo Thống Kê Tình Hình Kê Khai Tiết Dạy Hòa Nhập${filterTitleNote}`;
+      }
 
-        <div class="grid grid-cols-2 gap-4 text-center mt-4 text-xs">
-          <div>
-            <p class="italic text-[11px] text-slate-600">Ngày ...... tháng ...... năm ${now.getFullYear()}</p>
-            <p class="font-bold uppercase text-slate-800 mt-1">Người lập biểu</p>
-            <p class="italic text-[11px] text-slate-500 mb-12">(Ký và ghi rõ họ tên)</p>
-            <p class="font-bold text-slate-900">${escapeHtml(currentUser.tenGv || '')}</p>
-          </div>
-          <div>
-            <p class="italic text-[11px] text-slate-600">Ngày ...... tháng ...... năm ${now.getFullYear()}</p>
-            <p class="font-bold uppercase text-slate-800 mt-1">Ban Giám Hiệu</p>
-            <p class="italic text-[11px] text-slate-500 mb-12">(Duyệt)</p>
+      const pages = paginateTeachersForPortraitPdf(list.length);
+      const totalPages = pages.length;
+
+      const tableTheadHtml = `
+        <thead>
+          <tr class="bg-slate-100 font-bold text-slate-800 border-b border-slate-300 text-[8.5px]">
+            <th style="width: 4%;" class="py-1 px-0.5 border border-slate-300 text-center">STT</th>
+            <th style="width: 11%;" class="py-1 px-1 border border-slate-300 text-left">Tài khoản</th>
+            <th style="width: 17%;" class="py-1 px-1 border border-slate-300 text-left">Tên Giáo Viên</th>
+            <th style="width: 9%;" class="py-1 px-0.5 border border-slate-300 text-center">Môn dạy</th>
+            <th style="width: 16%;" class="py-1 px-1 border border-slate-300 text-left">Lớp dạy</th>
+            <th style="width: 14%;" class="py-1 px-1 border border-slate-300 text-center">Lớp có HS HN</th>
+            <th style="width: 5.5%;" class="py-1 px-0.5 border border-slate-300 text-center">Số lớp</th>
+            <th style="width: 8.5%;" class="py-1 px-0.5 border border-slate-300 text-center">Trạng thái</th>
+            <th style="width: 5%;" class="py-1 px-0.5 border border-slate-300 text-center">HK1</th>
+            <th style="width: 5%;" class="py-1 px-0.5 border border-slate-300 text-center">HK2</th>
+            <th style="width: 5%;" class="py-1 px-0.5 border border-slate-300 bg-slate-200/70 font-black text-center">Cả năm</th>
+          </tr>
+        </thead>
+      `;
+
+      const tableTfootHtml = `
+        <tfoot>
+          <tr class="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-400 text-[8.5px]">
+            <td colspan="6" class="py-1 px-1.5 border border-slate-300 text-left uppercase">
+              TỔNG CỘNG (${totalGv} GIÁO VIÊN)
+            </td>
+            <td class="py-1 px-0.5 border border-slate-300 text-center">${totalHnClassesCount}</td>
+            <td class="py-1 px-0.5 border border-slate-300 text-center text-emerald-800">${declaredCount}/${totalGv}</td>
+            <td class="py-1 px-0.5 border border-slate-300 text-center">${formatNumber(sumHk1)}</td>
+            <td class="py-1 px-0.5 border border-slate-300 text-center">${formatNumber(sumHk2)}</td>
+            <td class="py-1 px-0.5 border border-slate-300 text-center bg-slate-200">${formatNumber(sumYear)}</td>
+          </tr>
+        </tfoot>
+      `;
+
+      const signatureHtml = `
+        <div class="mt-3 pt-1" style="page-break-inside: avoid;">
+          <div class="grid grid-cols-2 gap-4 text-center text-xs">
+            <div>
+              <p class="italic text-[10px] text-slate-600">Ngày ...... tháng ...... năm ${todayYear}</p>
+              <p class="font-bold uppercase text-slate-800 mt-0.5">Phó hiệu trưởng / Hiệu trưởng</p>
+              <p class="italic text-[9.5px] text-slate-500">(Duyệt và ký xác nhận)</p>
+            </div>
+            <div>
+              <p class="italic text-[10px] text-slate-600">Ngày ${todayDay} tháng ${todayMonth} năm ${todayYear}</p>
+              <p class="font-bold uppercase text-slate-800 mt-0.5">Người lập biểu</p>
+              <p class="italic text-[9.5px] text-slate-500 mb-8">(Ký và ghi rõ họ tên)</p>
+              <p class="font-bold text-slate-900 text-[11px]">${escapeHtml(currentUser.tenGv || '')}</p>
+            </div>
           </div>
         </div>
       `;
 
-      document.body.appendChild(pdfContainer);
+      let fullDocHtml = "";
 
-      const opt = {
-        margin: [8, 8, 8, 8],
-        filename: `Thong_Ke_Giao_Vien_Hoa_Nhap_${getSchoolFilenameSlug('_')}_${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-      };
+      pages.forEach((pageInfo) => {
+        const pageTeachers = list.slice(pageInfo.start, pageInfo.end);
+        let rowsHtml = "";
 
-      showToast("Đang tạo tệp PDF thống kê...", "info");
-      if (typeof html2pdf !== 'undefined') {
-        html2pdf().set(opt).from(pdfContainer).save().then(() => {
-          document.body.removeChild(pdfContainer);
-          showToast("Đã xuất file PDF thống kê thành công!", "success");
-        }).catch(err => {
-          document.body.removeChild(pdfContainer);
-          showToast("Lỗi xuất PDF: " + err.message, "error");
+        pageTeachers.forEach((t, localIdx) => {
+          const globalIdx = pageInfo.start + localIdx + 1;
+          const stats = getTeacherHoaNhapStats(t);
+          const tClasses = parseTeacherLopDay(t.lopDay || '');
+          const displayClasses = formatTeacherClassesSummary(tClasses) || tClasses.join(", ") || "--";
+          const hnClassesText = stats.hnClassesList.join(", ") || "--";
+          const statusText = stats.isDeclared ? "Đã kê khai" : "Chưa kê khai";
+          const bgCol = localIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
+
+          rowsHtml += `
+            <tr class="border-b border-slate-300 text-center text-[8.5px]" style="background-color: ${bgCol}; page-break-inside: avoid;">
+              <td class="py-1 px-0.5 border border-slate-300 font-bold">${globalIdx}</td>
+              <td class="py-1 px-1 border border-slate-300 text-left font-mono text-[8.5px]">${escapeHtml(normalizeUsername(t.taiKhoan || '--'))}</td>
+              <td class="py-1 px-1 border border-slate-300 text-left font-bold text-slate-800">${escapeHtml(t.tenGv || '--')}</td>
+              <td class="py-1 px-0.5 border border-slate-300">${escapeHtml(getHoaNhapDisplaySubjectText(stats.store, t, 'Tin học'))}</td>
+              <td class="py-1 px-1 border border-slate-300 text-left text-[8px]">${escapeHtml(displayClasses)}</td>
+              <td class="py-1 px-1 border border-slate-300 text-center text-[8px] font-bold text-indigo-900">${escapeHtml(hnClassesText)}</td>
+              <td class="py-1 px-0.5 border border-slate-300 font-bold">${stats.hnClassesList.length || 0}</td>
+              <td class="py-1 px-0.5 border border-slate-300 ${stats.isDeclared ? 'font-bold text-emerald-800' : 'text-slate-400'}">${statusText}</td>
+              <td class="py-1 px-0.5 border border-slate-300 font-bold text-slate-800">${stats.hk1Total > 0 ? formatNumber(stats.hk1Total) : '--'}</td>
+              <td class="py-1 px-0.5 border border-slate-300 font-bold text-slate-800">${stats.hk2Total > 0 ? formatNumber(stats.hk2Total) : '--'}</td>
+              <td class="py-1 px-0.5 border border-slate-300 font-black text-purple-950 bg-purple-50/50">${stats.yearTotal > 0 ? formatNumber(stats.yearTotal) : '--'}</td>
+            </tr>
+          `;
         });
-      } else {
-        window.print();
-        document.body.removeChild(pdfContainer);
-      }
+
+        const pageHeaderHtml = pageInfo.isFirst ? `
+          <div class="mb-2">
+            <table style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 6px;">
+              <tr>
+                <td style="width: 48%; text-align: center; border: none; vertical-align: top; padding: 0;">
+                  <div style="font-size: 9.5px; font-weight: bold; text-transform: uppercase; color: #334155;">${getCurrentSchoolWard()}</div>
+                  <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: #0f172a; margin-top: 1px;">${getCurrentSchoolName()}</div>
+                  <div style="width: 80px; height: 1px; background: #64748b; margin: 3px auto 0;"></div>
+                </td>
+                <td style="width: 4%; border: none;"></td>
+                <td style="width: 48%; text-align: center; border: none; vertical-align: top; padding: 0;">
+                  <div style="font-size: 9.5px; font-weight: bold; text-transform: uppercase; color: #334155;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                  <div style="font-size: 10px; font-weight: bold; color: #0f172a; margin-top: 1px;">Độc lập - Tự do - Hạnh phúc</div>
+                  <div style="width: 90px; height: 1px; background: #64748b; margin: 3px auto 0;"></div>
+                </td>
+              </tr>
+            </table>
+            <div class="text-center mt-1">
+              <h1 class="text-xs sm:text-sm font-black uppercase text-slate-900 leading-tight">
+                BÁO CÁO THỐNG KÊ TÌNH HÌNH KÊ KHAI TIẾT DẠY HÒA NHẬP${escapeHtml(filterTitleNote)}
+              </h1>
+              <p class="text-[10.5px] font-bold text-indigo-800 mt-0.5">
+                NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} • Thời gian xuất: ${dateStr} ${timeStr}
+              </p>
+              <div class="flex justify-center gap-3 mt-1 text-[9.5px] font-semibold text-indigo-900 bg-indigo-50/70 py-1 px-2 rounded-md border border-indigo-200">
+                <span>Tổng số: <b>${totalGv} GV</b></span>
+                <span>•</span>
+                <span>GV có HS hòa nhập: <b>${hnGvCount} GV</b></span>
+                <span>•</span>
+                <span>Đã kê khai: <b>${declaredCount}/${totalGv} GV</b></span>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div class="mb-1.5 flex items-center justify-between border-b border-slate-300 pb-0.5 text-[9.5px]">
+            <span class="font-bold uppercase text-slate-700">${getCurrentSchoolName()}</span>
+            <span class="font-black text-indigo-900 uppercase">BÁO CÁO THỐNG KÊ TIẾT DẠY HÒA NHẬP (Tiếp theo)</span>
+          </div>
+        `;
+
+        fullDocHtml += `
+          <div class="pdf-page-portrait ${pageInfo.isLast ? 'pdf-last-page' : ''}" style="background: #ffffff; padding: 2px 2px; margin-bottom: ${pageInfo.isLast ? '0' : '20px'}; box-sizing: border-box; page-break-inside: avoid; page-break-after: ${pageInfo.isLast ? 'avoid' : 'always'};">
+            ${pageHeaderHtml}
+
+            <table class="w-full border-collapse border border-slate-400 text-center text-[8.5px] mb-1.5" style="table-layout: fixed; width: 100%;">
+              ${tableTheadHtml}
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+              ${pageInfo.isLast ? tableTfootHtml : ''}
+            </table>
+
+            ${pageInfo.isLast ? signatureHtml : ''}
+
+            <div style="margin-top: 4px; text-align: right; font-size: 8px; color: #64748b; font-style: italic;">
+              Hệ thống Quản lý Tiết vượt ${getCurrentSchoolName()} • Trang ${pageInfo.pageNum} / ${totalPages}
+            </div>
+          </div>
+        `;
+      });
+
+      paper.innerHTML = fullDocHtml;
+      if (paper.parentElement) paper.parentElement.scrollTop = 0;
+      modal.classList.remove('hidden');
     }
 
     // Xuất Excel Thống kê danh sách giáo viên dạy hòa nhập toàn trường
