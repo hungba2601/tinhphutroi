@@ -269,26 +269,26 @@
     class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-sky-50 bg-cover bg-center bg-no-repeat"
     style="background-image: url('login-bg.jpg'), linear-gradient(135deg, #e0f7fa 0%, #f8fafc 50%, #e0f2fe 100%);">
     <div
-      class="bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.2)] max-w-md w-full my-auto p-6 sm:p-8 border border-sky-200/80 ring-1 ring-white relative animate-fade-in">
+      class="bg-gradient-to-br from-slate-900/95 via-emerald-950/95 to-teal-950/95 backdrop-blur-xl rounded-3xl shadow-[0_25px_70px_-10px_rgba(15,23,42,0.5)] max-w-md w-full my-auto p-6 sm:p-8 border-2 border-emerald-400/50 ring-4 ring-emerald-500/15 relative animate-fade-in">
 
       <div class="text-center mb-5">
         <div
-          class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-3xl shadow-lg shadow-emerald-600/30">
+          class="w-16 h-16 bg-gradient-to-br from-emerald-400 to-teal-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-3xl shadow-lg shadow-emerald-500/40 ring-2 ring-white/25">
           <i class="fa-solid fa-graduation-cap"></i>
         </div>
-        <h2 class="text-2xl font-black text-slate-800">Sổ Quản Lý Tiết Vượt</h2>
-        <p class="text-xs text-slate-500 mt-1">Định mức: 19t/tuần (T1–12 HK1) • 20t/tuần (từ T13 HK1)</p>
+        <h2 class="text-2xl font-black text-white tracking-tight">Sổ Quản Lý Tiết Vượt</h2>
+        <p class="text-xs text-emerald-200/90 font-medium mt-1">Định mức: 19t/tuần (T1–12 HK1) • 20t/tuần (từ T13 HK1)</p>
       </div>
 
       <!-- 2 TABS CHỌN PHÂN HỆ: GIÁO VIÊN & QUẢN TRỊ -->
-      <div class="flex p-1.5 bg-slate-100 rounded-2xl mb-5">
+      <div class="flex p-1.5 bg-slate-800/80 border border-white/10 rounded-2xl mb-5">
         <button type="button" onclick="switchLoginRoleTab('gv')" id="btn-tab-role-gv"
-          class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
+          class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30">
           <i class="fa-solid fa-chalkboard-user"></i>
           <span>Giáo Viên</span>
         </button>
         <button type="button" onclick="switchLoginRoleTab('admin')" id="btn-tab-role-admin"
-          class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+          class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-white/5">
           <i class="fa-solid fa-user-shield"></i>
           <span>Quản Trị</span>
         </button>
@@ -297,8 +297,8 @@
       <!-- NHÃN TRẠNG THÁI PHÂN HỆ ĐANG CHỌN -->
       <div class="mb-4 text-center">
         <span id="login-role-badge"
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-          <i class="fa-solid fa-circle-check text-emerald-600 text-[10px]"></i>
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
+          <i class="fa-solid fa-circle-check text-emerald-400 text-[10px]"></i>
           <span id="login-role-desc">Đăng nhập phân hệ Giáo Viên</span>
         </span>
       </div>
@@ -306,24 +306,24 @@
       <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
         <!-- 0. CHỌN TRƯỜNG / CƠ SỞ (LẤY TỪ HUB_SERVER SHEET TRUNG TÂM) -->
         <div id="login-school-group">
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700" for="login-school-select">
-              <i class="fa-solid fa-school text-emerald-600 mr-1"></i>
-              Chọn Trường / Cơ Sở <span class="text-rose-500">*</span>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-100" for="login-school-select">
+              <i class="fa-solid fa-school text-emerald-400 mr-1"></i>
+              Chọn Trường / Cơ Sở <span class="text-rose-400">*</span>
             </label>
             <button type="button" onclick="refreshHubSchools(true)"
               title="Tải lại danh sách trường từ máy chủ trung tâm"
-              class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 transition">
+              class="text-[11px] font-semibold text-emerald-300 hover:text-white flex items-center gap-1 transition">
               <i id="btn-refresh-schools-icon" class="fa-solid fa-arrows-rotate text-[10px]"></i>
               <span>Làm mới</span>
             </button>
           </div>
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
-              <i class="fa-solid fa-graduation-cap text-slate-500"></i>
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-emerald-700 pointer-events-none">
+              <i class="fa-solid fa-graduation-cap"></i>
             </span>
             <select id="login-school-select" onchange="onLoginSchoolChange(this.value)"
-              class="w-full pl-10 pr-9 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800 font-bold text-xs sm:text-sm cursor-pointer appearance-none shadow-2xs">
+              class="w-full pl-10 pr-9 py-3 bg-white border-2 border-emerald-300/70 rounded-xl focus:ring-4 focus:ring-emerald-400/35 focus:border-emerald-400 outline-none transition text-slate-900 font-bold text-xs sm:text-sm cursor-pointer appearance-none shadow-md">
               <option
                 value="https://script.google.com/macros/s/AKfycbyq_9IIe8b6BmqBJWz58XfkiPBoeDXZo5K5iBGLyicByK0Xww_0I5osFP_9CumCQio5xw/exec"
                 data-name="THCS AN NHƠN ( TRỤ SỞ CHÍNH)">
@@ -335,45 +335,45 @@
                 THCS BÌNH LỢI TRUNG
               </option>
             </select>
-            <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400 text-xs">
+            <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-500 text-xs">
               <i class="fa-solid fa-chevron-down"></i>
             </span>
           </div>
-          <p id="login-school-hint" class="text-[11px] text-slate-500 font-medium mt-1.5 flex items-center gap-1">
-            <i class="fa-solid fa-circle-info text-emerald-600"></i>
+          <p id="login-school-hint" class="text-[11px] text-slate-300 font-medium mt-1.5 flex items-center gap-1">
+            <i class="fa-solid fa-circle-info text-emerald-400"></i>
             <span id="login-school-hint-text">Đăng nhập tài khoản giáo viên tại máy chủ riêng của trường đã chọn.</span>
           </p>
         </div>
 
         <!-- 1. Nhập Tài Khoản -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" for="login-username">
-            Tài khoản <span class="text-rose-500">*</span>
+          <label class="block text-xs font-bold uppercase tracking-wider text-emerald-100 mb-1.5" for="login-username">
+            Tài khoản <span class="text-rose-400">*</span>
           </label>
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-emerald-700 pointer-events-none">
               <i class="fa-solid fa-user"></i>
             </span>
             <input type="text" id="login-username" required autocomplete="username"
               placeholder="Nhập mã tài khoản (VD: gv_toan, admin...)"
-              class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800 font-semibold text-sm">
+              class="w-full pl-10 pr-4 py-3 bg-white border-2 border-emerald-300/70 rounded-xl focus:ring-4 focus:ring-emerald-400/35 focus:border-emerald-400 outline-none transition text-slate-900 placeholder:text-slate-400 font-semibold text-sm shadow-md">
           </div>
         </div>
 
         <!-- 2. Nhập Mật khẩu -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" for="login-password">
-            Mật khẩu <span class="text-rose-500">*</span>
+          <label class="block text-xs font-bold uppercase tracking-wider text-emerald-100 mb-1.5" for="login-password">
+            Mật khẩu <span class="text-rose-400">*</span>
           </label>
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-emerald-700 pointer-events-none">
               <i class="fa-solid fa-lock"></i>
             </span>
             <input type="password" id="login-password" required autocomplete="current-password"
               placeholder="Nhập mật khẩu"
-              class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800 font-semibold text-sm">
+              class="w-full pl-10 pr-10 py-3 bg-white border-2 border-emerald-300/70 rounded-xl focus:ring-4 focus:ring-emerald-400/35 focus:border-emerald-400 outline-none transition text-slate-900 placeholder:text-slate-400 font-semibold text-sm shadow-md">
             <button type="button" onclick="togglePasswordVisibility('login-password', 'toggle-login-pwd-icon')"
-              class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600">
+              class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-emerald-700">
               <i id="toggle-login-pwd-icon" class="fa-solid fa-eye text-xs"></i>
             </button>
           </div>
@@ -388,14 +388,14 @@
 
         <!-- Nút Đăng nhập -->
         <button type="submit" id="login-submit-btn"
-          class="w-full mt-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm">
+          class="w-full mt-2 py-3.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black rounded-xl shadow-lg shadow-emerald-500/35 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm tracking-wide">
           <i id="login-btn-spinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
           <span id="login-btn-text">Đăng Nhập Giáo Viên</span>
           <i id="login-btn-arrow" class="fa-solid fa-arrow-right"></i>
         </button>
 
-        <div class="pt-2 text-center text-[11px] text-slate-400">
-          <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>Hệ thống bảo mật nội bộ THCS An Nhơn • Tác giả:
+        <div class="pt-2 text-center text-[11px] text-slate-300/80">
+          <i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>Hệ thống bảo mật nội bộ THCS An Nhơn • Tác giả:
           Nguyễn Phi Hùng • Zalo: 0938750424
         </div>
       </form>
@@ -8629,12 +8629,12 @@ function handleGetAllGdtcData() {
       const isMaster = (schoolUrl === MASTER_GOOGLE_APPS_SCRIPT_URL);
 
       if (currentLoginRole === 'admin') {
-        hintText.innerHTML = `Tài khoản Quản trị sẽ được xác thực tại <b class="text-slate-800">Máy chủ Trung Tâm</b> (Quản trị: <b class="text-emerald-700">${escapeHtml(schoolName)}</b>).`;
+        hintText.innerHTML = `Tài khoản Quản trị sẽ được xác thực tại <b class="text-white">Máy chủ Trung Tâm</b> (Quản trị: <b class="text-emerald-300">${escapeHtml(schoolName)}</b>).`;
       } else {
         if (isMaster) {
-          hintText.innerHTML = `Đăng nhập tài khoản Giáo viên tại <b class="text-emerald-800">${escapeHtml(schoolName)}</b>.`;
+          hintText.innerHTML = `Đăng nhập tài khoản Giáo viên tại <b class="text-emerald-300">${escapeHtml(schoolName)}</b>.`;
         } else {
-          hintText.innerHTML = `Kết nối độc lập tới Backend Google Sheet của <b class="text-emerald-800">${escapeHtml(schoolName)}</b>.`;
+          hintText.innerHTML = `Kết nối độc lập tới Backend Google Sheet của <b class="text-emerald-300">${escapeHtml(schoolName)}</b>.`;
         }
       }
     }
@@ -9826,10 +9826,10 @@ function handleGetAllGdtcData() {
       if (role === 'gv') {
         // Giáo viên & BGH: Hiện hộp chọn trường
         if (schoolGroup) schoolGroup.classList.remove('hidden');
-        btnGv.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-md shadow-emerald-600/20";
-        btnAdmin.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900";
+        btnGv.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30";
+        btnAdmin.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-white/5";
 
-        roleBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+        roleBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
         roleDesc.textContent = "Đăng nhập phân hệ Giáo Viên & Ban Giám Hiệu (BGH)";
         submitText.textContent = "Đăng Nhập Giáo Viên / BGH";
         usernameInput.placeholder = "Nhập tài khoản giáo viên hoặc BGH (SĐT)...";
@@ -9837,10 +9837,10 @@ function handleGetAllGdtcData() {
       } else {
         // Quản trị: Dành cho Quản trị viên của trường
         if (schoolGroup) schoolGroup.classList.add('hidden');
-        btnAdmin.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-white shadow-md shadow-slate-900/20";
-        btnGv.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900";
+        btnAdmin.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold shadow-md shadow-amber-500/30";
+        btnGv.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-white/5";
 
-        roleBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-900 border border-purple-200";
+        roleBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40";
         roleDesc.textContent = "Đăng nhập phân hệ Quản Trị Viên (Admin)";
         submitText.textContent = "Đăng Nhập Quản Trị";
         usernameInput.placeholder = "Nhập tài khoản quản trị (VD: admin...)";
