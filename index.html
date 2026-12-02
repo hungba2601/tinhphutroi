@@ -269,26 +269,26 @@
     class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-sky-50 bg-cover bg-center bg-no-repeat"
     style="background-image: url('login-bg.jpg'), linear-gradient(135deg, #e0f7fa 0%, #f8fafc 50%, #e0f2fe 100%);">
     <div
-      class="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 rounded-3xl shadow-[0_25px_60px_-12px_rgba(37,99,235,0.45)] max-w-md w-full my-auto p-6 sm:p-8 border-2 border-sky-300/80 ring-4 ring-blue-400/20 relative animate-fade-in">
+      class="bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.2)] max-w-md w-full my-auto p-6 sm:p-8 border border-sky-200/80 ring-1 ring-white relative animate-fade-in">
 
       <div class="text-center mb-5">
         <div
-          class="w-16 h-16 bg-gradient-to-br from-cyan-400 to-sky-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-3xl shadow-lg shadow-cyan-400/40 ring-2 ring-white/40">
+          class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-3xl shadow-lg shadow-emerald-600/30">
           <i class="fa-solid fa-graduation-cap"></i>
         </div>
-        <h2 class="text-2xl font-black text-white tracking-tight">Sổ Quản Lý Tiết Vượt</h2>
-        <p class="text-xs text-sky-100 font-medium mt-1">Định mức: 19t/tuần (T1–12 HK1) • 20t/tuần (từ T13 HK1)</p>
+        <h2 class="text-2xl font-black text-slate-800">Sổ Quản Lý Tiết Vượt</h2>
+        <p class="text-xs text-slate-500 mt-1">Định mức: 19t/tuần (T1–12 HK1) • 20t/tuần (từ T13 HK1)</p>
       </div>
 
       <!-- 2 TABS CHỌN PHÂN HỆ: GIÁO VIÊN & QUẢN TRỊ -->
-      <div class="flex p-1.5 bg-blue-900/35 border border-white/20 rounded-2xl mb-5">
+      <div class="flex p-1.5 bg-slate-100 rounded-2xl mb-5">
         <button type="button" onclick="switchLoginRoleTab('gv')" id="btn-tab-role-gv"
-          class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-white text-blue-700 shadow-md">
+          class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
           <i class="fa-solid fa-chalkboard-user"></i>
           <span>Giáo Viên</span>
         </button>
         <button type="button" onclick="switchLoginRoleTab('admin')" id="btn-tab-role-admin"
-          class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-blue-100 hover:text-white hover:bg-white/10">
+          class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
           <i class="fa-solid fa-user-shield"></i>
           <span>Quản Trị</span>
         </button>
@@ -297,8 +297,8 @@
       <!-- NHÃN TRẠNG THÁI PHÂN HỆ ĐANG CHỌN -->
       <div class="mb-4 text-center">
         <span id="login-role-badge"
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/30">
-          <i class="fa-solid fa-circle-check text-cyan-300 text-[10px]"></i>
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <i class="fa-solid fa-circle-check text-emerald-600 text-[10px]"></i>
           <span id="login-role-desc">Đăng nhập phân hệ Giáo Viên</span>
         </span>
       </div>
@@ -306,24 +306,24 @@
       <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
         <!-- 0. CHỌN TRƯỜNG / CƠ SỞ (LẤY TỪ HUB_SERVER SHEET TRUNG TÂM) -->
         <div id="login-school-group">
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-bold uppercase tracking-wider text-white" for="login-school-select">
-              <i class="fa-solid fa-school text-cyan-300 mr-1"></i>
-              Chọn Trường / Cơ Sở <span class="text-amber-300">*</span>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700" for="login-school-select">
+              <i class="fa-solid fa-school text-emerald-600 mr-1"></i>
+              Chọn Trường / Cơ Sở <span class="text-rose-500">*</span>
             </label>
             <button type="button" onclick="refreshHubSchools(true)"
               title="Tải lại danh sách trường từ máy chủ trung tâm"
-              class="text-[11px] font-semibold text-cyan-200 hover:text-white flex items-center gap-1 transition">
+              class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 transition">
               <i id="btn-refresh-schools-icon" class="fa-solid fa-arrows-rotate text-[10px]"></i>
               <span>Làm mới</span>
             </button>
           </div>
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-blue-600 pointer-events-none">
-              <i class="fa-solid fa-graduation-cap"></i>
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+              <i class="fa-solid fa-graduation-cap text-slate-500"></i>
             </span>
             <select id="login-school-select" onchange="onLoginSchoolChange(this.value)"
-              class="w-full pl-10 pr-9 py-3 bg-white border-2 border-sky-200 rounded-xl focus:ring-4 focus:ring-cyan-300/50 focus:border-white outline-none transition text-slate-900 font-bold text-xs sm:text-sm cursor-pointer appearance-none shadow-md">
+              class="w-full pl-10 pr-9 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800 font-bold text-xs sm:text-sm cursor-pointer appearance-none shadow-2xs">
               <option
                 value="https://script.google.com/macros/s/AKfycbyq_9IIe8b6BmqBJWz58XfkiPBoeDXZo5K5iBGLyicByK0Xww_0I5osFP_9CumCQio5xw/exec"
                 data-name="THCS AN NHƠN ( TRỤ SỞ CHÍNH)">
@@ -335,45 +335,45 @@
                 THCS BÌNH LỢI TRUNG
               </option>
             </select>
-            <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-500 text-xs">
+            <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400 text-xs">
               <i class="fa-solid fa-chevron-down"></i>
             </span>
           </div>
-          <p id="login-school-hint" class="text-[11px] text-blue-100 font-medium mt-1.5 flex items-center gap-1">
-            <i class="fa-solid fa-circle-info text-cyan-300"></i>
+          <p id="login-school-hint" class="text-[11px] text-slate-500 font-medium mt-1.5 flex items-center gap-1">
+            <i class="fa-solid fa-circle-info text-emerald-600"></i>
             <span id="login-school-hint-text">Đăng nhập tài khoản giáo viên tại máy chủ riêng của trường đã chọn.</span>
           </p>
         </div>
 
         <!-- 1. Nhập Tài Khoản -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-white mb-1.5" for="login-username">
-            Tài khoản <span class="text-amber-300">*</span>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" for="login-username">
+            Tài khoản <span class="text-rose-500">*</span>
           </label>
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-blue-600 pointer-events-none">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
               <i class="fa-solid fa-user"></i>
             </span>
             <input type="text" id="login-username" required autocomplete="username"
               placeholder="Nhập mã tài khoản (VD: gv_toan, admin...)"
-              class="w-full pl-10 pr-4 py-3 bg-white border-2 border-sky-200 rounded-xl focus:ring-4 focus:ring-cyan-300/50 focus:border-white outline-none transition text-slate-900 placeholder:text-slate-400 font-semibold text-sm shadow-md">
+              class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800 font-semibold text-sm">
           </div>
         </div>
 
         <!-- 2. Nhập Mật khẩu -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-white mb-1.5" for="login-password">
-            Mật khẩu <span class="text-amber-300">*</span>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" for="login-password">
+            Mật khẩu <span class="text-rose-500">*</span>
           </label>
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-blue-600 pointer-events-none">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
               <i class="fa-solid fa-lock"></i>
             </span>
             <input type="password" id="login-password" required autocomplete="current-password"
               placeholder="Nhập mật khẩu"
-              class="w-full pl-10 pr-10 py-3 bg-white border-2 border-sky-200 rounded-xl focus:ring-4 focus:ring-cyan-300/50 focus:border-white outline-none transition text-slate-900 placeholder:text-slate-400 font-semibold text-sm shadow-md">
+              class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800 font-semibold text-sm">
             <button type="button" onclick="togglePasswordVisibility('login-password', 'toggle-login-pwd-icon')"
-              class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-blue-700">
+              class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600">
               <i id="toggle-login-pwd-icon" class="fa-solid fa-eye text-xs"></i>
             </button>
           </div>
@@ -388,14 +388,14 @@
 
         <!-- Nút Đăng nhập -->
         <button type="submit" id="login-submit-btn"
-          class="w-full mt-2 py-3.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black rounded-xl border border-emerald-300/50 shadow-lg shadow-blue-950/25 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm tracking-wide">
+          class="w-full mt-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm">
           <i id="login-btn-spinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
           <span id="login-btn-text">Đăng Nhập Giáo Viên</span>
           <i id="login-btn-arrow" class="fa-solid fa-arrow-right"></i>
         </button>
 
-        <div class="pt-2 text-center text-[11px] text-blue-100/90">
-          <i class="fa-solid fa-shield-halved text-cyan-300 mr-1"></i>Hệ thống bảo mật nội bộ THCS An Nhơn • Tác giả:
+        <div class="pt-2 text-center text-[11px] text-slate-400">
+          <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>Hệ thống bảo mật nội bộ THCS An Nhơn • Tác giả:
           Nguyễn Phi Hùng • Zalo: 0938750424
         </div>
       </form>
@@ -495,11 +495,14 @@
       <!-- Nội dung chính -->
       <div class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed space-y-2.5 w-full text-center">
         <p>
-          Thầy/Cô đang đăng nhập bằng <strong>mật khẩu mặc định (<span class="font-mono font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">1234</span>)</strong>.
+          Thầy/Cô đang đăng nhập bằng <strong>mật khẩu mặc định (<span
+              class="font-mono font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">1234</span>)</strong>.
         </p>
-        <div class="text-amber-800 bg-amber-50 p-3 rounded-2xl border border-amber-200/90 font-medium text-xs text-left flex items-start gap-2.5 shadow-2xs">
+        <div
+          class="text-amber-800 bg-amber-50 p-3 rounded-2xl border border-amber-200/90 font-medium text-xs text-left flex items-start gap-2.5 shadow-2xs">
           <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5 shrink-0"></i>
-          <span>Để bảo mật thông tin phân công, hồ sơ tiết dạy và dữ liệu cá nhân, vui lòng đổi sang mật khẩu mới ngay!</span>
+          <span>Để bảo mật thông tin phân công, hồ sơ tiết dạy và dữ liệu cá nhân, vui lòng đổi sang mật khẩu mới
+            ngay!</span>
         </div>
       </div>
 
@@ -533,7 +536,8 @@
             <i class="fa-solid fa-school text-lg"></i>
           </div>
           <div>
-            <h1 class="font-black text-base sm:text-lg text-slate-800 uppercase tracking-tight leading-snug">Hệ Thống Kê Khai & Quản Lý Tiết Dạy</h1>
+            <h1 class="font-black text-base sm:text-lg text-slate-800 uppercase tracking-tight leading-snug">Hệ Thống Kê
+              Khai & Quản Lý Tiết Dạy</h1>
           </div>
         </div>
 
@@ -848,299 +852,299 @@
 
       <!-- SUBTAB 1: KÊ KHAI TIẾT DẠY CỦA GIÁO VIÊN -->
       <div id="hn-teacher-subtab-declaration" class="space-y-4">
-      <!-- 1. Thẻ thông tin GV & Bộ chọn học kỳ & Nút hành động -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <!-- Thông tin GV & Chọn môn Phân hệ 2 -->
-          <div class="flex flex-col sm:flex-row sm:items-center gap-4 flex-wrap flex-1">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap mb-1">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Giáo viên:</span>
-                <span class="text-sm sm:text-base font-black text-slate-900" id="hn-teacher-name">Giáo viên</span>
-                <span class="text-xs text-slate-500 font-semibold" id="hn-teacher-dob"></span>
+        <!-- 1. Thẻ thông tin GV & Bộ chọn học kỳ & Nút hành động -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Thông tin GV & Chọn môn Phân hệ 2 -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 flex-wrap flex-1">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Giáo viên:</span>
+                  <span class="text-sm sm:text-base font-black text-slate-900" id="hn-teacher-name">Giáo viên</span>
+                  <span class="text-xs text-slate-500 font-semibold" id="hn-teacher-dob"></span>
+                </div>
+                <p class="text-[11px] text-slate-400">Kê khai độc lập theo môn và khối lớp của Phân hệ 2</p>
               </div>
-              <p class="text-[11px] text-slate-400">Kê khai độc lập theo môn và khối lớp của Phân hệ 2</p>
-            </div>
 
-            <!-- CHỌN MÔN GIẢNG DẠY (TÍCH CHỌN NHIỀU MÔN CHO PHÂN HỆ 2) -->
-            <div class="min-w-[220px] relative" id="hn-subject-multiselect-container">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                <i class="fa-solid fa-book-bookmark text-indigo-600 mr-1"></i> Môn Kê Khai Hòa Nhập:
-                <span class="text-[10px] text-slate-400 font-normal lowercase">(chọn 1 hoặc nhiều)</span>
-              </label>
-              <div class="relative">
-                <button type="button" id="btn-hn-subject-dropdown" onclick="toggleSubjectDropdown('hn', event)"
-                  class="w-full pl-3 pr-8 py-2 bg-indigo-50/70 border border-indigo-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition text-indigo-950 font-bold text-xs sm:text-sm text-left flex items-center justify-between cursor-pointer shadow-2xs">
-                  <span id="hn-selected-subjects-text" class="truncate">Môn: Tin học</span>
-                  <span
-                    class="absolute inset-y-0 right-0 flex items-center pr-2.5 text-indigo-700 pointer-events-none text-xs">
-                    <i class="fa-solid fa-chevron-down"></i>
-                  </span>
-                </button>
-                <div id="hn-subject-dropdown-panel" onclick="event.stopPropagation()"
-                  class="hidden absolute left-0 right-0 z-40 mt-1 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 max-h-64 overflow-y-auto custom-scrollbar animate-fade-in">
-                  <!-- Render từ JS -->
+              <!-- CHỌN MÔN GIẢNG DẠY (TÍCH CHỌN NHIỀU MÔN CHO PHÂN HỆ 2) -->
+              <div class="min-w-[220px] relative" id="hn-subject-multiselect-container">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <i class="fa-solid fa-book-bookmark text-indigo-600 mr-1"></i> Môn Kê Khai Hòa Nhập:
+                  <span class="text-[10px] text-slate-400 font-normal lowercase">(chọn 1 hoặc nhiều)</span>
+                </label>
+                <div class="relative">
+                  <button type="button" id="btn-hn-subject-dropdown" onclick="toggleSubjectDropdown('hn', event)"
+                    class="w-full pl-3 pr-8 py-2 bg-indigo-50/70 border border-indigo-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition text-indigo-950 font-bold text-xs sm:text-sm text-left flex items-center justify-between cursor-pointer shadow-2xs">
+                    <span id="hn-selected-subjects-text" class="truncate">Môn: Tin học</span>
+                    <span
+                      class="absolute inset-y-0 right-0 flex items-center pr-2.5 text-indigo-700 pointer-events-none text-xs">
+                      <i class="fa-solid fa-chevron-down"></i>
+                    </span>
+                  </button>
+                  <div id="hn-subject-dropdown-panel" onclick="event.stopPropagation()"
+                    class="hidden absolute left-0 right-0 z-40 mt-1 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 max-h-64 overflow-y-auto custom-scrollbar animate-fade-in">
+                    <!-- Render từ JS -->
+                  </div>
                 </div>
               </div>
             </div>
+
+            <!-- Nhóm nút Lưu & Xuất PDF -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btn-save-hoanhap-sheet" onclick="saveHoaNhapTeacherDataToCloud()"
+                class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-indigo-600/30 transition flex items-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up" id="btn-save-hn-icon"></i>
+                <i class="fa-solid fa-circle-notch fa-spin hidden" id="btn-save-hn-spin"></i>
+                <span id="btn-save-hn-text">Lưu Lên Google Sheet</span>
+              </button>
+
+              <button type="button" id="btn-pdf-hoanhap" onclick="previewHoaNhapReport()"
+                class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Xem / Xuất Phiếu PDF</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Nhóm nút Lưu & Xuất PDF -->
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="btn-save-hoanhap-sheet" onclick="saveHoaNhapTeacherDataToCloud()"
-              class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-indigo-600/30 transition flex items-center gap-2">
-              <i class="fa-solid fa-cloud-arrow-up" id="btn-save-hn-icon"></i>
-              <i class="fa-solid fa-circle-notch fa-spin hidden" id="btn-save-hn-spin"></i>
-              <span id="btn-save-hn-text">Lưu Lên Google Sheet</span>
-            </button>
-
-            <button type="button" id="btn-pdf-hoanhap" onclick="previewHoaNhapReport()"
-              class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition flex items-center gap-2">
-              <i class="fa-solid fa-file-pdf"></i>
-              <span>Xem / Xuất Phiếu PDF</span>
-            </button>
+          <!-- BƯỚC 1: THANH CHỌN MÔN KÊ KHAI (HIỂN THỊ KHI GV CHỌN TỪ 2 MÔN TRỞ LÊN) -->
+          <div id="hn-subject-tabs-container"
+            class="mt-4 pt-3.5 border-t border-slate-100 flex items-center gap-2 flex-wrap hidden">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-book-open text-indigo-600"></i> Chọn môn để chọn lớp & kê khai:
+            </span>
+            <div id="hn-subject-tabs" class="flex items-center gap-1.5 flex-wrap">
+              <!-- Render từ JS -->
+            </div>
           </div>
-        </div>
 
-        <!-- BƯỚC 1: THANH CHỌN MÔN KÊ KHAI (HIỂN THỊ KHI GV CHỌN TỪ 2 MÔN TRỞ LÊN) -->
-        <div id="hn-subject-tabs-container"
-          class="mt-4 pt-3.5 border-t border-slate-100 flex items-center gap-2 flex-wrap hidden">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-            <i class="fa-solid fa-book-open text-indigo-600"></i> Chọn môn để chọn lớp & kê khai:
-          </span>
-          <div id="hn-subject-tabs" class="flex items-center gap-1.5 flex-wrap">
-            <!-- Render từ JS -->
-          </div>
-        </div>
+          <!-- BƯỚC 2: HÀNG KHỐI & LỚP GIẢNG DẠY CỦA PHÂN HỆ 2 (ĐỘC LẬP THEO TỪNG MÔN) -->
+          <div class="mt-3.5 pt-3 border-t border-slate-100">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-chalkboard-user text-indigo-600"></i>
+                    <span id="hn-grade-section-title">Khối & Lớp Giảng Dạy:</span>
+                  </span>
+                  <span class="text-[11px] text-slate-400 hidden sm:inline">(Tích chọn lớp)</span>
+                </div>
 
-        <!-- BƯỚC 2: HÀNG KHỐI & LỚP GIẢNG DẠY CỦA PHÂN HỆ 2 (ĐỘC LẬP THEO TỪNG MÔN) -->
-        <div class="mt-3.5 pt-3 border-t border-slate-100">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap flex-1">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                  <i class="fa-solid fa-chalkboard-user text-indigo-600"></i>
-                  <span id="hn-grade-section-title">Khối & Lớp Giảng Dạy:</span>
+                <!-- 4 NÚT KHỐI 6, 7, 8, 9 -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="openSelectHoaNhapGradeClassesModal('6')" id="btn-hn-grade-6"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 flex items-center gap-1.5 shadow-xs active:scale-95">
+                    <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
+                    <span>Khối 6</span>
+                    <span id="hn-badge-count-k6"
+                      class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
+                  </button>
+                  <button type="button" onclick="openSelectHoaNhapGradeClassesModal('7')" id="btn-hn-grade-7"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 flex items-center gap-1.5 shadow-xs active:scale-95">
+                    <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
+                    <span>Khối 7</span>
+                    <span id="hn-badge-count-k7"
+                      class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
+                  </button>
+                  <button type="button" onclick="openSelectHoaNhapGradeClassesModal('8')" id="btn-hn-grade-8"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 flex items-center gap-1.5 shadow-xs active:scale-95">
+                    <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
+                    <span>Khối 8</span>
+                    <span id="hn-badge-count-k8"
+                      class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
+                  </button>
+                  <button type="button" onclick="openSelectHoaNhapGradeClassesModal('9')" id="btn-hn-grade-9"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 flex items-center gap-1.5 shadow-xs active:scale-95">
+                    <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
+                    <span>Khối 9</span>
+                    <span id="hn-badge-count-k9"
+                      class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
+                  </button>
+                </div>
+
+                <!-- DANH SÁCH LỚP ĐÃ CHỌN (CHIPS) -->
+                <div id="hn-selected-classes-chips" class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs text-slate-400 italic">Chưa chọn lớp nào</span>
+                </div>
+              </div>
+
+              <!-- GỢI Ý LỚP CÓ HS HÒA NHẬP -->
+              <div class="flex items-center gap-2 shrink-0 text-xs">
+                <span
+                  class="text-indigo-900 font-bold flex items-center gap-1.5 bg-indigo-50/80 px-3 py-1.5 rounded-xl border border-indigo-100 shadow-2xs">
+                  <i class="fa-solid fa-hands-holding-child text-indigo-600"></i>
+                  <span id="hn-matched-classes-hint">Đang nhận diện lớp có HS hòa nhập...</span>
                 </span>
-                <span class="text-[11px] text-slate-400 hidden sm:inline">(Tích chọn lớp)</span>
-              </div>
-
-              <!-- 4 NÚT KHỐI 6, 7, 8, 9 -->
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openSelectHoaNhapGradeClassesModal('6')" id="btn-hn-grade-6"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 flex items-center gap-1.5 shadow-xs active:scale-95">
-                  <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
-                  <span>Khối 6</span>
-                  <span id="hn-badge-count-k6"
-                    class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
-                </button>
-                <button type="button" onclick="openSelectHoaNhapGradeClassesModal('7')" id="btn-hn-grade-7"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 flex items-center gap-1.5 shadow-xs active:scale-95">
-                  <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
-                  <span>Khối 7</span>
-                  <span id="hn-badge-count-k7"
-                    class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
-                </button>
-                <button type="button" onclick="openSelectHoaNhapGradeClassesModal('8')" id="btn-hn-grade-8"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 flex items-center gap-1.5 shadow-xs active:scale-95">
-                  <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
-                  <span>Khối 8</span>
-                  <span id="hn-badge-count-k8"
-                    class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
-                </button>
-                <button type="button" onclick="openSelectHoaNhapGradeClassesModal('9')" id="btn-hn-grade-9"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 flex items-center gap-1.5 shadow-xs active:scale-95">
-                  <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
-                  <span>Khối 9</span>
-                  <span id="hn-badge-count-k9"
-                    class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
-                </button>
-              </div>
-
-              <!-- DANH SÁCH LỚP ĐÃ CHỌN (CHIPS) -->
-              <div id="hn-selected-classes-chips" class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs text-slate-400 italic">Chưa chọn lớp nào</span>
               </div>
             </div>
+          </div>
 
-            <!-- GỢI Ý LỚP CÓ HS HÒA NHẬP -->
-            <div class="flex items-center gap-2 shrink-0 text-xs">
-              <span
-                class="text-indigo-900 font-bold flex items-center gap-1.5 bg-indigo-50/80 px-3 py-1.5 rounded-xl border border-indigo-100 shadow-2xs">
-                <i class="fa-solid fa-hands-holding-child text-indigo-600"></i>
-                <span id="hn-matched-classes-hint">Đang nhận diện lớp có HS hòa nhập...</span>
-              </span>
+          <!-- Hàng chọn Học kỳ & Thống kê nhanh -->
+          <div
+            class="mt-3.5 pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <!-- Bộ nút chọn Học kỳ (Đã bỏ nút Cả Năm Tổng Hợp, bổ sung trạng thái kê khai) -->
+            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit">
+              <button type="button" onclick="switchHoaNhapSemester('hk1')" id="btn-hn-sem-hk1"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-900 shadow-xs">
+                <i class="fa-solid fa-calendar-days text-indigo-600"></i>
+                <span>Học Kỳ 1 (18 tuần)</span>
+                <span id="badge-hn-sem-hk1-status" class="px-2 py-0.5 rounded-full text-[10px] font-black ml-1"></span>
+              </button>
+              <button type="button" onclick="switchHoaNhapSemester('hk2')" id="btn-hn-sem-hk2"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span>Học Kỳ 2 (17 tuần)</span>
+                <span id="badge-hn-sem-hk2-status" class="px-2 py-0.5 rounded-full text-[10px] font-black ml-1"></span>
+              </button>
+            </div>
+
+            <!-- Các thẻ chỉ số -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <span class="text-slate-500">Lớp có HS hòa nhập:</span>
+                <span class="font-black text-slate-800 ml-1" id="hn-stat-classes-count">0 lớp</span>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <span class="text-slate-500">Tổng HS hòa nhập:</span>
+                <span class="font-black text-slate-800 ml-1" id="hn-stat-students-count">0 HS</span>
+              </div>
+              <div
+                class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold shadow-xs flex items-center gap-1.5">
+                <span>Tổng số tiết dạy hòa nhập:</span>
+                <span class="text-sm font-black" id="hn-stat-total-periods">0 tiết</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Hàng chọn Học kỳ & Thống kê nhanh -->
-        <div
-          class="mt-3.5 pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <!-- Bộ nút chọn Học kỳ (Đã bỏ nút Cả Năm Tổng Hợp, bổ sung trạng thái kê khai) -->
-          <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit">
-            <button type="button" onclick="switchHoaNhapSemester('hk1')" id="btn-hn-sem-hk1"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-900 shadow-xs">
-              <i class="fa-solid fa-calendar-days text-indigo-600"></i>
-              <span>Học Kỳ 1 (18 tuần)</span>
-              <span id="badge-hn-sem-hk1-status" class="px-2 py-0.5 rounded-full text-[10px] font-black ml-1"></span>
-            </button>
-            <button type="button" onclick="switchHoaNhapSemester('hk2')" id="btn-hn-sem-hk2"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-              <i class="fa-solid fa-calendar-days"></i>
-              <span>Học Kỳ 2 (17 tuần)</span>
-              <span id="badge-hn-sem-hk2-status" class="px-2 py-0.5 rounded-full text-[10px] font-black ml-1"></span>
-            </button>
+        <!-- THÔNG BÁO HỆ THỐNG ĐANG KHÓA KÊ KHAI (PHÂN HỆ 2) -->
+        <div id="hn-teacher-declaration-notice-box" class="hidden"></div>
+
+        <!-- 2. BẢNG KÊ KHAI TIẾT DẠY HÒA NHẬP (Chính xác 9 cột theo hình h1) -->
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+          <!-- Header bảng -->
+          <div
+            class="p-4 sm:px-6 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-black text-sm sm:text-base text-slate-900 flex items-center gap-2" id="hn-table-title">
+                <i class="fa-solid fa-table-list text-indigo-600"></i>
+                <span>Bảng Kê Khai Số Tiết Dạy Học Sinh Hòa Nhập - Học Kỳ 1 (18 tuần thực học)</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Tự động nhận diện lớp dạy và gộp các học sinh trong cùng 1 lớp thành 1 dòng nhập liệu theo quy định.
+              </p>
+            </div>
+
+            <!-- Nút tác vụ trên bảng -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btn-hn-quick-tiet-action" onclick="quickFillHoaNhapPeriodsPrompt()"
+                class="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-purple-200 active:scale-95"
+                title="Điền nhanh số tiết thực dạy/tuần cho tất cả các lớp">
+                <i class="fa-solid fa-bolt text-purple-600"></i>
+                <span>Điền nhanh tiết</span>
+              </button>
+
+              <button type="button" id="btn-hn-quick-week-action" onclick="quickFillHoaNhapWeeks()"
+                class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-indigo-200 active:scale-95"
+                title="Điền nhanh số tuần thực dạy (18 tuần cho HK1, 17 tuần cho HK2) cho tất cả các lớp">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Điền nhanh tuần</span>
+              </button>
+
+              <button type="button" id="btn-hn-add-row-action" onclick="openAddHoaNhapRowModal()"
+                class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-slate-200 active:scale-95"
+                title="Thêm một lớp hoặc học sinh hòa nhập mới">
+                <i class="fa-solid fa-plus text-indigo-600"></i>
+                <span>Thêm dòng</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Các thẻ chỉ số -->
-          <div class="flex items-center gap-2 flex-wrap">
-            <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-              <span class="text-slate-500">Lớp có HS hòa nhập:</span>
-              <span class="font-black text-slate-800 ml-1" id="hn-stat-classes-count">0 lớp</span>
-            </div>
-            <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-              <span class="text-slate-500">Tổng HS hòa nhập:</span>
-              <span class="font-black text-slate-800 ml-1" id="hn-stat-students-count">0 HS</span>
-            </div>
+          <!-- Khung bảng hiển thị dữ liệu -->
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-indigo-50/70 border-b border-slate-200 text-slate-800 font-bold text-center">
+                  <th class="py-3 px-2 w-10 text-center border-r border-slate-200">STT</th>
+                  <th class="py-3 px-3 text-left min-w-[200px] border-r border-slate-200">Học và tên học sinh</th>
+                  <th class="py-3 px-3 w-20 min-w-[70px] text-center border-r border-slate-200">Lớp</th>
+                  <th class="py-3 px-3 w-24 min-w-[85px] text-center border-r border-slate-200">Năm sinh</th>
+                  <th class="py-3 px-3 text-left min-w-[170px] border-r border-slate-200">Dạng khuyết tật</th>
+                  <th class="py-3 px-3 w-24 min-w-[85px] text-center border-r border-slate-200">Mức độ</th>
+                  <th class="py-3 px-3 w-28 min-w-[100px] text-center border-r border-slate-200">Môn dạy</th>
+                  <th
+                    class="py-2 px-2 w-36 min-w-[135px] bg-indigo-100/40 text-indigo-950 font-black text-center border-r border-slate-200">
+                    <div class="flex flex-col items-center justify-center gap-1">
+                      <span class="leading-tight text-xs sm:text-sm font-bold">Số tiết thực dạy /tuần</span>
+                      <div
+                        class="inline-flex items-center gap-1 bg-white p-0.5 rounded-lg border border-indigo-200 shadow-2xs">
+                        <input type="number" id="quick-fill-hn-tiet-input" min="0" step="0.5" placeholder="1"
+                          title="Nhập số tiết để điền nhanh cho tất cả các lớp"
+                          class="w-12 text-center py-0.5 px-1 bg-slate-50 border border-slate-200 rounded text-xs font-bold text-slate-800 outline-none focus:ring-1 focus:ring-indigo-500"
+                          onkeydown="if(event.key==='Enter'){event.preventDefault(); quickFillHoaNhapPeriods(this.value);}">
+                        <button type="button" id="btn-hn-quick-all-tiet"
+                          onclick="quickFillHoaNhapPeriods(document.getElementById('quick-fill-hn-tiet-input').value)"
+                          title="Điền nhanh số tiết thực dạy này cho tất cả các lớp"
+                          class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-[11px] font-bold transition flex items-center gap-0.5 cursor-pointer">
+                          <i class="fa-solid fa-bolt text-amber-300 text-[10px]"></i>
+                          <span>Điền all</span>
+                        </button>
+                      </div>
+                    </div>
+                  </th>
+                  <th
+                    class="py-3 px-3 w-28 min-w-[110px] bg-indigo-100/40 text-indigo-950 font-black text-center border-r border-slate-200">
+                    <div class="flex flex-col items-center justify-center">
+                      <span>Số tuần thực dạy</span>
+                      <span class="text-[10px] font-normal text-indigo-600">(Tự động tính)</span>
+                    </div>
+                  </th>
+                  <th
+                    class="py-3 px-3 w-32 min-w-[120px] bg-purple-100/50 text-purple-950 font-black text-center border-r border-slate-200">
+                    Tổng số tiết dạy
+                  </th>
+                  <th class="py-3 px-2 w-16 text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="hn-teacher-table-tbody" class="divide-y divide-slate-100">
+                <!-- Render từ JS -->
+              </tbody>
+              <tfoot id="hn-teacher-table-tfoot"
+                class="bg-indigo-50/80 border-t-2 border-indigo-200 font-black text-slate-900">
+                <tr class="text-center">
+                  <td colspan="7"
+                    class="py-3 px-4 text-center uppercase tracking-wider text-xs sm:text-sm text-indigo-950 font-black border-r border-slate-200">
+                    TỔNG CỘNG
+                  </td>
+                  <td id="hn-foot-periods-per-week"
+                    class="py-3 px-3 font-black text-indigo-950 bg-indigo-100/60 text-xs sm:text-sm text-center border-r border-slate-200">
+                    0
+                  </td>
+                  <td class="py-3 px-3 text-slate-400 font-normal text-xs italic text-center border-r border-slate-200">
+                    --
+                  </td>
+                  <td id="hn-foot-total-periods"
+                    class="py-3 px-3 font-black text-purple-950 bg-purple-200/60 text-sm sm:text-base text-center border-r border-slate-200">
+                    0 tiết
+                  </td>
+                  <td class="py-3 px-2"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Thông báo trống -->
+          <div id="hn-empty-notice" class="hidden p-8 text-center">
             <div
-              class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold shadow-xs flex items-center gap-1.5">
-              <span>Tổng số tiết dạy hòa nhập:</span>
-              <span class="text-sm font-black" id="hn-stat-total-periods">0 tiết</span>
+              class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center text-2xl mx-auto mb-3">
+              <i class="fa-solid fa-inbox"></i>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- THÔNG BÁO HỆ THỐNG ĐANG KHÓA KÊ KHAI (PHÂN HỆ 2) -->
-      <div id="hn-teacher-declaration-notice-box" class="hidden"></div>
-
-      <!-- 2. BẢNG KÊ KHAI TIẾT DẠY HÒA NHẬP (Chính xác 9 cột theo hình h1) -->
-      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
-        <!-- Header bảng -->
-        <div
-          class="p-4 sm:px-6 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="font-black text-sm sm:text-base text-slate-900 flex items-center gap-2" id="hn-table-title">
-              <i class="fa-solid fa-table-list text-indigo-600"></i>
-              <span>Bảng Kê Khai Số Tiết Dạy Học Sinh Hòa Nhập - Học Kỳ 1 (18 tuần thực học)</span>
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Tự động nhận diện lớp dạy và gộp các học sinh trong cùng 1 lớp thành 1 dòng nhập liệu theo quy định.
+            <h4 class="font-bold text-slate-800 text-sm">Chưa có lớp nào có học sinh hòa nhập</h4>
+            <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+              Các lớp Thầy/Cô được phân công giảng dạy hiện chưa có học sinh trong danh sách Sheet HOA NHAP của trường.
+              Thầy/Cô có thể bấm "Thêm dòng" nếu có học sinh phát sinh.
             </p>
           </div>
-
-          <!-- Nút tác vụ trên bảng -->
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="btn-hn-quick-tiet-action" onclick="quickFillHoaNhapPeriodsPrompt()"
-              class="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-purple-200 active:scale-95"
-              title="Điền nhanh số tiết thực dạy/tuần cho tất cả các lớp">
-              <i class="fa-solid fa-bolt text-purple-600"></i>
-              <span>Điền nhanh tiết</span>
-            </button>
-
-            <button type="button" id="btn-hn-quick-week-action" onclick="quickFillHoaNhapWeeks()"
-              class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-indigo-200 active:scale-95"
-              title="Điền nhanh số tuần thực dạy (18 tuần cho HK1, 17 tuần cho HK2) cho tất cả các lớp">
-              <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>Điền nhanh tuần</span>
-            </button>
-
-            <button type="button" id="btn-hn-add-row-action" onclick="openAddHoaNhapRowModal()"
-              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-slate-200 active:scale-95"
-              title="Thêm một lớp hoặc học sinh hòa nhập mới">
-              <i class="fa-solid fa-plus text-indigo-600"></i>
-              <span>Thêm dòng</span>
-            </button>
-          </div>
         </div>
-
-        <!-- Khung bảng hiển thị dữ liệu -->
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-left text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-indigo-50/70 border-b border-slate-200 text-slate-800 font-bold text-center">
-                <th class="py-3 px-2 w-10 text-center border-r border-slate-200">STT</th>
-                <th class="py-3 px-3 text-left min-w-[200px] border-r border-slate-200">Học và tên học sinh</th>
-                <th class="py-3 px-3 w-20 min-w-[70px] text-center border-r border-slate-200">Lớp</th>
-                <th class="py-3 px-3 w-24 min-w-[85px] text-center border-r border-slate-200">Năm sinh</th>
-                <th class="py-3 px-3 text-left min-w-[170px] border-r border-slate-200">Dạng khuyết tật</th>
-                <th class="py-3 px-3 w-24 min-w-[85px] text-center border-r border-slate-200">Mức độ</th>
-                <th class="py-3 px-3 w-28 min-w-[100px] text-center border-r border-slate-200">Môn dạy</th>
-                <th
-                  class="py-2 px-2 w-36 min-w-[135px] bg-indigo-100/40 text-indigo-950 font-black text-center border-r border-slate-200">
-                  <div class="flex flex-col items-center justify-center gap-1">
-                    <span class="leading-tight text-xs sm:text-sm font-bold">Số tiết thực dạy /tuần</span>
-                    <div
-                      class="inline-flex items-center gap-1 bg-white p-0.5 rounded-lg border border-indigo-200 shadow-2xs">
-                      <input type="number" id="quick-fill-hn-tiet-input" min="0" step="0.5" placeholder="1"
-                        title="Nhập số tiết để điền nhanh cho tất cả các lớp"
-                        class="w-12 text-center py-0.5 px-1 bg-slate-50 border border-slate-200 rounded text-xs font-bold text-slate-800 outline-none focus:ring-1 focus:ring-indigo-500"
-                        onkeydown="if(event.key==='Enter'){event.preventDefault(); quickFillHoaNhapPeriods(this.value);}">
-                      <button type="button" id="btn-hn-quick-all-tiet"
-                        onclick="quickFillHoaNhapPeriods(document.getElementById('quick-fill-hn-tiet-input').value)"
-                        title="Điền nhanh số tiết thực dạy này cho tất cả các lớp"
-                        class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-[11px] font-bold transition flex items-center gap-0.5 cursor-pointer">
-                        <i class="fa-solid fa-bolt text-amber-300 text-[10px]"></i>
-                        <span>Điền all</span>
-                      </button>
-                    </div>
-                  </div>
-                </th>
-                <th
-                  class="py-3 px-3 w-28 min-w-[110px] bg-indigo-100/40 text-indigo-950 font-black text-center border-r border-slate-200">
-                  <div class="flex flex-col items-center justify-center">
-                    <span>Số tuần thực dạy</span>
-                    <span class="text-[10px] font-normal text-indigo-600">(Tự động tính)</span>
-                  </div>
-                </th>
-                <th
-                  class="py-3 px-3 w-32 min-w-[120px] bg-purple-100/50 text-purple-950 font-black text-center border-r border-slate-200">
-                  Tổng số tiết dạy
-                </th>
-                <th class="py-3 px-2 w-16 text-center">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="hn-teacher-table-tbody" class="divide-y divide-slate-100">
-              <!-- Render từ JS -->
-            </tbody>
-            <tfoot id="hn-teacher-table-tfoot"
-              class="bg-indigo-50/80 border-t-2 border-indigo-200 font-black text-slate-900">
-              <tr class="text-center">
-                <td colspan="7"
-                  class="py-3 px-4 text-center uppercase tracking-wider text-xs sm:text-sm text-indigo-950 font-black border-r border-slate-200">
-                  TỔNG CỘNG
-                </td>
-                <td id="hn-foot-periods-per-week"
-                  class="py-3 px-3 font-black text-indigo-950 bg-indigo-100/60 text-xs sm:text-sm text-center border-r border-slate-200">
-                  0
-                </td>
-                <td class="py-3 px-3 text-slate-400 font-normal text-xs italic text-center border-r border-slate-200">
-                  --
-                </td>
-                <td id="hn-foot-total-periods"
-                  class="py-3 px-3 font-black text-purple-950 bg-purple-200/60 text-sm sm:text-base text-center border-r border-slate-200">
-                  0 tiết
-                </td>
-                <td class="py-3 px-2"></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        <!-- Thông báo trống -->
-        <div id="hn-empty-notice" class="hidden p-8 text-center">
-          <div
-            class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center text-2xl mx-auto mb-3">
-            <i class="fa-solid fa-inbox"></i>
-          </div>
-          <h4 class="font-bold text-slate-800 text-sm">Chưa có lớp nào có học sinh hòa nhập</h4>
-          <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-            Các lớp Thầy/Cô được phân công giảng dạy hiện chưa có học sinh trong danh sách Sheet HOA NHAP của trường.
-            Thầy/Cô có thể bấm "Thêm dòng" nếu có học sinh phát sinh.
-          </p>
-        </div>
-      </div>
       </div>
 
       <!-- SUBTAB 2: DANH SÁCH HỌC SINH HÒA NHẬP TOÀN TRƯỜNG (DÀNH CHO GV - CHỈ XEM) -->
@@ -1151,15 +1155,19 @@
             <h3 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
               <i class="fa-solid fa-hands-holding-child text-indigo-600"></i>
               <span>Danh Sách Học Sinh Khuyết Tật Học Hòa Nhập Toàn Trường</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 uppercase">Chỉ Xem</span>
+              <span
+                class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 uppercase">Chỉ
+                Xem</span>
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Dữ liệu nguồn được cập nhật trực tiếp từ Sheet "HOA NHAP" trên Google Sheet để Thầy/Cô tiện đối chiếu.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Dữ liệu nguồn được cập nhật trực tiếp từ Sheet "HOA NHAP" trên
+              Google Sheet để Thầy/Cô tiện đối chiếu.</p>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
             <!-- Ô tìm kiếm tên HS / Lớp -->
             <div class="relative min-w-[200px]">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <i
+                class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
               <input type="text" id="hn-teacher-search-students" oninput="handleHoaNhapTeacherStudentSearch(this.value)"
                 placeholder="Tìm tên học sinh, lớp..."
                 class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
@@ -1184,7 +1192,8 @@
             </button>
 
             <!-- Nút chuyển sang Quản Trị nếu tài khoản là Admin / BGH -->
-            <button type="button" id="btn-hn-teacher-switch-to-admin-students" onclick="showHoaNhapAdminView(); switchHoaNhapAdminTab('students');"
+            <button type="button" id="btn-hn-teacher-switch-to-admin-students"
+              onclick="showHoaNhapAdminView(); switchHoaNhapAdminTab('students');"
               class="hidden px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95"
               title="Chuyển sang Cổng Quản Trị để Thêm / Sửa / Xóa">
               <i class="fa-solid fa-user-gear"></i>
@@ -2334,7 +2343,8 @@
             <p class="text-xs text-slate-500 font-semibold mt-0.5">
               Môn giảng dạy: <span class="text-emerald-700 font-bold" id="badge-current-subject">Toán</span>
               <span class="mx-1">•</span>
-              Tiết quy định: <span class="text-emerald-700 font-bold" id="badge-current-quota">19t/tuần (T1–12) • 20t/tuần (T13–18)</span>
+              Tiết quy định: <span class="text-emerald-700 font-bold" id="badge-current-quota">19t/tuần (T1–12) •
+                20t/tuần (T13–18)</span>
               <span class="mx-1">•</span>
               <span id="last-saved-time" class="text-slate-400">Dữ liệu sẵn sàng</span>
             </p>
@@ -2360,7 +2370,8 @@
                 <th class="py-2.5 px-2 min-w-[95px] text-center bg-slate-50/80 font-bold text-slate-800">
                   <div class="flex flex-col items-center justify-center">
                     <span>Tiết định mức</span>
-                    <span id="th-quota-sub-label" class="text-[10px] text-slate-500 font-normal">(T1-12: 19t | T13-18: 20t)</span>
+                    <span id="th-quota-sub-label" class="text-[10px] text-slate-500 font-normal">(T1-12: 19t | T13-18:
+                      20t)</span>
                   </div>
                 </th>
                 <th class="py-2 px-2 min-w-[145px] text-center">
@@ -3401,7 +3412,7 @@
               </button>
             </div>
             <textarea id="raw-backend-code" readonly
-                class="w-full h-80 p-3 bg-slate-900 text-emerald-400 font-mono text-xs rounded-xl border border-slate-700 outline-none resize-y leading-relaxed select-all">/**
+              class="w-full h-80 p-3 bg-slate-900 text-emerald-400 font-mono text-xs rounded-xl border border-slate-700 outline-none resize-y leading-relaxed select-all">/**
  * =========================================================================
  * BACKEND GOOGLE APPS SCRIPT CHO CÁC TRƯỜNG / ĐƠN VỊ THÀNH VIÊN (user_code.gs)
  * Hệ thống: Sổ Tính Tiết Dạy Vượt Định Mức &amp; Dạy Hòa Nhập
@@ -6299,14 +6310,14 @@ function handleGetAllGdtcData() {
 
           <div class="space-y-3.5">
             <!-- KHAI BÁO THÔNG TIN ĐƠN VỊ DÀNH CHO BÁO CÁO TOÀN TRƯỜNG -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-indigo-50/60 rounded-xl border border-indigo-100">
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-indigo-50/60 rounded-xl border border-indigo-100">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5" for="admin-school-ward-input">
                   <i class="fa-solid fa-landmark text-indigo-600 mr-1"></i>
                   Tên Phường / Đơn vị cấp trên:
                 </label>
-                <input type="text" id="admin-school-ward-input"
-                  placeholder="Ví dụ: ỦY BAN NHÂN DÂN PHƯỜNG AN NHƠN"
+                <input type="text" id="admin-school-ward-input" placeholder="Ví dụ: ỦY BAN NHÂN DÂN PHƯỜNG AN NHƠN"
                   class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition">
                 <p class="text-[10.5px] text-slate-500 mt-1">In ở góc trái báo cáo (dòng 1)</p>
               </div>
@@ -6315,8 +6326,7 @@ function handleGetAllGdtcData() {
                   <i class="fa-solid fa-school text-indigo-600 mr-1"></i>
                   Tên Trường / Đơn vị trực thuộc:
                 </label>
-                <input type="text" id="admin-school-name-input"
-                  placeholder="Ví dụ: TRƯỜNG THCS AN NHƠN"
+                <input type="text" id="admin-school-name-input" placeholder="Ví dụ: TRƯỜNG THCS AN NHƠN"
                   class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition">
                 <p class="text-[10.5px] text-slate-500 mt-1">Tên trường in ở tiêu đề, sổ & xuất file (dòng 2)</p>
               </div>
@@ -7085,7 +7095,8 @@ function handleGetAllGdtcData() {
                   <th class="py-2 px-2 min-w-[90px] text-center bg-slate-50 font-bold text-slate-800">
                     <div class="flex flex-col items-center justify-center">
                       <span>Tiết định mức</span>
-                      <span id="admin-modal-th-quota-sub" class="text-[9.5px] text-slate-500 font-normal">(T1-12: 19t | T13+: 20t)</span>
+                      <span id="admin-modal-th-quota-sub" class="text-[9.5px] text-slate-500 font-normal">(T1-12: 19t |
+                        T13+: 20t)</span>
                     </div>
                   </th>
                   <th class="py-2.5 px-2 min-w-[110px] text-center font-bold text-slate-800">(1) Tiết dạy</th>
@@ -8629,12 +8640,12 @@ function handleGetAllGdtcData() {
       const isMaster = (schoolUrl === MASTER_GOOGLE_APPS_SCRIPT_URL);
 
       if (currentLoginRole === 'admin') {
-        hintText.innerHTML = `Tài khoản Quản trị sẽ được xác thực tại <b class="text-white">Máy chủ Trung Tâm</b> (Quản trị: <b class="text-cyan-200">${escapeHtml(schoolName)}</b>).`;
+        hintText.innerHTML = `Tài khoản Quản trị sẽ được xác thực tại <b class="text-slate-800">Máy chủ Trung Tâm</b> (Quản trị: <b class="text-emerald-700">${escapeHtml(schoolName)}</b>).`;
       } else {
         if (isMaster) {
-          hintText.innerHTML = `Đăng nhập tài khoản Giáo viên tại <b class="text-cyan-200">${escapeHtml(schoolName)}</b>.`;
+          hintText.innerHTML = `Đăng nhập tài khoản Giáo viên tại <b class="text-emerald-800">${escapeHtml(schoolName)}</b>.`;
         } else {
-          hintText.innerHTML = `Kết nối độc lập tới Backend Google Sheet của <b class="text-cyan-200">${escapeHtml(schoolName)}</b>.`;
+          hintText.innerHTML = `Kết nối độc lập tới Backend Google Sheet của <b class="text-emerald-800">${escapeHtml(schoolName)}</b>.`;
         }
       }
     }
@@ -9826,10 +9837,10 @@ function handleGetAllGdtcData() {
       if (role === 'gv') {
         // Giáo viên & BGH: Hiện hộp chọn trường
         if (schoolGroup) schoolGroup.classList.remove('hidden');
-        btnGv.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-white text-blue-700 shadow-md";
-        btnAdmin.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-blue-100 hover:text-white hover:bg-white/10";
+        btnGv.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-md shadow-emerald-600/20";
+        btnAdmin.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900";
 
-        roleBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/30";
+        roleBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
         roleDesc.textContent = "Đăng nhập phân hệ Giáo Viên & Ban Giám Hiệu (BGH)";
         submitText.textContent = "Đăng Nhập Giáo Viên / BGH";
         usernameInput.placeholder = "Nhập tài khoản giáo viên hoặc BGH (SĐT)...";
@@ -9837,10 +9848,10 @@ function handleGetAllGdtcData() {
       } else {
         // Quản trị: Dành cho Quản trị viên của trường
         if (schoolGroup) schoolGroup.classList.add('hidden');
-        btnAdmin.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-amber-300 text-slate-950 shadow-md";
-        btnGv.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-blue-100 hover:text-white hover:bg-white/10";
+        btnAdmin.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-white shadow-md shadow-slate-900/20";
+        btnGv.className = "flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900";
 
-        roleBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/25 text-amber-100 border border-amber-300/50";
+        roleBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-900 border border-purple-200";
         roleDesc.textContent = "Đăng nhập phân hệ Quản Trị Viên (Admin)";
         submitText.textContent = "Đăng Nhập Quản Trị";
         usernameInput.placeholder = "Nhập tài khoản quản trị (VD: admin...)";
