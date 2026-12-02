@@ -1035,20 +1035,6 @@
 
             <!-- Nút tác vụ trên bảng -->
             <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" id="btn-hn-quick-tiet-action" onclick="quickFillHoaNhapPeriodsPrompt()"
-                class="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-purple-200 active:scale-95"
-                title="Điền nhanh số tiết thực dạy/tuần cho tất cả các lớp">
-                <i class="fa-solid fa-bolt text-purple-600"></i>
-                <span>Điền nhanh tiết</span>
-              </button>
-
-              <button type="button" id="btn-hn-quick-week-action" onclick="quickFillHoaNhapWeeks()"
-                class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-indigo-200 active:scale-95"
-                title="Điền nhanh số tuần thực dạy (18 tuần cho HK1, 17 tuần cho HK2) cho tất cả các lớp">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                <span>Điền nhanh tuần</span>
-              </button>
-
               <button type="button" id="btn-hn-add-row-action" onclick="openAddHoaNhapRowModal()"
                 class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-slate-200 active:scale-95"
                 title="Thêm một lớp hoặc học sinh hòa nhập mới">
@@ -18728,25 +18714,11 @@ function handleGetAllGdtcData() {
       }
 
       // Vô hiệu hóa các nút thao tác nhanh & header khi hệ thống khóa
-      const btnQuickTiet = document.getElementById('btn-hn-quick-tiet-action');
-      const btnQuickWeek = document.getElementById('btn-hn-quick-week-action');
       const btnAddRow = document.getElementById('btn-hn-add-row-action');
       const inputQuickTiet = document.getElementById('quick-fill-hn-tiet-input');
       const btnQuickAllTiet = document.getElementById('btn-hn-quick-all-tiet');
       const btnHnSubject = document.getElementById('btn-hn-subject-dropdown');
 
-      if (btnQuickTiet) {
-        btnQuickTiet.disabled = isHnLocked;
-        btnQuickTiet.classList.toggle('opacity-40', isHnLocked);
-        btnQuickTiet.classList.toggle('cursor-not-allowed', isHnLocked);
-        btnQuickTiet.classList.toggle('pointer-events-none', isHnLocked);
-      }
-      if (btnQuickWeek) {
-        btnQuickWeek.disabled = isHnLocked;
-        btnQuickWeek.classList.toggle('opacity-40', isHnLocked);
-        btnQuickWeek.classList.toggle('cursor-not-allowed', isHnLocked);
-        btnQuickWeek.classList.toggle('pointer-events-none', isHnLocked);
-      }
       if (btnAddRow) {
         btnAddRow.disabled = isHnLocked;
         btnAddRow.classList.toggle('opacity-40', isHnLocked);
@@ -19193,67 +19165,6 @@ function handleGetAllGdtcData() {
 
       renderHoaNhapTeacherTable();
       showToast(`Đã điền nhanh ${num} tiết/tuần cho ${targetRows.length} lớp ${subjects.length > 1 && hoaNhapActiveSubject ? `môn ${hoaNhapActiveSubject}` : ''}! Nhớ nhấn "Lưu Lên Google Sheet".`, "success");
-    }
-
-    function quickFillHoaNhapPeriodsPrompt() {
-      const headerInput = document.getElementById('quick-fill-hn-tiet-input');
-      let defaultVal = "1";
-      if (headerInput && headerInput.value && !isNaN(parseFloat(headerInput.value))) {
-        defaultVal = headerInput.value;
-      }
-      const subjects = getHoaNhapTeacherSubjects();
-      const userPrompt = prompt(`Nhập số tiết thực dạy/tuần để điền nhanh ${subjects.length > 1 && hoaNhapActiveSubject !== 'all' ? `cho môn ${hoaNhapActiveSubject}` : 'cho tất cả các lớp'}:`, defaultVal);
-      if (userPrompt === null) return;
-      const num = parseFloat(userPrompt);
-      if (isNaN(num) || num < 0) {
-        showToast("Số tiết nhập vào không hợp lệ!", "error");
-        return;
-      }
-      quickFillHoaNhapPeriods(num);
-    }
-
-    function quickFillHoaNhapWeeks() {
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
-        showToast("Hệ thống đang khóa kê khai toàn trường. Không thể điền số tuần!", "warning");
-        return;
-      }
-      if (hoaNhapActiveSem === 'all') {
-        showToast("Vui lòng chọn Học Kỳ 1 hoặc Học Kỳ 2 để điền nhanh số tuần!", "warning");
-        return;
-      }
-      const defaultWeeks = hoaNhapActiveSem === 'hk2' ? 17 : 18;
-      syncTeacherHoaNhapRowsWithClasses(hoaNhapActiveSem);
-
-      const allRows = hoaNhapDataStore[hoaNhapActiveSem] || [];
-      const subjects = getHoaNhapTeacherSubjects();
-      const targetRows = (subjects.length > 1 && hoaNhapActiveSubject && hoaNhapActiveSubject !== 'all')
-        ? allRows.filter(r => (r.monDay || '').trim() === hoaNhapActiveSubject.trim())
-        : allRows;
-
-      if (targetRows.length === 0) {
-        showToast("Chưa có dòng nào để điền!", "warning");
-        return;
-      }
-
-      targetRows.forEach(r => {
-        let classWeeks = defaultWeeks;
-        const normLop = normalizeClassName(r.lop);
-        const matched = (hoaNhapStudentsList || []).filter(s => normalizeClassName(s.lop) === normLop);
-        const sourceStudents = (matched.length > 0) ? matched : (r.students || []);
-
-        if (sourceStudents.length > 0) {
-          const weeksList = sourceStudents.map(s => calculateHoaNhapStudentWeeks(s.thoiGian, hoaNhapActiveSem).weeks);
-          classWeeks = Math.max(...weeksList);
-        }
-        r.soTuan = classWeeks;
-        r.tongTiet = (parseFloat(r.tietTuan) || 0) * classWeeks;
-      });
-
-      if (currentUser && currentUser.taiKhoan) {
-        localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
-      }
-      renderHoaNhapTeacherTable();
-      showToast(`Đã tự động tính toán & điền số tuần chuẩn xác theo thời gian công nhận của từng học sinh!`, "success");
     }
 
     // Modal thêm dòng lớp hòa nhập mới
