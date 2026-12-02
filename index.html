@@ -13356,48 +13356,120 @@ function handleGetAllGdtcData() {
       document.getElementById('teachers-status-pdf-modal').classList.add('hidden');
     }
 
-    function downloadTeachersStatusPdfNow() {
-      const element = document.getElementById('teachers-status-print-modal-content');
-      const now = new Date();
-      const dateSlug = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-      const filename = currentTeachersStatusPdfFileName || `ThongKe-TienDo-KeKhai-${schoolSlugHyphen}-${dateSlug}.pdf`;
+    const activePdfDownloadBtns = new WeakSet();
+    const pdfBtnOriginalStates = new WeakMap();
+    const pdfBtnResetTimers = new WeakMap();
 
-      // Tạm thời bỏ margin-bottom & padding container để khi ghép trang PDF hoàn toàn liền mạch và không bị lẹm viền phải
-      const originalPadding = element.style.padding;
-      element.style.padding = '0px';
-      const pages = element.querySelectorAll('.pdf-page-portrait');
-      pages.forEach(p => {
-        p.style.marginBottom = '0px';
-        p.style.paddingLeft = '0px';
-        p.style.paddingRight = '0px';
-      });
+    async function runWithPdfDownloadButtonState(btn, defaultLabel, exportTask) {
+      if (btn && activePdfDownloadBtns.has(btn)) return;
+      if (btn) {
+        activePdfDownloadBtns.add(btn);
+        const pendingTimer = pdfBtnResetTimers.get(btn);
+        if (pendingTimer) {
+          clearTimeout(pendingTimer);
+          pdfBtnResetTimers.delete(btn);
+        }
+      }
 
-      const opt = {
-        margin: [8, 5, 8, 5],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: 'css' }
+      const icon = btn ? btn.querySelector('i') : null;
+      const text = btn ? btn.querySelector('span') : null;
+      if (btn && !pdfBtnOriginalStates.has(btn)) {
+        pdfBtnOriginalStates.set(btn, {
+          className: btn.className,
+          iconClass: icon ? icon.className : 'fa-solid fa-download',
+          text: (text && text.textContent) ? text.textContent : (defaultLabel || 'Tải Tệp PDF')
+        });
+      }
+      const origState = btn ? pdfBtnOriginalStates.get(btn) : {
+        className: '',
+        iconClass: 'fa-solid fa-download',
+        text: defaultLabel || 'Tải Tệp PDF'
       };
 
-      showToast("Đang tạo và tải tệp PDF Thống Kê Khổ Dọc...", "info");
+      if (btn) {
+        btn.disabled = true;
+        btn.className = "px-3.5 py-1.5 bg-amber-500 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-md shadow-amber-500/30 cursor-wait opacity-90 animate-pulse";
+      }
+      if (icon) icon.className = "fa-solid fa-spinner fa-spin";
+      if (text) text.textContent = "Đang tạo PDF...";
 
-      html2pdf().set(opt).from(element).save().then(() => {
-        element.style.padding = originalPadding;
-        pages.forEach((p, idx) => {
-          if (idx < pages.length - 1) p.style.marginBottom = '20px';
-          p.style.paddingLeft = '2px';
-          p.style.paddingRight = '2px';
+      let isSuccess = false;
+      try {
+        // Nhường 1 khung hình để trình duyệt kịp vẽ trạng thái Đang tạo PDF trước khi html2canvas chạy
+        await new Promise(resolve => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(resolve, 16)) : setTimeout(resolve, 16)));
+        await exportTask();
+        isSuccess = true;
+      } finally {
+        if (btn) activePdfDownloadBtns.delete(btn);
+        if (isSuccess && btn) {
+          btn.disabled = false;
+          btn.className = "px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-md shadow-emerald-600/30 active:scale-95";
+          if (icon) icon.className = "fa-solid fa-circle-check";
+          if (text) text.textContent = "Đã tải PDF!";
+          const timerId = setTimeout(() => {
+            pdfBtnResetTimers.delete(btn);
+            if (!activePdfDownloadBtns.has(btn)) {
+              btn.className = origState.className;
+              if (icon) icon.className = origState.iconClass;
+              if (text) text.textContent = origState.text;
+            }
+          }, 1500);
+          pdfBtnResetTimers.set(btn, timerId);
+        } else {
+          if (btn) {
+            btn.disabled = false;
+            btn.className = origState.className;
+          }
+          if (icon) icon.className = origState.iconClass;
+          if (text) text.textContent = origState.text;
+        }
+      }
+    }
+
+    function downloadTeachersStatusPdfNow() {
+      const btn = document.querySelector('[onclick="downloadTeachersStatusPdfNow()"]');
+      return runWithPdfDownloadButtonState(btn, "Tải Tệp PDF (Khổ Dọc)", async () => {
+        const element = document.getElementById('teachers-status-print-modal-content');
+        if (!element) return;
+        const now = new Date();
+        const dateSlug = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        const filename = currentTeachersStatusPdfFileName || `ThongKe-TienDo-KeKhai-${getSchoolFilenameSlug('-')}-${dateSlug}.pdf`;
+
+        // Tạm thời bỏ margin-bottom & padding container để khi ghép trang PDF hoàn toàn liền mạch và không bị lẹm viền phải
+        const originalPadding = element.style.padding;
+        element.style.padding = '0px';
+        const pages = element.querySelectorAll('.pdf-page-portrait');
+        pages.forEach(p => {
+          p.style.marginBottom = '0px';
+          p.style.paddingLeft = '0px';
+          p.style.paddingRight = '0px';
         });
-      }).catch(err => {
-        console.error("Lỗi xuất PDF:", err);
-        element.style.padding = originalPadding;
-        pages.forEach((p, idx) => {
-          if (idx < pages.length - 1) p.style.marginBottom = '20px';
-          p.style.paddingLeft = '2px';
-          p.style.paddingRight = '2px';
-        });
+
+        const opt = {
+          margin: [8, 5, 8, 5],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: 'css' }
+        };
+
+        showToast("Đang tạo và tải tệp PDF Thống Kê Khổ Dọc...", "info");
+        try {
+          await html2pdf().set(opt).from(element).save();
+          showToast("Đã tải tệp PDF thành công!", "success");
+        } catch (err) {
+          console.error("Lỗi xuất PDF:", err);
+          showToast("Lỗi xuất PDF: " + (err && err.message ? err.message : err), "error");
+          throw err;
+        } finally {
+          element.style.padding = originalPadding;
+          pages.forEach((p, idx) => {
+            if (idx < pages.length - 1) p.style.marginBottom = '20px';
+            p.style.paddingLeft = '2px';
+            p.style.paddingRight = '2px';
+          });
+        }
       });
     }
 
@@ -15549,56 +15621,58 @@ function handleGetAllGdtcData() {
     }
 
     function downloadSchoolSummaryPdfNow() {
-      const element = document.getElementById('school-print-modal-content');
-      let semName = "CaNam";
-      if (adminSummarySemester === 'hk1') semName = "HK1";
-      else if (adminSummarySemester === 'hk2') semName = "HK2";
+      const btn = document.querySelector('[onclick="downloadSchoolSummaryPdfNow()"]');
+      return runWithPdfDownloadButtonState(btn, "Tải Tệp PDF", async () => {
+        const element = document.getElementById('school-print-modal-content');
+        if (!element) return;
+        let semName = "CaNam";
+        if (adminSummarySemester === 'hk1') semName = "HK1";
+        else if (adminSummarySemester === 'hk2') semName = "HK2";
 
-      let filterSlug = "";
-      if (adminSummaryOvertimeFilter === 'overtime') filterSlug = "-VuotDinhMuc";
-      else if (adminSummaryOvertimeFilter === 'no_overtime') filterSlug = "-KhongVuotDinhMuc";
+        let filterSlug = "";
+        if (adminSummaryOvertimeFilter === 'overtime') filterSlug = "-VuotDinhMuc";
+        else if (adminSummaryOvertimeFilter === 'no_overtime') filterSlug = "-KhongVuotDinhMuc";
 
-      const now = new Date();
-      const dateSlug = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-      const schoolSlugHyphen = getSchoolFilenameSlug('-');
-      const filename = currentSchoolSummaryPdfFileName || `TongHop-TietVuot-${schoolSlugHyphen}-${semName}${filterSlug}-${dateSlug}.pdf`;
+        const now = new Date();
+        const dateSlug = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        const schoolSlugHyphen = getSchoolFilenameSlug('-');
+        const filename = currentSchoolSummaryPdfFileName || `TongHop-TietVuot-${schoolSlugHyphen}-${semName}${filterSlug}-${dateSlug}.pdf`;
 
-      // Tạm thời bỏ margin-bottom & padding container để khi ghép trang PDF hoàn toàn liền mạch và không bị lẹm viền phải
-      const originalPadding = element.style.padding;
-      element.style.padding = '0px';
-      const pages = element.querySelectorAll('.pdf-page-portrait');
-      pages.forEach(p => {
-        p.style.marginBottom = '0px';
-        p.style.paddingLeft = '0px';
-        p.style.paddingRight = '0px';
-      });
-
-      const opt = {
-        margin: [8, 5, 8, 5],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: 'css' }
-      };
-
-      showToast(`Đang tạo và tải tệp PDF Tổng hợp ${semName}${filterSlug} (Khổ Dọc A4)...`, "info");
-
-      html2pdf().set(opt).from(element).save().then(() => {
-        element.style.padding = originalPadding;
-        pages.forEach((p, idx) => {
-          if (idx < pages.length - 1) p.style.marginBottom = '20px';
-          p.style.paddingLeft = '2px';
-          p.style.paddingRight = '2px';
+        // Tạm thời bỏ margin-bottom & padding container để khi ghép trang PDF hoàn toàn liền mạch và không bị lẹm viền phải
+        const originalPadding = element.style.padding;
+        element.style.padding = '0px';
+        const pages = element.querySelectorAll('.pdf-page-portrait');
+        pages.forEach(p => {
+          p.style.marginBottom = '0px';
+          p.style.paddingLeft = '0px';
+          p.style.paddingRight = '0px';
         });
-      }).catch(err => {
-        console.error("Lỗi xuất PDF:", err);
-        element.style.padding = originalPadding;
-        pages.forEach((p, idx) => {
-          if (idx < pages.length - 1) p.style.marginBottom = '20px';
-          p.style.paddingLeft = '2px';
-          p.style.paddingRight = '2px';
-        });
+
+        const opt = {
+          margin: [8, 5, 8, 5],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: 'css' }
+        };
+
+        showToast(`Đang tạo và tải tệp PDF Tổng hợp ${semName}${filterSlug} (Khổ Dọc A4)...`, "info");
+        try {
+          await html2pdf().set(opt).from(element).save();
+          showToast("Đã tải tệp PDF thành công!", "success");
+        } catch (err) {
+          console.error("Lỗi xuất PDF:", err);
+          showToast("Lỗi xuất PDF: " + (err && err.message ? err.message : err), "error");
+          throw err;
+        } finally {
+          element.style.padding = originalPadding;
+          pages.forEach((p, idx) => {
+            if (idx < pages.length - 1) p.style.marginBottom = '20px';
+            p.style.paddingLeft = '2px';
+            p.style.paddingRight = '2px';
+          });
+        }
       });
     }
 
@@ -17508,17 +17582,9 @@ function handleGetAllGdtcData() {
 
     async function downloadPdfNow() {
       const btn = document.querySelector('[onclick="downloadPdfNow()"]');
-      const icon = btn ? btn.querySelector('i') : null;
-      const text = btn ? btn.querySelector('span') : null;
-      if (btn) {
-        btn.disabled = true;
-        btn.classList.add('cursor-wait', 'opacity-85');
-      }
-      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-amber-300";
-      if (text) text.textContent = "Đang xuất PDF...";
-
-      try {
+      return runWithPdfDownloadButtonState(btn, "Tải Tệp PDF", async () => {
         const element = document.getElementById('print-modal-content');
+        if (!element) return;
         const activeSem = currentPdfExportSemId || activeSemesterId;
         const targetTeacher = currentPdfExportTeacher || currentUser;
         const filename = `TietVuot-${getSchoolFilenameSlug('-')}-${activeSem.toUpperCase()}-${sanitizeName(targetTeacher.tenGv)}.pdf`;
@@ -17531,18 +17597,15 @@ function handleGetAllGdtcData() {
           pagebreak: { mode: ['avoid-all'] }
         };
         showToast("Đang tạo và tải tệp PDF 1 trang...", "info");
-        await html2pdf().set(opt).from(element).save();
-      } catch (e) {
-        console.error("Lỗi xuất PDF:", e);
-        showToast("Lỗi khi xuất PDF: " + e.message, "error");
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.classList.remove('cursor-wait', 'opacity-85');
+        try {
+          await html2pdf().set(opt).from(element).save();
+          showToast("Đã tải tệp PDF thành công!", "success");
+        } catch (e) {
+          console.error("Lỗi xuất PDF:", e);
+          showToast("Lỗi khi xuất PDF: " + e.message, "error");
+          throw e;
         }
-        if (icon) icon.className = "fa-solid fa-download";
-        if (text) text.textContent = "Tải Tệp PDF";
-      }
+      });
     }
 
     /* =======================================================
@@ -19694,71 +19757,58 @@ function handleGetAllGdtcData() {
     function downloadHoaNhapPdf() {
       const paper = document.getElementById('hoanhap-pdf-paper');
       if (!paper) return;
-      const btn = document.getElementById('btn-download-hn-pdf');
-      const icon = btn ? btn.querySelector('i') : null;
-      const text = btn ? btn.querySelector('span') : null;
-      if (btn) {
-        btn.disabled = true;
-        btn.classList.add('cursor-wait', 'opacity-85');
-      }
-      if (icon) icon.className = "fa-solid fa-spinner fa-spin";
-      if (text) text.textContent = "Đang tạo PDF...";
+      const btn = document.getElementById('btn-download-hn-pdf') || document.querySelector('[onclick="downloadHoaNhapPdf()"]');
+      return runWithPdfDownloadButtonState(btn, "Tải Tệp PDF", async () => {
+        if (typeof html2pdf === 'undefined') {
+          showToast("Thư viện xuất PDF chưa sẵn sàng, đang chuyển sang in trực tiếp...", "info");
+          window.print();
+          return;
+        }
 
-      // Đưa thanh cuộn bên trong modal lên đỉnh để tránh bị lệch khung hình khi render
-      const scrollContainer = paper.parentElement;
-      const prevScrollTop = scrollContainer ? scrollContainer.scrollTop : 0;
-      if (scrollContainer) scrollContainer.scrollTop = 0;
+        const scrollContainer = paper.parentElement;
+        const prevScrollTop = scrollContainer ? scrollContainer.scrollTop : 0;
+        if (scrollContainer) scrollContainer.scrollTop = 0;
 
-      const targetTeacher = currentHoaNhapPdfTeacher || currentUser;
-      const sem = currentHoaNhapPdfSem || hoaNhapActiveSem;
-      let filename = currentHoaNhapPdfFileName || `Phieu_Day_Hoa_Nhap_${getSchoolFilenameSlug('_')}_${(targetTeacher.tenGv || 'GiaoVien').replace(/\s+/g, '_')}.pdf`;
-      if (!currentHoaNhapPdfFileName && !currentHoaNhapPdfTeacher) {
-        filename = `Tong_Hop_Tiet_Day_Hoa_Nhap_${getSchoolFilenameSlug('_')}_${sem}.pdf`;
-      }
+        const targetTeacher = currentHoaNhapPdfTeacher || currentUser;
+        const sem = currentHoaNhapPdfSem || hoaNhapActiveSem;
+        let filename = currentHoaNhapPdfFileName || `Phieu_Day_Hoa_Nhap_${getSchoolFilenameSlug('_')}_${(targetTeacher.tenGv || 'GiaoVien').replace(/\s+/g, '_')}.pdf`;
+        if (!currentHoaNhapPdfFileName && !currentHoaNhapPdfTeacher) {
+          filename = `Tong_Hop_Tiet_Day_Hoa_Nhap_${getSchoolFilenameSlug('_')}_${sem}.pdf`;
+        }
 
-      // Xử lý tạm thời container và các trang để khi html2pdf ghép trang hoàn toàn liền mạch, không bị giật trang
-      const originalPadding = paper.style.padding;
-      const pages = paper.querySelectorAll('.pdf-page-portrait');
-      if (pages.length > 0) {
-        paper.style.padding = '0px';
-        pages.forEach(p => {
-          p.style.marginBottom = '0px';
-        });
-      }
+        const originalPadding = paper.style.padding;
+        const pages = paper.querySelectorAll('.pdf-page-portrait');
+        if (pages.length > 0) {
+          paper.style.padding = '0px';
+          pages.forEach(p => {
+            p.style.marginBottom = '0px';
+          });
+        }
 
-      const opt = {
-        margin: [4, 5, 4, 5],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          letterRendering: true,
-          scrollY: 0,
-          scrollX: 0,
-          logging: false
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: 'css' }
-      };
+        const opt = {
+          margin: [4, 5, 4, 5],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            letterRendering: true,
+            scrollY: 0,
+            scrollX: 0,
+            logging: false
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: 'css' }
+        };
 
-      if (typeof html2pdf !== 'undefined') {
-        html2pdf().set(opt).from(paper).save().then(() => {
-          if (pages.length > 0) {
-            paper.style.padding = originalPadding;
-            pages.forEach((p, idx) => {
-              if (idx < pages.length - 1) p.style.marginBottom = '20px';
-            });
-          }
-          if (scrollContainer) scrollContainer.scrollTop = prevScrollTop;
-          if (btn) {
-            btn.disabled = false;
-            btn.classList.remove('cursor-wait', 'opacity-85');
-          }
-          if (icon) icon.className = "fa-solid fa-download";
-          if (text) text.textContent = "Tải Tệp PDF";
+        showToast("Đang tạo tệp PDF...", "info");
+        try {
+          await html2pdf().set(opt).from(paper).save();
           showToast("Đã tải tệp PDF thành công!", "success");
-        }).catch(err => {
+        } catch (err) {
+          showToast("Lỗi xuất PDF: " + (err && err.message ? err.message : err), "error");
+          throw err;
+        } finally {
           if (pages.length > 0) {
             paper.style.padding = originalPadding;
             pages.forEach((p, idx) => {
@@ -19766,15 +19816,8 @@ function handleGetAllGdtcData() {
             });
           }
           if (scrollContainer) scrollContainer.scrollTop = prevScrollTop;
-          if (btn) {
-            btn.disabled = false;
-            btn.classList.remove('cursor-wait', 'opacity-85');
-          }
-          if (icon) icon.className = "fa-solid fa-download";
-          if (text) text.textContent = "Tải Tệp PDF";
-          showToast("Lỗi xuất PDF: " + err.message, "error");
-        });
-      }
+        }
+      });
     }
     function printHoaNhapPaperDirect() {
       window.print();
@@ -24835,89 +24878,67 @@ function handleGetAllGdtcData() {
       }
 
       const btn = document.querySelector('[onclick="downloadGdtcPdf()"]');
-      const icon = btn ? btn.querySelector('i') : null;
-      const text = btn ? btn.querySelector('span') : null;
-      if (btn) {
-        btn.disabled = true;
-        btn.classList.add('cursor-wait', 'opacity-85');
-      }
-      if (icon) icon.className = "fa-solid fa-spinner fa-spin";
-      if (text) text.textContent = "Đang tạo PDF...";
+      return runWithPdfDownloadButtonState(btn, "Tải Tệp PDF", async () => {
+        const scrollContainer = paper.parentElement;
+        const prevScrollTop = scrollContainer ? scrollContainer.scrollTop : 0;
+        if (scrollContainer) scrollContainer.scrollTop = 0;
 
-      // Đưa thanh cuộn bên trong modal lên đỉnh để tránh lệch vị trí canvas
-      const scrollContainer = paper.parentElement;
-      const prevScrollTop = scrollContainer ? scrollContainer.scrollTop : 0;
-      if (scrollContainer) scrollContainer.scrollTop = 0;
-
-      // Xử lý tạm thời container và các trang để khi html2pdf ghép trang hoàn toàn liền mạch, không bị giật trang
-      const originalPadding = paper.style.padding;
-      const pages = paper.querySelectorAll('.pdf-page-portrait');
-      if (pages.length > 0) {
-        paper.style.padding = '0px';
-        pages.forEach(p => {
-          p.style.marginBottom = '0px';
-        });
-      }
-
-      const titleEl = document.getElementById('gdtc-pdf-preview-title');
-      const rawTitle = titleEl ? titleEl.textContent : '';
-      let filename = `Bao_Cao_GDTC_${Date.now()}.pdf`;
-      const schoolSlug = getSchoolFilenameSlug('_');
-      if (rawTitle.includes('Phiếu Kê Khai')) {
-        filename = `Phieu_Ke_Khai_GDTC_${schoolSlug}_${(currentUser ? (currentUser.tenGv || 'GiaoVien') : 'GiaoVien').replace(/\s+/g, '_')}.pdf`;
-      } else if (rawTitle.includes('Tổng Hợp')) {
-        filename = `Bao_Cao_Tong_Hop_GDTC_${schoolSlug}_${gdtcAdminActiveSem.toUpperCase()}_2024_2025.pdf`;
-      } else if (rawTitle.includes('Thống Kê')) {
-        filename = `Danh_Sach_Thong_Ke_GDTC_${schoolSlug}_2024_2025.pdf`;
-      }
-
-      const opt = {
-        margin: [4, 5, 4, 5],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          letterRendering: true,
-          scrollY: 0,
-          scrollX: 0,
-          logging: false
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: 'css' }
-      };
-
-      html2pdf().set(opt).from(paper).save().then(() => {
+        const originalPadding = paper.style.padding;
+        const pages = paper.querySelectorAll('.pdf-page-portrait');
         if (pages.length > 0) {
-          paper.style.padding = originalPadding;
-          pages.forEach((p, idx) => {
-            if (idx < pages.length - 1) p.style.marginBottom = '20px';
+          paper.style.padding = '0px';
+          pages.forEach(p => {
+            p.style.marginBottom = '0px';
           });
         }
-        if (scrollContainer) scrollContainer.scrollTop = prevScrollTop;
-        if (btn) {
-          btn.disabled = false;
-          btn.classList.remove('cursor-wait', 'opacity-85');
+
+        const titleEl = document.getElementById('gdtc-pdf-preview-title');
+        const rawTitle = titleEl ? titleEl.textContent : '';
+        const schoolYearSlug = getCurrentSchoolYear().replace(/\s+/g, '');
+        let filename = `Bao_Cao_GDTC_${Date.now()}.pdf`;
+        const schoolSlug = getSchoolFilenameSlug('_');
+        if (rawTitle.includes('Phiếu Kê Khai')) {
+          filename = `Phieu_Ke_Khai_GDTC_${schoolSlug}_${(currentUser ? (currentUser.tenGv || 'GiaoVien') : 'GiaoVien').replace(/\s+/g, '_')}.pdf`;
+        } else if (rawTitle.includes('Tổng Hợp')) {
+          filename = `Bao_Cao_Tong_Hop_GDTC_${schoolSlug}_${gdtcAdminActiveSem.toUpperCase()}_${schoolYearSlug}.pdf`;
+        } else if (rawTitle.includes('Thống Kê')) {
+          filename = `Danh_Sach_Thong_Ke_GDTC_${schoolSlug}_${schoolYearSlug}.pdf`;
         }
-        if (icon) icon.className = "fa-solid fa-download";
-        if (text) text.textContent = "Tải Tệp PDF";
-        showToast("Đã tải tệp PDF thành công!", "success");
-      }).catch(err => {
-        console.error("Lỗi html2pdf:", err);
-        if (pages.length > 0) {
-          paper.style.padding = originalPadding;
-          pages.forEach((p, idx) => {
-            if (idx < pages.length - 1) p.style.marginBottom = '20px';
-          });
+
+        const opt = {
+          margin: [4, 5, 4, 5],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            letterRendering: true,
+            scrollY: 0,
+            scrollX: 0,
+            logging: false
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: 'css' }
+        };
+
+        showToast("Đang tạo tệp PDF...", "info");
+        try {
+          await html2pdf().set(opt).from(paper).save();
+          showToast("Đã tải tệp PDF thành công!", "success");
+        } catch (err) {
+          console.error("Lỗi html2pdf:", err);
+          showToast("Lỗi xuất PDF: " + (err && err.message ? err.message : err), "error");
+          window.print();
+          throw err;
+        } finally {
+          if (pages.length > 0) {
+            paper.style.padding = originalPadding;
+            pages.forEach((p, idx) => {
+              if (idx < pages.length - 1) p.style.marginBottom = '20px';
+            });
+          }
+          if (scrollContainer) scrollContainer.scrollTop = prevScrollTop;
         }
-        if (scrollContainer) scrollContainer.scrollTop = prevScrollTop;
-        if (btn) {
-          btn.disabled = false;
-          btn.classList.remove('cursor-wait', 'opacity-85');
-        }
-        if (icon) icon.className = "fa-solid fa-download";
-        if (text) text.textContent = "Tải Tệp PDF";
-        window.print();
       });
     }
 
