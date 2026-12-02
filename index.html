@@ -16986,8 +16986,9 @@ function handleGetAllGdtcData() {
         document.getElementById('sync-status-text').textContent = "Lỗi đồng bộ";
         document.getElementById('sync-cloud-badge').className = "hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
         showToast(`Lỗi lưu dữ liệu: ${err.message}`, "error");
-        if (btnSave) {
-          btnSave.classList.add('ring-4', 'ring-emerald-400/50', 'animate-pulse');
+        const btnMainSave = document.getElementById('btn-save-sheet');
+        if (btnMainSave) {
+          btnMainSave.classList.add('ring-4', 'ring-rose-400/50');
         }
         // Cập nhật lại giao diện để cảnh báo chưa lưu
         updateTeacherDeclarationNotice();
@@ -19235,21 +19236,33 @@ function handleGetAllGdtcData() {
       showToast(`Đã thêm lớp ${lop} vào danh sách kê khai hòa nhập!`, "success");
     }
 
+    let isSavingHoaNhapToCloud = false;
+
     // Lưu dữ liệu hòa nhập lên Google Sheet (Sheet dulieu_hoanhap)
     async function saveHoaNhapTeacherDataToCloud() {
+      if (isSavingHoaNhapToCloud) return;
+
       if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
         showToast("Hệ thống đang khóa kê khai toàn trường bởi Ban Giám hiệu. Không thể lưu dữ liệu!", "warning");
         return;
       }
 
+      isSavingHoaNhapToCloud = true;
+
       const btn = document.getElementById('btn-save-hoanhap-sheet');
       const icon = document.getElementById('btn-save-hn-icon');
       const spin = document.getElementById('btn-save-hn-spin');
+      const text = document.getElementById('btn-save-hn-text');
 
-      if (btn) btn.disabled = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.className = "px-4 py-2.5 bg-amber-500 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-amber-500/30 cursor-wait opacity-90 transition flex items-center gap-2 animate-pulse";
+      }
       if (icon) icon.classList.add('hidden');
       if (spin) spin.classList.remove('hidden');
+      if (text) text.textContent = "Đang lưu lên Sheet...";
 
+      let savedSuccess = false;
       try {
         hoaNhapDataStore._isSaved = true;
         localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
@@ -19265,6 +19278,7 @@ function handleGetAllGdtcData() {
         }
 
         if (!GOOGLE_APPS_SCRIPT_URL || GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE")) {
+          savedSuccess = true;
           showToast("Đã lưu dữ liệu vào bộ nhớ máy (Chế độ offline/demo)!", "success");
           return;
         }
@@ -19278,6 +19292,7 @@ function handleGetAllGdtcData() {
 
         const res = await callGasBackend(payload);
         if (res && res.success) {
+          savedSuccess = true;
           showToast("Đã lưu bảng kê khai dạy hòa nhập lên Google Sheet thành công!", "success");
         } else {
           throw new Error(res ? res.message : "Lỗi lưu dữ liệu hòa nhập!");
@@ -19286,9 +19301,36 @@ function handleGetAllGdtcData() {
         console.warn("Lỗi saveHoaNhapTeacherDataToCloud:", err);
         showToast("Đã lưu vào bộ nhớ máy. Lỗi đồng bộ lên Sheet: " + err.message, "warning");
       } finally {
-        if (btn) btn.disabled = false;
-        if (icon) icon.classList.remove('hidden');
+        isSavingHoaNhapToCloud = false;
         if (spin) spin.classList.add('hidden');
+        if (isSystemLocked === true) {
+          if (typeof updateHoaNhapTeacherDeclarationNotice === 'function') updateHoaNhapTeacherDeclarationNotice();
+        } else if (savedSuccess && btn) {
+          btn.disabled = false;
+          btn.className = "px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition flex items-center gap-2";
+          if (icon) {
+            icon.className = "fa-solid fa-circle-check";
+            icon.classList.remove('hidden');
+          }
+          if (text) text.textContent = "Đã lưu thành công!";
+          setTimeout(() => {
+            if (!isSavingHoaNhapToCloud && isSystemLocked !== true) {
+              btn.className = "px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-indigo-600/30 transition flex items-center gap-2";
+              if (icon) icon.className = "fa-solid fa-cloud-arrow-up";
+              if (text) text.textContent = "Lưu Lên Google Sheet";
+            }
+          }, 1500);
+        } else {
+          if (btn) {
+            btn.disabled = false;
+            btn.className = "px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-indigo-600/30 transition flex items-center gap-2";
+          }
+          if (icon) {
+            icon.className = "fa-solid fa-cloud-arrow-up";
+            icon.classList.remove('hidden');
+          }
+          if (text) text.textContent = "Lưu Lên Google Sheet";
+        }
       }
     }
 
@@ -22849,7 +22891,11 @@ function handleGetAllGdtcData() {
     /**
      * LƯU DỮ LIỆU KÊ KHAI GDTC LÊN GOOGLE SHEET (Sheet DATA GDTC)
      */
+    let isSavingGdtcToCloud = false;
+
     async function saveGdtcDataToCloud() {
+      if (isSavingGdtcToCloud) return;
+
       if (!currentUser || !currentUser.taiKhoan) {
         showToast("Vui lòng đăng nhập trước khi lưu dữ liệu!", "warning");
         return;
@@ -22864,6 +22910,7 @@ function handleGetAllGdtcData() {
         return;
       }
 
+      isSavingGdtcToCloud = true;
       showToast("Đang lưu dữ liệu kê khai tiết thực hành Thể Dục lên Google Sheet...", "info");
 
       const btnSave = document.getElementById('btn-save-gdtc-sheet');
@@ -22871,11 +22918,15 @@ function handleGetAllGdtcData() {
       const spinSave = document.getElementById('btn-save-gdtc-spin');
       const textSave = document.getElementById('btn-save-gdtc-text');
 
-      if (btnSave) btnSave.disabled = true;
+      if (btnSave) {
+        btnSave.disabled = true;
+        btnSave.className = "px-4 py-2.5 bg-amber-500 text-white font-extrabold rounded-xl shadow-md shadow-amber-500/30 cursor-wait opacity-90 flex items-center gap-2 text-xs sm:text-sm transition animate-pulse";
+      }
       if (iconSave) iconSave.classList.add('hidden');
       if (spinSave) spinSave.classList.remove('hidden');
-      if (textSave) textSave.textContent = "Đang lưu...";
+      if (textSave) textSave.textContent = "Đang lưu lên Sheet...";
 
+      let savedSuccess = false;
       try {
         const payload = {
           action: "saveGdtcData",
@@ -22886,6 +22937,7 @@ function handleGetAllGdtcData() {
 
         const res = await callGasBackend(payload);
         if (res && res.success) {
+          savedSuccess = true;
           localStorage.setItem('gdtc_data_' + currentUser.taiKhoan, JSON.stringify(gdtcTeacherStore));
           updateGdtcTeacherSemesterBadges();
           showToast("Lưu kê khai tiết dạy thực hành Thể Dục thành công!", "success");
@@ -22896,10 +22948,34 @@ function handleGetAllGdtcData() {
         console.error("Lỗi saveGdtcDataToCloud:", err);
         showToast("Lỗi kết nối khi lưu lên Google Sheet: " + err.message, "error");
       } finally {
-        if (btnSave) btnSave.disabled = false;
-        if (iconSave) iconSave.classList.remove('hidden');
+        isSavingGdtcToCloud = false;
         if (spinSave) spinSave.classList.add('hidden');
-        if (textSave) textSave.textContent = "Lưu Lên Google Sheet";
+        if (savedSuccess && btnSave) {
+          btnSave.disabled = false;
+          btnSave.className = "px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold rounded-xl shadow-md shadow-emerald-600/30 flex items-center gap-2 text-xs sm:text-sm transition";
+          if (iconSave) {
+            iconSave.className = "fa-solid fa-circle-check";
+            iconSave.classList.remove('hidden');
+          }
+          if (textSave) textSave.textContent = "Đã lưu thành công!";
+          setTimeout(() => {
+            if (!isSavingGdtcToCloud) {
+              btnSave.className = "px-4 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 active:scale-95 text-white font-extrabold rounded-xl shadow-md shadow-orange-600/30 flex items-center gap-2 text-xs sm:text-sm transition";
+              if (iconSave) iconSave.className = "fa-solid fa-cloud-arrow-up";
+              if (textSave) textSave.textContent = "Lưu Lên Google Sheet";
+            }
+          }, 1500);
+        } else {
+          if (btnSave) {
+            btnSave.disabled = false;
+            btnSave.className = "px-4 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 active:scale-95 text-white font-extrabold rounded-xl shadow-md shadow-orange-600/30 flex items-center gap-2 text-xs sm:text-sm transition";
+          }
+          if (iconSave) {
+            iconSave.className = "fa-solid fa-cloud-arrow-up";
+            iconSave.classList.remove('hidden');
+          }
+          if (textSave) textSave.textContent = "Lưu Lên Google Sheet";
+        }
       }
     }
 
