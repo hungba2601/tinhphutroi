@@ -18355,6 +18355,32 @@ function handleGetAllGdtcData() {
       }
     }
 
+    // Helper chuẩn hóa chuỗi môn giảng dạy của Phân hệ 2 (ưu tiên store.subjects hiện tại)
+    function getHoaNhapDisplaySubjectText(store, teacher, fallback = 'Tin học') {
+      if (store && Array.isArray(store.subjects) && store.subjects.length > 0) {
+        return store.subjects.join(", ");
+      }
+      if (store && typeof store.monGv === 'string' && store.monGv.trim()) {
+        return store.monGv.trim();
+      }
+      if (store) {
+        const rowSubs = [];
+        const seen = new Set();
+        [...(store.hk1 || []), ...(store.hk2 || [])].forEach(r => {
+          const m = String(r && r.monDay ? r.monDay : '').trim();
+          if (m && !seen.has(m)) {
+            seen.add(m);
+            rowSubs.push(m);
+          }
+        });
+        if (rowSubs.length > 0) {
+          return rowSubs.join(", ");
+        }
+      }
+      const tMon = (teacher && (teacher.monGv || teacher.subject)) ? String(teacher.monGv || teacher.subject).trim() : '';
+      return tMon || fallback;
+    }
+
     async function loadTeacherHoaNhapData() {
       // 0. Luôn cập nhật danh sách học sinh hòa nhập mới nhất từ Sheet HOA NHAP
       if (GOOGLE_APPS_SCRIPT_URL && !GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE")) {
@@ -18384,6 +18410,11 @@ function handleGetAllGdtcData() {
 
       if (!hoaNhapDataStore.hk1) hoaNhapDataStore.hk1 = [];
       if (!hoaNhapDataStore.hk2) hoaNhapDataStore.hk2 = [];
+      const syncedHnSubjects = getHoaNhapTeacherSubjects();
+      if (Array.isArray(syncedHnSubjects) && syncedHnSubjects.length > 0) {
+        hoaNhapDataStore.subjects = syncedHnSubjects;
+        hoaNhapDataStore.monGv = syncedHnSubjects.join(", ");
+      }
 
       // Cập nhật thông tin trên thẻ
       document.getElementById('hn-teacher-name').textContent = currentUser.tenGv || "Giáo viên";
@@ -19264,6 +19295,9 @@ function handleGetAllGdtcData() {
 
       let savedSuccess = false;
       try {
+        const currentHnSubjects = getHoaNhapTeacherSubjects();
+        hoaNhapDataStore.subjects = currentHnSubjects;
+        hoaNhapDataStore.monGv = currentHnSubjects.join(", ");
         hoaNhapDataStore._isSaved = true;
         localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
         localStorage.setItem(`offline_hoanhap_data_${normalizeUsername(currentUser.taiKhoan)}`, JSON.stringify(hoaNhapDataStore));
@@ -19350,8 +19384,34 @@ function handleGetAllGdtcData() {
             if (parsed) {
               if (Array.isArray(parsed.hk1)) hoaNhapDataStore.hk1 = parsed.hk1;
               if (Array.isArray(parsed.hk2)) hoaNhapDataStore.hk2 = parsed.hk2;
-              if (parsed.monGv) hoaNhapDataStore.monGv = parsed.monGv;
+              if (Array.isArray(parsed.subjects) && parsed.subjects.length > 0) {
+                hoaNhapDataStore.subjects = parsed.subjects;
+                hoaNhapDataStore.monGv = parsed.subjects.join(", ");
+                try {
+                  localStorage.setItem(`hoanhap_subjects_${currentUser.taiKhoan}`, JSON.stringify(parsed.subjects));
+                } catch (e) {}
+              } else if (Array.isArray(hoaNhapDataStore.subjects) && hoaNhapDataStore.subjects.length > 0) {
+                hoaNhapDataStore.monGv = hoaNhapDataStore.subjects.join(", ");
+              } else if (parsed.monGv) {
+                const parsedSubs = parseTeacherSubjects(parsed.monGv);
+                hoaNhapDataStore.subjects = parsedSubs.length > 0 ? parsedSubs : [parsed.monGv];
+                hoaNhapDataStore.monGv = hoaNhapDataStore.subjects.join(", ");
+              }
+              if (parsed.classesBySubject && typeof parsed.classesBySubject === 'object') {
+                hoaNhapDataStore.classesBySubject = parsed.classesBySubject;
+              }
+              if (Array.isArray(parsed.classes) && parsed.classes.length > 0) {
+                hoaNhapDataStore.classes = parsed.classes;
+                try {
+                  localStorage.setItem(`hoanhap_classes_${currentUser.taiKhoan}`, JSON.stringify(parsed.classes));
+                } catch (e) {}
+              }
+              if (parsed._isSaved !== undefined) hoaNhapDataStore._isSaved = !!parsed._isSaved;
+              if (parsed.updatedAt) hoaNhapDataStore.updatedAt = parsed.updatedAt;
               localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
+              renderHnSubjectMultiSelect();
+              renderHoaNhapSubjectTabs();
+              renderHoaNhapSelectedClassesChips();
               syncTeacherHoaNhapRowsWithClasses('hk1');
               syncTeacherHoaNhapRowsWithClasses('hk2');
             }
@@ -19492,7 +19552,7 @@ function handleGetAllGdtcData() {
           <div class="grid grid-cols-2 gap-x-4 gap-y-1">
             <p><strong>Họ và tên giáo viên:</strong> ${escapeHtml(teacher.tenGv || 'Giáo viên')}</p>
             <p><strong>Ngày sinh:</strong> ${escapeHtml(teacher.ngaySinh || 'Chưa cập nhật')}</p>
-            <p><strong>Môn giảng dạy:</strong> ${escapeHtml(store.monGv || teacher.monGv || 'Tin học')}</p>
+            <p><strong>Môn giảng dạy:</strong> ${escapeHtml(getHoaNhapDisplaySubjectText(store, teacher, 'Tin học'))}</p>
             <p><strong>Lớp giảng dạy:</strong> ${escapeHtml(displayClasses)}</p>
           </div>
         </div>
@@ -19917,7 +19977,7 @@ function handleGetAllGdtcData() {
         list = list.filter(t => {
           const name = (t.tenGv || "").toLowerCase();
           const tk = (t.taiKhoan || "").toLowerCase();
-          const mon = (t.monGv || t.subject || "").toLowerCase();
+          const mon = getHoaNhapDisplaySubjectText(t._hnStore || getTeacherHoaNhapStats(t).store, t, "").toLowerCase();
           const lop = (t.lopDay || "").toLowerCase();
           return name.includes(hoaNhapAdminSearchQuery) || tk.includes(hoaNhapAdminSearchQuery) || mon.includes(hoaNhapAdminSearchQuery) || lop.includes(hoaNhapAdminSearchQuery);
         });
@@ -20009,7 +20069,7 @@ function handleGetAllGdtcData() {
             ${escapeHtml(t.tenGv || '--')}
             ${t.ngaySinh ? `<span class="block text-[11px] font-normal text-slate-400">NS: ${escapeHtml(t.ngaySinh)}</span>` : ''}
           </td>
-          <td class="py-3 px-3 text-center text-xs font-bold text-slate-700">${escapeHtml((stats.store && Array.isArray(stats.store.subjects) && stats.store.subjects.length > 0) ? stats.store.subjects.join(", ") : (t.monGv || t.subject || '--'))}</td>
+          <td class="py-3 px-3 text-center text-xs font-bold text-slate-700">${escapeHtml(getHoaNhapDisplaySubjectText(stats.store, t, '--'))}</td>
           <td class="py-3 px-3 text-xs ${hnClasses.length > 0 ? 'text-slate-700 text-left' : 'text-slate-400 text-center font-bold'}" title="${hnClasses.length > 0 ? escapeHtml(hnClasses.join(', ')) : ''}">
             ${escapeHtml(displayAllClasses)}
           </td>
@@ -21121,7 +21181,7 @@ function handleGetAllGdtcData() {
         : parseTeacherLopDay(t.lopDay || '');
       const displayClasses = formatTeacherClassesSummary(tClasses) || tClasses.join(", ") || "--";
       document.getElementById('modal-hn-admin-teacher-classes').textContent = displayClasses;
-      document.getElementById('modal-hn-admin-teacher-subject').textContent = store.monGv || t.monGv || t.subject || "Tin học";
+      document.getElementById('modal-hn-admin-teacher-subject').textContent = getHoaNhapDisplaySubjectText(store, t, "Tin học");
 
       renderAdminModalHoaNhapTable();
       modal.classList.remove('hidden');
@@ -21563,7 +21623,7 @@ function handleGetAllGdtcData() {
         list = list.filter(t => {
           const name = (t.tenGv || "").toLowerCase();
           const tk = (t.taiKhoan || "").toLowerCase();
-          const mon = (t.monGv || t.subject || "").toLowerCase();
+          const mon = getHoaNhapDisplaySubjectText(t._hnStore || getTeacherHoaNhapStats(t).store, t, "").toLowerCase();
           const lop = (t.lopDay || "").toLowerCase();
           return name.includes(hoaNhapAdminSearchQuery) || tk.includes(hoaNhapAdminSearchQuery) || mon.includes(hoaNhapAdminSearchQuery) || lop.includes(hoaNhapAdminSearchQuery);
         });
@@ -21595,7 +21655,7 @@ function handleGetAllGdtcData() {
             <td class="py-1 px-1 border border-slate-300 font-bold">${idx + 1}</td>
             <td class="py-1 px-1.5 border border-slate-300 text-left font-mono text-[10px]">${escapeHtml(t.taiKhoan || '--')}</td>
             <td class="py-1 px-2 border border-slate-300 text-left font-bold text-slate-800">${escapeHtml(t.tenGv || '--')}</td>
-            <td class="py-1 px-1 border border-slate-300">${escapeHtml(t.monGv || t.subject || 'Tin học')}</td>
+            <td class="py-1 px-1 border border-slate-300">${escapeHtml(getHoaNhapDisplaySubjectText(stats.store, t, 'Tin học'))}</td>
             <td class="py-1 px-1.5 border border-slate-300 text-left text-[9.5px]">${escapeHtml(displayClasses)}</td>
             <td class="py-1 px-1.5 border border-slate-300 text-center text-[9.5px] font-bold text-indigo-900">${escapeHtml(hnClassesText)}</td>
             <td class="py-1 px-1 border border-slate-300 font-bold">${stats.hnClassesList.length || 0}</td>
@@ -21718,7 +21778,7 @@ function handleGetAllGdtcData() {
         list = list.filter(t => {
           const name = (t.tenGv || "").toLowerCase();
           const tk = (t.taiKhoan || "").toLowerCase();
-          const mon = (t.monGv || t.subject || "").toLowerCase();
+          const mon = getHoaNhapDisplaySubjectText(t._hnStore || getTeacherHoaNhapStats(t).store, t, "").toLowerCase();
           const lop = (t.lopDay || "").toLowerCase();
           return name.includes(hoaNhapAdminSearchQuery) || tk.includes(hoaNhapAdminSearchQuery) || mon.includes(hoaNhapAdminSearchQuery) || lop.includes(hoaNhapAdminSearchQuery);
         });
@@ -21826,7 +21886,7 @@ function handleGetAllGdtcData() {
           idx + 1,
           normalizeUsername(t.taiKhoan),
           t.tenGv || "",
-          t.monGv || t.subject || "Tin học",
+          getHoaNhapDisplaySubjectText(stats.store, t, "Tin học"),
           displayClasses,
           hnClassesText,
           hnCount,
