@@ -2247,7 +2247,7 @@ function handleCreateAccount(payload) {
   const quyen = String(payload.quyen || "gv").trim().toLowerCase();
   const matKhau = String(payload.matKhau || "1234").trim();
   const subject = String(payload.subject || "Chưa chọn").trim();
-  const quota = parseFloat(payload.quota) || 19;
+  const quota = parseFloat(payload.quota) || 20;
 
   if (!tk || !tenGv) {
     return jsonResponse({ success: false, message: "Vui lòng nhập đầy đủ Tài khoản và Tên giáo viên!" });
@@ -2346,7 +2346,7 @@ function handleUpdateAccount(payload) {
   const quyen = String(payload.quyen || "gv").trim().toLowerCase();
   const matKhau = String(payload.matKhau || "").trim();
   const subject = payload.subject;
-  const quota = payload.quota !== undefined ? (parseFloat(payload.quota) || 19) : undefined;
+  const quota = payload.quota !== undefined ? (parseFloat(payload.quota) || 20) : undefined;
 
   if (!originalTk || !newTk || !tenGv) {
     return jsonResponse({ success: false, message: "Thiếu thông tin tài khoản hoặc tên giáo viên!" });

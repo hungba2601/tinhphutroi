@@ -276,7 +276,7 @@
           <i class="fa-solid fa-graduation-cap"></i>
         </div>
         <h2 class="text-2xl font-black text-slate-800">Sổ Quản Lý Tiết Vượt</h2>
-        <p class="text-xs text-slate-500 mt-1">Trường THCS An Nhơn | Định mức 19 tiết/tuần</p>
+        <p class="text-xs text-slate-500 mt-1">Định mức: 19t/tuần (T1–12 HK1) • 20t/tuần (từ T13 HK1)</p>
       </div>
 
       <!-- 2 TABS CHỌN PHÂN HỆ: GIÁO VIÊN & QUẢN TRỊ -->
@@ -2124,7 +2124,7 @@
               Sổ Tính Tiết Vượt Định Mức
             </h1>
             <p class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
-              <span>Định mức: 19 tiết / tuần</span>
+              <span>ĐM: 19t (T1–12) • 20t (từ T13 HK1)</span>
               <span class="text-slate-300">•</span>
               <span class="text-slate-500" id="teacher-sub-school-name">THCS An Nhơn</span>
             </p>
@@ -2246,7 +2246,7 @@
               </div>
             </div>
 
-            <input type="hidden" id="quota-input" value="19">
+            <input type="hidden" id="quota-input" value="20">
 
           </div>
         </div>
@@ -2333,7 +2333,7 @@
             <p class="text-xs text-slate-500 font-semibold mt-0.5">
               Môn giảng dạy: <span class="text-emerald-700 font-bold" id="badge-current-subject">Toán</span>
               <span class="mx-1">•</span>
-              Tiết quy định: <span class="text-emerald-700 font-bold" id="badge-current-quota">19</span> tiết/tuần
+              Tiết quy định: <span class="text-emerald-700 font-bold" id="badge-current-quota">19t/tuần (T1–12) • 20t/tuần (T13–18)</span>
               <span class="mx-1">•</span>
               <span id="last-saved-time" class="text-slate-400">Dữ liệu sẵn sàng</span>
             </p>
@@ -2359,7 +2359,7 @@
                 <th class="py-2.5 px-2 min-w-[95px] text-center bg-slate-50/80 font-bold text-slate-800">
                   <div class="flex flex-col items-center justify-center">
                     <span>Tiết định mức</span>
-                    <span class="text-[10px] text-slate-500 font-normal">(Cố định 19)</span>
+                    <span id="th-quota-sub-label" class="text-[10px] text-slate-500 font-normal">(T1-12: 19t | T13-18: 20t)</span>
                   </div>
                 </th>
                 <th class="py-2 px-2 min-w-[145px] text-center">
@@ -2367,7 +2367,7 @@
                     <span class="text-xs font-bold text-slate-800">(1) Tiết dạy</span>
                     <div
                       class="inline-flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-300 shadow-2xs">
-                      <input type="number" id="quick-fill-header-input" min="0" step="0.5" placeholder="19"
+                      <input type="number" id="quick-fill-header-input" min="0" step="0.5" placeholder="20"
                         title="Nhập số tiết để điền nhanh cho tất cả các tuần"
                         class="w-12 text-center py-0.5 px-1 bg-slate-50 border border-slate-200 rounded text-xs font-bold text-slate-800 outline-none focus:ring-1 focus:ring-emerald-500"
                         onkeydown="if(event.key==='Enter'){event.preventDefault(); quickFillAssignedWeeks(this.value);}">
@@ -2454,7 +2454,7 @@
                 </td>
                 <td id="foot-classes" class="py-3 px-2 text-center text-xs text-emerald-900 font-bold bg-emerald-50/40">
                   --</td>
-                <td id="foot-quota" class="py-3 px-2 text-slate-700 font-black bg-slate-100/80">342</td>
+                <td id="foot-quota" class="py-3 px-2 text-slate-700 font-black bg-slate-100/80">348</td>
                 <td id="foot-t1" class="py-3 px-2 text-slate-800 font-bold">0</td>
                 <td id="foot-duty" class="py-3 px-2 text-slate-800 font-bold">0</td>
                 <td id="foot-t4" class="col-day-ts10 py-3 px-2 text-slate-800 font-bold">0</td>
@@ -5496,7 +5496,7 @@ function handleCreateAccount(payload) {
   const quyen = String(payload.quyen || "gv").trim().toLowerCase();
   const matKhau = String(payload.matKhau || "1234").trim();
   const subject = String(payload.subject || "Chưa chọn").trim();
-  const quota = parseFloat(payload.quota) || 19;
+  const quota = parseFloat(payload.quota) || 20;
 
   if (!tk || !tenGv) {
     return jsonResponse({ success: false, message: "Vui lòng nhập đầy đủ Tài khoản và Tên giáo viên!" });
@@ -5595,7 +5595,7 @@ function handleUpdateAccount(payload) {
   const quyen = String(payload.quyen || "gv").trim().toLowerCase();
   const matKhau = String(payload.matKhau || "").trim();
   const subject = payload.subject;
-  const quota = payload.quota !== undefined ? (parseFloat(payload.quota) || 19) : undefined;
+  const quota = payload.quota !== undefined ? (parseFloat(payload.quota) || 20) : undefined;
 
   if (!originalTk || !newTk || !tenGv) {
     return jsonResponse({ success: false, message: "Thiếu thông tin tài khoản hoặc tên giáo viên!" });
@@ -6822,7 +6822,8 @@ function handleGetAllGdtcData() {
               Tiết QĐ / Tuần
             </label>
             <div class="relative">
-              <input type="number" id="acc-modal-quota" min="1" max="40" step="0.5" value="19"
+              <input type="number" id="acc-modal-quota" min="1" max="40" step="0.5" value="20"
+                title="Định mức chuẩn: 20 (tự động áp dụng 19 tiết cho Tuần 1-12 HK1 và 20 tiết từ Tuần 13 HK1 trở đi)"
                 class="w-full pl-3 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-xs sm:text-sm text-center focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition">
               <span
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">tiết</span>
@@ -7063,9 +7064,9 @@ function handleGetAllGdtcData() {
             <div class="flex items-center gap-2">
               <label class="text-xs font-bold text-slate-500 uppercase" for="admin-modal-quota-input">Tiết
                 QĐ/tuần:</label>
-              <input type="number" id="admin-modal-quota-input" min="1" max="40" step="0.5" value="19" disabled
-                title="Số tiết định mức quy định trên tuần của giáo viên này"
-                class="w-20 px-2 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 text-center outline-none cursor-not-allowed select-none">
+              <input type="text" id="admin-modal-quota-input" value="19→20" disabled
+                title="Định mức quy định: 19 tiết/tuần (Tuần 1-12 HK1) và 20 tiết/tuần (từ Tuần 13 HK1 trở đi)"
+                class="w-36 px-2 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 text-center outline-none cursor-not-allowed select-none">
             </div>
           </div>
 
@@ -7083,7 +7084,7 @@ function handleGetAllGdtcData() {
                   <th class="py-2 px-2 min-w-[90px] text-center bg-slate-50 font-bold text-slate-800">
                     <div class="flex flex-col items-center justify-center">
                       <span>Tiết định mức</span>
-                      <span class="text-[9.5px] text-slate-500 font-normal">(Cố định 19)</span>
+                      <span id="admin-modal-th-quota-sub" class="text-[9.5px] text-slate-500 font-normal">(T1-12: 19t | T13+: 20t)</span>
                     </div>
                   </th>
                   <th class="py-2.5 px-2 min-w-[110px] text-center font-bold text-slate-800">(1) Tiết dạy</th>
@@ -7106,7 +7107,7 @@ function handleGetAllGdtcData() {
                   </td>
                   <td id="admin-modal-foot-classes"
                     class="py-3 px-2 text-center text-xs text-emerald-900 font-bold bg-emerald-50/40">--</td>
-                  <td id="admin-modal-foot-quota" class="py-3 px-2 text-slate-700 font-black bg-slate-100">342</td>
+                  <td id="admin-modal-foot-quota" class="py-3 px-2 text-slate-700 font-black bg-slate-100">348</td>
                   <td id="admin-modal-foot-t1" class="py-3 px-2 text-slate-800 font-bold">0</td>
                   <td id="admin-modal-foot-duty" class="py-3 px-2 text-slate-800 font-bold">0</td>
                   <td id="admin-modal-foot-t4" class="col-admin-day-ts10 py-3 px-2 text-slate-800 font-bold">0</td>
@@ -8717,7 +8718,9 @@ function handleGetAllGdtcData() {
       loadAdminAllData(false);
     }
 
-    const REGULATION_QUOTA = 19; // Định mức 19 tiết / tuần
+    const REGULATION_QUOTA_OLD = 19; // Định mức cũ: 19 tiết / tuần (Tuần 1 - 12 HK1)
+    const REGULATION_QUOTA_NEW = 20; // Định mức mới từ 30/11/2026: 20 tiết / tuần (Từ Tuần 13 HK1 trở đi)
+    const REGULATION_QUOTA = 20;     // Định mức chuẩn hiện hành
     const LOCAL_USER_STORAGE_KEY = 'thcs_rd_current_user_v4';
 
     // Phân hệ đăng nhập hiện tại: 'gv' (Giáo viên) hoặc 'admin' (Quản trị)
@@ -8733,7 +8736,7 @@ function handleGetAllGdtcData() {
           id: `w_hk1_${i + 1}`,
           label: `Tuần ${i + 1}`,
           weekNum: i + 1,
-          desc: `Tuần ${i + 1} HK1`
+          desc: (i + 1 >= 13) ? `Tuần ${i + 1} HK1 • ĐM mới` : `Tuần ${i + 1} HK1`
         }))
       },
       hk2: {
@@ -8749,6 +8752,67 @@ function handleGetAllGdtcData() {
       }
     };
 
+    // Kiểm tra xem định mức của giáo viên có phải mức chuẩn THCS (19 cũ / 20 mới / chưa đặt) hay không
+    function isStandardQuota(q) {
+      if (q === undefined || q === null || q === '') return true;
+      const num = Number(q);
+      if (isNaN(num) || num <= 0) return true;
+      return num === 19 || num === 20;
+    }
+
+    // Lấy định mức tiết/tuần áp dụng cho một tuần cụ thể:
+    // - Từ Tuần 1 -> Tuần 12 HK1: 19 tiết/tuần
+    // - Từ Tuần 13 HK1 trở đi (Tuần 13-18 HK1 và toàn bộ HK2, áp dụng từ 30/11/2026): 20 tiết/tuần
+    function getWeekQuota(semId, weekObjOrId, baseQuota) {
+      if (!isStandardQuota(baseQuota)) {
+        return Number(baseQuota);
+      }
+      if (semId === 'hk2') return REGULATION_QUOTA_NEW;
+
+      let weekNum = 1;
+      if (typeof weekObjOrId === 'object' && weekObjOrId !== null) {
+        if (weekObjOrId.weekNum !== undefined) {
+          weekNum = Number(weekObjOrId.weekNum);
+        } else if (weekObjOrId.id) {
+          const m = String(weekObjOrId.id).match(/(\d+)$/);
+          if (m) weekNum = parseInt(m[1], 10);
+        }
+      } else if (typeof weekObjOrId === 'number') {
+        weekNum = weekObjOrId;
+      } else if (typeof weekObjOrId === 'string') {
+        if (weekObjOrId.includes('hk2')) return REGULATION_QUOTA_NEW;
+        const m = weekObjOrId.match(/(\d+)$/);
+        if (m) weekNum = parseInt(m[1], 10);
+      }
+
+      return weekNum >= 13 ? REGULATION_QUOTA_NEW : REGULATION_QUOTA_OLD;
+    }
+
+    // Tính tổng số tiết định mức của cả học kỳ hoặc cả năm
+    // HK1 chuẩn = 12*19 + 6*20 = 348 tiết | HK2 chuẩn = 17*20 = 340 tiết | Cả năm = 688 tiết
+    function getSemesterTotalQuota(semId, baseQuota) {
+      if (semId === 'all' || semId === 'year') {
+        return getSemesterTotalQuota('hk1', baseQuota) + getSemesterTotalQuota('hk2', baseQuota);
+      }
+      const sem = SEMESTER_CONFIG[semId];
+      if (!sem || !Array.isArray(sem.weeks)) return 0;
+      return sem.weeks.reduce((sum, w) => sum + getWeekQuota(semId, w, baseQuota), 0);
+    }
+
+    // Nhãn hiển thị ngắn gọn cho cột Tiết QĐ/tuần (tránh định dạng số/ngày như 19/20 trên Excel)
+    function getQuotaShortLabel(baseQuota, semId = 'all') {
+      if (!isStandardQuota(baseQuota)) return String(Number(baseQuota));
+      if (semId === 'hk2') return '20';
+      return '19→20';
+    }
+
+    // Chuỗi mô tả định mức trong giao diện Giáo viên
+    function formatQuotaSubtitleText(baseQuota, semId = 'hk1') {
+      if (!isStandardQuota(baseQuota)) return `${Number(baseQuota)} tiết/tuần`;
+      if (semId === 'hk2') return '20 tiết/tuần';
+      return '19t/tuần (T1–12) • 20t/tuần (T13–18)';
+    }
+
     let activeSemesterId = "hk1";
 
     let currentUser = {
@@ -8762,7 +8826,7 @@ function handleGetAllGdtcData() {
     // Dữ liệu tiết dạy của người dùng hiện tại
     let dataStore = {
       subject: "Toán",
-      quota: 19,
+      quota: 20,
       hk1: {},
       hk2: {}
     };
@@ -9555,7 +9619,7 @@ function handleGetAllGdtcData() {
     function initEmptyDataStore() {
       const store = {
         subject: currentUser.subject || "Toán",
-        quota: 19,
+        quota: 20,
         hk1: {},
         hk2: {}
       };
@@ -10205,11 +10269,11 @@ function handleGetAllGdtcData() {
 
       const quotaInput = document.getElementById('quota-input');
       if (quotaInput) {
-        quotaInput.value = (dataStore && dataStore.quota !== undefined) ? dataStore.quota : 19;
+        quotaInput.value = (dataStore && dataStore.quota !== undefined) ? dataStore.quota : 20;
       }
       const badgeQuota = document.getElementById('badge-current-quota');
       if (badgeQuota) {
-        badgeQuota.textContent = (dataStore && dataStore.quota !== undefined) ? dataStore.quota : 19;
+        badgeQuota.textContent = formatQuotaSubtitleText(dataStore ? dataStore.quota : 20, activeSemesterId);
       }
 
       renderCurrentSemesterTable();
@@ -10638,33 +10702,37 @@ function handleGetAllGdtcData() {
       let hk1Actual = 0, hk1Overtime = 0;
       let hk2Actual = 0, hk2Overtime = 0;
       let subject = "Chưa chọn";
-      let quota = 19;
+      let quota = 20;
       let hasDeclared = false;
       let hasDeclaredHk1 = false;
       let hasDeclaredHk2 = false;
+      const defaultHk1Quota = getSemesterTotalQuota('hk1', quota);
+      const defaultHk2Quota = getSemesterTotalQuota('hk2', quota);
 
       if (!dataJson) {
-        return { subject, quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false };
+        return { subject, quota, hk1Quota: defaultHk1Quota, hk2Quota: defaultHk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false };
       }
 
       let parsed = null;
       try {
         parsed = typeof dataJson === 'string' ? JSON.parse(dataJson) : dataJson;
       } catch (e) {
-        return { subject, quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false };
+        return { subject, quota, hk1Quota: defaultHk1Quota, hk2Quota: defaultHk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false };
       }
 
       if (!parsed) {
-        return { subject, quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false };
+        return { subject, quota, hk1Quota: defaultHk1Quota, hk2Quota: defaultHk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false };
       }
 
       subject = parsed.subject || "Chưa chọn";
-      quota = (parsed.quota !== undefined && !isNaN(Number(parsed.quota))) ? Number(parsed.quota) : 19;
+      quota = (parsed.quota !== undefined && !isNaN(Number(parsed.quota))) ? Number(parsed.quota) : 20;
+      const hk1Quota = getSemesterTotalQuota('hk1', quota);
+      const hk2Quota = getSemesterTotalQuota('hk2', quota);
 
       const countBdHsg = (typeof columnConfig !== 'undefined' && columnConfig.showBdHsg !== undefined) ? columnConfig.showBdHsg : true;
       const countDayTs10 = (typeof columnConfig !== 'undefined' && columnConfig.showDayTs10 !== undefined) ? columnConfig.showDayTs10 : true;
 
-      // HK1: 18 tuần
+      // HK1: 18 tuần (Tuần 1-12: 19t, từ Tuần 13: 20t)
       if (parsed.hk1) {
         SEMESTER_CONFIG.hk1.weeks.forEach(w => {
           const d = parsed.hk1[w.id];
@@ -10681,15 +10749,16 @@ function handleGetAllGdtcData() {
               hasDeclaredHk1 = true;
             }
 
+            const weekQuota = getWeekQuota('hk1', w, quota);
             const actual = assigned + duty - leave + bdhsg + ts10;
-            const ov = actual - quota;
+            const ov = actual - weekQuota;
             hk1Actual += actual;
             hk1Overtime += ov;
           }
         });
       }
 
-      // HK2: 17 tuần
+      // HK2: 17 tuần (Toàn bộ 20t/tuần)
       if (parsed.hk2) {
         SEMESTER_CONFIG.hk2.weeks.forEach(w => {
           const d = parsed.hk2[w.id];
@@ -10706,8 +10775,9 @@ function handleGetAllGdtcData() {
               hasDeclaredHk2 = true;
             }
 
+            const weekQuota = getWeekQuota('hk2', w, quota);
             const actual = assigned + duty - leave + bdhsg + ts10;
-            const ov = actual - quota;
+            const ov = actual - weekQuota;
             hk2Actual += actual;
             hk2Overtime += ov;
           }
@@ -10715,7 +10785,7 @@ function handleGetAllGdtcData() {
       }
 
       const yearOvertime = hk1Overtime + hk2Overtime;
-      return { subject, quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime, hasDeclared, hasDeclaredHk1, hasDeclaredHk2 };
+      return { subject, quota, hk1Quota, hk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime, hasDeclared, hasDeclaredHk1, hasDeclaredHk2 };
     }
 
     // Kiểm tra giáo viên kê khai thiếu tuần (tiêu chí: cột (1) Dạy theo PC > 0)
@@ -10948,8 +11018,8 @@ function handleGetAllGdtcData() {
           </td>
           <td class="py-2 px-1 text-center whitespace-nowrap">
             <div class="inline-flex flex-col items-center justify-center gap-0.5">
-              <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-semibold text-[10.5px]" title="Định mức chuẩn theo quy định">
-                ĐM: <b>${stats.quota}t</b>/tuần
+              <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-semibold text-[10.5px]" title="Định mức quy định: Tuần 1-12 HK1 = 19 tiết/tuần; từ Tuần 13 HK1 & HK2 = 20 tiết/tuần">
+                ĐM: <b>${getQuotaShortLabel(stats.quota, 'all')}t</b>/tuần
               </span>
               ${stats.hasDeclaredHk1
             ? `<span class="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 font-black text-[10.5px] border border-emerald-300 shadow-2xs" title="Dạy thực tế theo phân công HK1 (Trung bình tuần)">
@@ -12319,8 +12389,8 @@ function handleGetAllGdtcData() {
       let sumHk1Act = 0, sumHk1Ov = 0, sumHk2Act = 0, sumHk2Ov = 0, sumYearOv = 0;
       listToExport.forEach(teacher => {
         const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
-        sumHk1Quota += (stats.quota || 19) * 18;
-        sumHk2Quota += (stats.quota || 19) * 17;
+        sumHk1Quota += stats.hk1Quota;
+        sumHk2Quota += stats.hk2Quota;
         sumHk1Act += stats.hk1Actual || 0;
         sumHk1Ov += stats.hk1Overtime || 0;
         sumHk2Act += stats.hk2Actual || 0;
@@ -12343,7 +12413,7 @@ function handleGetAllGdtcData() {
         excelFileName = `DanhSach_ChuaKeKhai_HK1_${schoolSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = ["STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "Định Mức (Tiết/Tuần)", "Trạng Thái HK1", "Ghi Chú"];
         excelRowMapper = (t, idx, stats, phone) => [
-          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", stats.quota || 19, "CHƯA KÊ KHAI", "Chưa nộp kê khai HK1"
+          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'hk1'), "CHƯA KÊ KHAI", "Chưa nộp kê khai HK1"
         ];
         excelSummaryRow = new Array(excelHeaders.length).fill("");
         excelSummaryRow[0] = `TỔNG CỘNG: ${listToExport.length} GIÁO VIÊN CHƯA KÊ KHAI HK1`;
@@ -12355,7 +12425,7 @@ function handleGetAllGdtcData() {
         excelFileName = `DanhSach_DaKeKhai_HK1_${schoolSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = ["STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "Tiết QĐ/Tuần", "Định Mức HK1 (18t)", "Thực Dạy HK1 (Tiết)", "Vượt Tiết HK1 (Tiết)", "Trạng Thái HK1"];
         excelRowMapper = (t, idx, stats, phone) => [
-          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", stats.quota || 19, (stats.quota || 19) * 18, stats.hk1Actual || 0, stats.hk1Overtime || 0, "ĐÃ KÊ KHAI"
+          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'hk1'), stats.hk1Quota, stats.hk1Actual || 0, stats.hk1Overtime || 0, "ĐÃ KÊ KHAI"
         ];
         excelSummaryRow = new Array(excelHeaders.length).fill("");
         excelSummaryRow[0] = `TỔNG CỘNG (${listToExport.length} GV ĐÃ KHAI)`;
@@ -12370,7 +12440,7 @@ function handleGetAllGdtcData() {
         excelFileName = `DanhSach_ChuaKeKhai_HK2_${schoolSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = ["STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "Định Mức (Tiết/Tuần)", "Trạng Thái HK2", "Ghi Chú"];
         excelRowMapper = (t, idx, stats, phone) => [
-          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", stats.quota || 19, "CHƯA KÊ KHAI", "Chưa nộp kê khai HK2"
+          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'hk2'), "CHƯA KÊ KHAI", "Chưa nộp kê khai HK2"
         ];
         excelSummaryRow = new Array(excelHeaders.length).fill("");
         excelSummaryRow[0] = `TỔNG CỘNG: ${listToExport.length} GIÁO VIÊN CHƯA KÊ KHAI HK2`;
@@ -12382,7 +12452,7 @@ function handleGetAllGdtcData() {
         excelFileName = `DanhSach_DaKeKhai_HK2_${schoolSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = ["STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "Tiết QĐ/Tuần", "Định Mức HK2 (17t)", "Thực Dạy HK2 (Tiết)", "Vượt Tiết HK2 (Tiết)", "Trạng Thái HK2"];
         excelRowMapper = (t, idx, stats, phone) => [
-          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", stats.quota || 19, (stats.quota || 19) * 17, stats.hk2Actual || 0, stats.hk2Overtime || 0, "ĐÃ KÊ KHAI"
+          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'hk2'), stats.hk2Quota, stats.hk2Actual || 0, stats.hk2Overtime || 0, "ĐÃ KÊ KHAI"
         ];
         excelSummaryRow = new Array(excelHeaders.length).fill("");
         excelSummaryRow[0] = `TỔNG CỘNG (${listToExport.length} GV ĐÃ KHAI)`;
@@ -12397,7 +12467,7 @@ function handleGetAllGdtcData() {
         excelFileName = `DanhSach_DaKeKhai_CaNam_${schoolSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = ["STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "Tiết QĐ/Tuần", "Thực Dạy HK1", "Vượt HK1", "Thực Dạy HK2", "Vượt HK2", "Tổng Vượt Cả Năm", "Tiến Độ"];
         excelRowMapper = (t, idx, stats, phone) => [
-          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", stats.quota || 19, stats.hk1Actual || 0, stats.hk1Overtime || 0, stats.hk2Actual || 0, stats.hk2Overtime || 0, stats.yearOvertime || 0, "Đã xong cả năm"
+          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'all'), stats.hk1Actual || 0, stats.hk1Overtime || 0, stats.hk2Actual || 0, stats.hk2Overtime || 0, stats.yearOvertime || 0, "Đã xong cả năm"
         ];
         excelSummaryRow = new Array(excelHeaders.length).fill("");
         excelSummaryRow[0] = `TỔNG CỘNG (${listToExport.length} GV HOÀN THÀNH)`;
@@ -12414,7 +12484,7 @@ function handleGetAllGdtcData() {
         excelFileName = `DanhSach_ChuaKeKhai_CaNam_${schoolSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = ["STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "Tiết QĐ/Tuần", "Trạng Thái HK1", "Trạng Thái HK2", "Ghi Chú"];
         excelRowMapper = (t, idx, stats, phone) => [
-          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", stats.quota || 19, "Chưa khai", "Chưa khai", "Chưa nộp kê khai cả 2 HK"
+          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'all'), "Chưa khai", "Chưa khai", "Chưa nộp kê khai cả 2 HK"
         ];
         excelSummaryRow = new Array(excelHeaders.length).fill("");
         excelSummaryRow[0] = `TỔNG CỘNG: ${listToExport.length} GV CHƯA KHAI CẢ 2 HK`;
@@ -12434,7 +12504,7 @@ function handleGetAllGdtcData() {
           else if (stats.hasDeclaredHk1) progressText = "Mới kê khai HK1 (Chưa kê khai HK2)";
           else if (stats.hasDeclaredHk2) progressText = "Mới kê khai HK2 (Chưa kê khai HK1)";
           return [
-            idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", stats.quota || 19, stats.hasDeclaredHk1 ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI", stats.hk1Actual || 0, stats.hk1Overtime || 0, stats.hasDeclaredHk2 ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI", stats.hk2Actual || 0, stats.hk2Overtime || 0, stats.yearOvertime || 0, progressText, "Giáo viên"
+            idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'all'), stats.hasDeclaredHk1 ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI", stats.hk1Actual || 0, stats.hk1Overtime || 0, stats.hasDeclaredHk2 ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI", stats.hk2Actual || 0, stats.hk2Overtime || 0, stats.yearOvertime || 0, progressText, "Giáo viên"
           ];
         };
         excelSummaryRow = new Array(excelHeaders.length).fill("");
@@ -12695,8 +12765,8 @@ function handleGetAllGdtcData() {
       let sumHk1Act = 0, sumHk1Ov = 0, sumHk2Act = 0, sumHk2Ov = 0, sumYearOv = 0;
       listToExport.forEach(teacher => {
         const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
-        sumHk1Quota += (stats.quota || 19) * 18;
-        sumHk2Quota += (stats.quota || 19) * 17;
+        sumHk1Quota += stats.hk1Quota;
+        sumHk2Quota += stats.hk2Quota;
         sumHk1Act += stats.hk1Actual || 0;
         sumHk1Ov += stats.hk1Overtime || 0;
         sumHk2Act += stats.hk2Actual || 0;
@@ -12887,7 +12957,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3.5px 6px; border: 1px solid #cbd5e1; text-align: left; font-weight: bold; color: #0f172a;">${teacher.tenGv || teacher.taiKhoan}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1;">${stats.subject}</td>
-                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${stats.quota}</td>
+                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${getQuotaShortLabel(stats.quota, 'hk1')}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">
                   <span style="display:inline-block; padding:1.5px 6px; border-radius:4px; font-size:9px; font-weight:bold; background:#fee2e2; color:#b91c1c;">Chưa kê khai</span>
                 </td>
@@ -12895,7 +12965,7 @@ function handleGetAllGdtcData() {
               </tr>
             `;
           } else if (filterStatus === "hk1_done") {
-            const dmHk1 = stats.quota * 18;
+            const dmHk1 = stats.hk1Quota;
             rowsHtml += `
               <tr style="border-bottom: 1px solid #cbd5e1; text-align: center; font-size: 9.5px; background-color: ${bgCol};">
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold;">${globalIdx}</td>
@@ -12903,7 +12973,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3.5px 5px; border: 1px solid #cbd5e1; text-align: left; font-weight: bold; color: #0f172a;">${teacher.tenGv || teacher.taiKhoan}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">${stats.subject}</td>
-                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${stats.quota}</td>
+                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${getQuotaShortLabel(stats.quota, 'hk1')}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600; color: #475569;">${dmHk1}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 700; color: #1e3a8a;">${stats.hk1Actual}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 900; ${stats.hk1Overtime >= 0 ? 'color:#047857;' : 'color:#dc2626;'}">
@@ -12922,7 +12992,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3.5px 6px; border: 1px solid #cbd5e1; text-align: left; font-weight: bold; color: #0f172a;">${teacher.tenGv || teacher.taiKhoan}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1;">${stats.subject}</td>
-                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${stats.quota}</td>
+                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${getQuotaShortLabel(stats.quota, 'hk2')}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">
                   <span style="display:inline-block; padding:1.5px 6px; border-radius:4px; font-size:9px; font-weight:bold; background:#fee2e2; color:#b91c1c;">Chưa kê khai</span>
                 </td>
@@ -12930,7 +13000,7 @@ function handleGetAllGdtcData() {
               </tr>
             `;
           } else if (filterStatus === "hk2_done") {
-            const dmHk2 = stats.quota * 17;
+            const dmHk2 = stats.hk2Quota;
             rowsHtml += `
               <tr style="border-bottom: 1px solid #cbd5e1; text-align: center; font-size: 9.5px; background-color: ${bgCol};">
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold;">${globalIdx}</td>
@@ -12938,7 +13008,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3.5px 5px; border: 1px solid #cbd5e1; text-align: left; font-weight: bold; color: #0f172a;">${teacher.tenGv || teacher.taiKhoan}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">${stats.subject}</td>
-                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${stats.quota}</td>
+                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${getQuotaShortLabel(stats.quota, 'hk2')}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600; color: #475569;">${dmHk2}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 700; color: #1e3a8a;">${stats.hk2Actual}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 900; ${stats.hk2Overtime >= 0 ? 'color:#047857;' : 'color:#dc2626;'}">
@@ -12960,7 +13030,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: left; font-weight: bold; color: #0f172a;">${teacher.tenGv || teacher.taiKhoan}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1;">${stats.subject}</td>
-                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${stats.quota}</td>
+                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${getQuotaShortLabel(stats.quota, 'all')}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 600; color: #1e3a8a;">${stats.hk1Actual}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; ${stats.hk1Overtime > 0 ? 'font-weight:bold; color:#047857;' : ''}">${stats.hk1Overtime > 0 ? '+' + stats.hk1Overtime : stats.hk1Overtime}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 600; color: #1e3a8a;">${stats.hk2Actual}</td>
@@ -12977,7 +13047,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3.5px 6px; border: 1px solid #cbd5e1; text-align: left; font-weight: bold; color: #0f172a;">${teacher.tenGv || teacher.taiKhoan}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1;">${stats.subject}</td>
-                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${stats.quota}</td>
+                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${getQuotaShortLabel(stats.quota, 'all')}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">
                   <span style="display:inline-block; padding:1.5px 6px; border-radius:4px; font-size:9px; background:#f1f5f9; color:#64748b;">Chưa khai</span>
                 </td>
@@ -13011,7 +13081,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: left; font-weight: bold; color: #0f172a; font-size: 9px;">${teacher.tenGv || teacher.taiKhoan}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-size: 8px;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1;">${stats.subject}</td>
-                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${stats.quota}</td>
+                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${getQuotaShortLabel(stats.quota, 'all')}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 600; color: #1e3a8a;">
                   ${stats.hasDeclaredHk1 ? stats.hk1Actual : '<span style="color:#94a3b8; font-style:italic;">--</span>'}
                 </td>
@@ -13430,7 +13500,7 @@ function handleGetAllGdtcData() {
       if (pwdEye) pwdEye.className = "fa-solid fa-eye text-xs text-slate-400";
 
       document.getElementById('acc-modal-subject').value = "Toán";
-      document.getElementById('acc-modal-quota').value = "19";
+      document.getElementById('acc-modal-quota').value = "20";
 
       // Cấu hình vị trí chèn (STT):
       const wrapPos = document.getElementById('wrap-acc-modal-position');
@@ -13485,7 +13555,7 @@ function handleGetAllGdtcData() {
       if (pwdEye) pwdEye.className = "fa-solid fa-eye text-xs text-slate-400";
 
       document.getElementById('acc-modal-subject').value = stats.subject !== "Chưa chọn" ? stats.subject : "Toán";
-      document.getElementById('acc-modal-quota').value = stats.quota || 19;
+      document.getElementById('acc-modal-quota').value = isStandardQuota(stats.quota) ? 20 : stats.quota;
 
       // Ẩn trường chọn vị trí chèn khi sửa tài khoản đã có
       const wrapPos = document.getElementById('wrap-acc-modal-position');
@@ -13520,7 +13590,7 @@ function handleGetAllGdtcData() {
       const role = document.getElementById('acc-modal-role').value;
       const pwd = document.getElementById('acc-modal-pwd').value.trim();
       const subject = document.getElementById('acc-modal-subject').value;
-      const quota = parseFloat(document.getElementById('acc-modal-quota').value) || 19;
+      const quota = parseFloat(document.getElementById('acc-modal-quota').value) || 20;
       const posVal = document.getElementById('acc-modal-position') ? document.getElementById('acc-modal-position').value.trim() : "";
       const position = posVal ? parseInt(posVal, 10) : undefined;
 
@@ -14005,8 +14075,8 @@ function handleGetAllGdtcData() {
         if (stats.hasDeclaredHk2) submittedTeachersHk2++;
         if (stats.hasDeclared) submittedTeachersAll++;
 
-        sumHk1QuotaTotal += (stats.quota * 18);
-        sumHk2QuotaTotal += (stats.quota * 17);
+        sumHk1QuotaTotal += stats.hk1Quota;
+        sumHk2QuotaTotal += stats.hk2Quota;
         sumHk1Actual += stats.hk1Actual;
         sumHk1Overtime += stats.hk1Overtime;
         sumHk2Actual += stats.hk2Actual;
@@ -14045,7 +14115,7 @@ function handleGetAllGdtcData() {
 
       if (adminSummarySemester === 'hk1') {
         if (titleEl) titleEl.textContent = "Bảng Kê Tổng Hợp Số Tiết Dạy Vượt Định Mức - Học Kỳ 1";
-        if (subEl) subEl.textContent = "Định mức tính theo quy định của từng giáo viên | Học Kỳ 1 (18 tuần: Tuần 1 -> Tuần 18)" + filterSubtitleTag;
+        if (subEl) subEl.textContent = "Định mức: Tuần 1–12 (19t/tuần), từ Tuần 13 (20t/tuần) = 348t | Học Kỳ 1 (18 tuần)" + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (HK1)";
         if (statSubVal) statSubVal.textContent = `${submittedTeachersHk1} / ${filteredTeachers.length}`;
         if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy HK1";
@@ -14089,7 +14159,7 @@ function handleGetAllGdtcData() {
           const stats = calculateTeacherOvertimeTotals(t.dataJson);
           const missHk1 = checkTeacherMissingWeeks(t.dataJson, 'hk1');
           const isMissing = missHk1.isMissing;
-          const dmHk1 = stats.quota * 18;
+          const dmHk1 = stats.hk1Quota;
           const tr = document.createElement('tr');
           tr.className = isMissing
             ? "bg-rose-50 hover:bg-rose-100/90 text-rose-950 font-medium border-l-4 border-l-rose-500 shadow-2xs"
@@ -14109,7 +14179,7 @@ function handleGetAllGdtcData() {
             <td class="py-3 px-2 text-center text-xs text-slate-600 font-medium whitespace-nowrap">${t.ngaySinh || '--'}</td>
             <td class="py-3 px-2 text-center text-xs font-semibold text-slate-700">${stats.subject}</td>
             <td class="py-3 px-2 text-center font-mono text-xs text-slate-500">${normalizeUsername(t.taiKhoan)}</td>
-            <td class="py-3 px-2 text-center font-bold text-xs text-slate-700">${stats.quota}</td>
+            <td class="py-3 px-2 text-center font-bold text-xs text-slate-700" title="Tuần 1-12: 19t/tuần | Từ Tuần 13: 20t/tuần">${getQuotaShortLabel(stats.quota, 'hk1')}</td>
             <td class="py-3 px-2 text-center font-semibold ${isMissing ? 'text-rose-900 bg-rose-100/60 font-bold' : 'text-slate-600 bg-slate-50'}">${formatNumber(dmHk1)}</td>
             <td class="py-3 px-2 text-center font-bold ${isMissing ? 'text-rose-950 bg-rose-100/70 font-black' : 'text-blue-900 bg-blue-50/30'}">${formatNumber(stats.hk1Actual)}</td>
             <td class="py-3 px-2 text-center font-black text-xs sm:text-sm ${isMissing ? 'text-rose-900 bg-rose-200/80 font-black' : (stats.hk1Overtime >= 0 ? 'text-emerald-950 bg-emerald-100/70' : 'text-rose-600')}">
@@ -14152,7 +14222,7 @@ function handleGetAllGdtcData() {
 
       } else if (adminSummarySemester === 'hk2') {
         if (titleEl) titleEl.textContent = "Bảng Kê Tổng Hợp Số Tiết Dạy Vượt Định Mức - Học Kỳ 2";
-        if (subEl) subEl.textContent = "Định mức tính theo quy định của từng giáo viên | Học Kỳ 2 (17 tuần: Tuần 19 -> Tuần 35)" + filterSubtitleTag;
+        if (subEl) subEl.textContent = "Định mức chuẩn: 20t/tuần (17 tuần = 340t) | Học Kỳ 2 (Tuần 19 -> Tuần 35)" + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (HK2)";
         if (statSubVal) statSubVal.textContent = `${submittedTeachersHk2} / ${filteredTeachers.length}`;
         if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy HK2";
@@ -14196,7 +14266,7 @@ function handleGetAllGdtcData() {
           const stats = calculateTeacherOvertimeTotals(t.dataJson);
           const missHk2 = checkTeacherMissingWeeks(t.dataJson, 'hk2');
           const isMissing = missHk2.isMissing;
-          const dmHk2 = stats.quota * 17;
+          const dmHk2 = stats.hk2Quota;
           const tr = document.createElement('tr');
           tr.className = isMissing
             ? "bg-rose-50 hover:bg-rose-100/90 text-rose-950 font-medium border-l-4 border-l-rose-500 shadow-2xs"
@@ -14216,7 +14286,7 @@ function handleGetAllGdtcData() {
             <td class="py-3 px-2 text-center text-xs text-slate-600 font-medium whitespace-nowrap">${t.ngaySinh || '--'}</td>
             <td class="py-3 px-2 text-center text-xs font-semibold text-slate-700">${stats.subject}</td>
             <td class="py-3 px-2 text-center font-mono text-xs text-slate-500">${normalizeUsername(t.taiKhoan)}</td>
-            <td class="py-3 px-2 text-center font-bold text-xs text-slate-700">${stats.quota}</td>
+            <td class="py-3 px-2 text-center font-bold text-xs text-slate-700">${getQuotaShortLabel(stats.quota, 'hk2')}</td>
             <td class="py-3 px-2 text-center font-semibold ${isMissing ? 'text-rose-900 bg-rose-100/60 font-bold' : 'text-slate-600 bg-slate-50'}">${formatNumber(dmHk2)}</td>
             <td class="py-3 px-2 text-center font-bold ${isMissing ? 'text-rose-950 bg-rose-100/70 font-black' : 'text-blue-900 bg-blue-50/30'}">${formatNumber(stats.hk2Actual)}</td>
             <td class="py-3 px-2 text-center font-black text-xs sm:text-sm ${isMissing ? 'text-rose-900 bg-rose-200/80 font-black' : (stats.hk2Overtime >= 0 ? 'text-emerald-950 bg-emerald-100/70' : 'text-rose-600')}">
@@ -14260,7 +14330,7 @@ function handleGetAllGdtcData() {
       } else {
         // 'all' - Cả Năm
         if (titleEl) titleEl.textContent = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - CẢ NĂM HỌC";
-        if (subEl) subEl.textContent = "Định mức tính theo quy định của từng giáo viên | HK1 (18 tuần), HK2 (17 tuần)" + filterSubtitleTag;
+        if (subEl) subEl.textContent = "Định mức: T1–12 HK1 (19t/tuần), từ T13 HK1 & HK2 (20t/tuần) | HK1 (18 tuần), HK2 (17 tuần)" + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (Cả Năm)";
         if (statSubVal) statSubVal.textContent = `${submittedTeachersAll} / ${filteredTeachers.length}`;
         if (statCard3Label) statCard3Label.textContent = "Vượt Tiết HK1";
@@ -14331,7 +14401,7 @@ function handleGetAllGdtcData() {
             <td class="py-3 px-2 text-center text-xs text-slate-600 font-medium whitespace-nowrap">${t.ngaySinh || '--'}</td>
             <td class="py-3 px-2 text-center text-xs font-semibold text-slate-700">${stats.subject}</td>
             <td class="py-3 px-2 text-center font-mono text-xs text-slate-500">${normalizeUsername(t.taiKhoan)}</td>
-            <td class="py-3 px-2 text-center font-bold text-xs text-slate-700">${stats.quota}</td>
+            <td class="py-3 px-2 text-center font-bold text-xs text-slate-700" title="Tuần 1-12 HK1: 19t/tuần | Từ Tuần 13 HK1 & HK2: 20t/tuần">${getQuotaShortLabel(stats.quota, 'all')}</td>
             <td class="py-3 px-2 text-center ${missHk1.isMissing ? 'text-rose-950 bg-rose-100/60 font-bold' : 'text-slate-800'}">${formatNumber(stats.hk1Actual)}</td>
             <td class="py-3 px-2 text-center font-bold ${missHk1.isMissing ? 'text-rose-900 bg-rose-200/60 font-black' : (stats.hk1Overtime >= 0 ? 'text-teal-800 bg-teal-50/40' : 'text-rose-500')}">
               ${stats.hk1Overtime > 0 ? '+' + formatNumber(stats.hk1Overtime) : formatNumber(stats.hk1Overtime)}
@@ -14683,7 +14753,7 @@ function handleGetAllGdtcData() {
 
       const quotaInput = document.getElementById('admin-modal-quota-input');
       if (quotaInput) {
-        quotaInput.value = tStore.quota || 19;
+        quotaInput.value = isStandardQuota(tStore.quota) ? '19t (T1-12) • 20t (T13+)' : String(tStore.quota);
         quotaInput.disabled = true;
       }
 
@@ -14726,7 +14796,7 @@ function handleGetAllGdtcData() {
     function handleAdminModalQuotaChange(val) {
       if (currentAdminEditingTeacher && currentAdminEditingTeacher._store) {
         const q = parseFloat(val);
-        currentAdminEditingTeacher._store.quota = (!isNaN(q) && q >= 0) ? q : 19;
+        currentAdminEditingTeacher._store.quota = (!isNaN(q) && q >= 0) ? q : 20;
         renderAdminModalWeeksTable();
       }
     }
@@ -14741,12 +14811,31 @@ function handleGetAllGdtcData() {
       const storeSem = currentAdminEditingTeacher._store[semObj.id] || {};
       const teacherQuota = (currentAdminEditingTeacher._store && currentAdminEditingTeacher._store.quota !== undefined && !isNaN(Number(currentAdminEditingTeacher._store.quota)))
         ? Number(currentAdminEditingTeacher._store.quota)
-        : 19;
+        : 20;
+
+      const modalQuotaInputEl = document.getElementById('admin-modal-quota-input');
+      if (modalQuotaInputEl) {
+        if (!isStandardQuota(teacherQuota)) {
+          modalQuotaInputEl.value = `${teacherQuota} tiết/tuần`;
+        } else {
+          modalQuotaInputEl.value = semObj.id === 'hk1' ? '19t (T1-12) • 20t (T13-18)' : '20 tiết/tuần';
+        }
+      }
+      const modalThSub = document.getElementById('admin-modal-th-quota-sub');
+      if (modalThSub) {
+        if (!isStandardQuota(teacherQuota)) {
+          modalThSub.textContent = `(Cố định ${teacherQuota})`;
+        } else if (semObj.id === 'hk1') {
+          modalThSub.textContent = '(T1-12: 19t | T13-18: 20t)';
+        } else {
+          modalThSub.textContent = '(Cố định 20)';
+        }
+      }
 
       const adminQuickFillHeaderInput = document.getElementById('admin-quick-fill-header-input');
       if (adminQuickFillHeaderInput && document.activeElement !== adminQuickFillHeaderInput) {
         if (!adminQuickFillHeaderInput.value || adminQuickFillHeaderInput.value === '') {
-          adminQuickFillHeaderInput.value = teacherQuota;
+          adminQuickFillHeaderInput.value = isStandardQuota(teacherQuota) ? 20 : teacherQuota;
         }
       }
 
@@ -14763,10 +14852,11 @@ function handleGetAllGdtcData() {
         const dutyVal = Number(rowData.duty || 0);
         const bdhsgVal = columnConfig.showBdHsg ? Number(rowData.bdhsg || 0) : 0;
         const ts10Val = columnConfig.showDayTs10 ? Number(rowData.ts10 || 0) : 0;
+        const weekQuota = getWeekQuota(semObj.id, w, teacherQuota);
         const actual = Number(rowData.assigned || 0) + dutyVal - Number(rowData.leave || 0) + bdhsgVal + ts10Val;
-        const overtime = actual - teacherQuota;
+        const overtime = actual - weekQuota;
 
-        totalQuotaSem += teacherQuota;
+        totalQuotaSem += weekQuota;
         total1 += Number(rowData.assigned || 0);
         totalDuty += dutyVal;
         total2 += Number(rowData.leave || 0);
@@ -14794,8 +14884,8 @@ function handleGetAllGdtcData() {
           <td class="py-2 px-2 text-center">
             ${adminClassesCellHtml}
           </td>
-          <td class="py-2 px-1 text-center font-bold text-slate-700 bg-slate-50/70 select-none">
-            ${teacherQuota}
+          <td class="py-2 px-1 text-center font-bold ${(semObj.id === 'hk1' && isStandardQuota(teacherQuota) && weekQuota === 20) ? 'text-emerald-800 bg-emerald-50/60' : 'text-slate-700 bg-slate-50/70'} select-none">
+            ${weekQuota}
           </td>
           <td class="py-2 px-1 text-center font-bold text-slate-800">
             <span class="inline-block py-1 px-2.5 ${isAssignedMissing ? 'bg-amber-100 text-amber-950 font-black border border-amber-300' : 'bg-slate-100 text-slate-800 font-bold'} rounded-lg text-xs" ${isAssignedMissing ? 'title="Chưa kê khai số tiết dạy"' : ''}>
@@ -14887,14 +14977,15 @@ function handleGetAllGdtcData() {
 
       const teacherQuota = (currentAdminEditingTeacher._store && currentAdminEditingTeacher._store.quota !== undefined && !isNaN(Number(currentAdminEditingTeacher._store.quota)))
         ? Number(currentAdminEditingTeacher._store.quota)
-        : 19;
+        : 20;
 
+      const defaultFill = isStandardQuota(teacherQuota) ? 20 : teacherQuota;
       let num = (val !== undefined && val !== null && String(val).trim() !== "")
         ? parseFloat(val)
-        : teacherQuota;
+        : defaultFill;
 
       if (isNaN(num) || num < 0) {
-        num = teacherQuota;
+        num = defaultFill;
       }
 
       const adminQuickFillInput = document.getElementById('admin-quick-fill-header-input');
@@ -15076,8 +15167,8 @@ function handleGetAllGdtcData() {
 
       filteredTeachers.forEach(t => {
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
-        sumHk1Quota += (stats.quota * 18);
-        sumHk2Quota += (stats.quota * 17);
+        sumHk1Quota += stats.hk1Quota;
+        sumHk2Quota += stats.hk2Quota;
         sumHk1Act += stats.hk1Actual;
         sumHk1Ov += stats.hk1Overtime;
         sumHk2Act += stats.hk2Actual;
@@ -15117,7 +15208,7 @@ function handleGetAllGdtcData() {
         titleMain = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 1";
         shortTitle = "TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC - HỌC KỲ 1 (Tiếp theo)";
         subtitleHocKy = `NĂM HỌC 2024 - 2025 (HỌC KỲ 1: 18 TUẦN)${filterSubNote}`;
-        formulaNote = "Tiết vượt HK1 = Thực dạy HK1 - (Tiết quy định × 18 tuần)";
+        formulaNote = "Tiết vượt HK1 = Thực dạy HK1 - Định mức HK1 (T1–12: 19t/tuần; T13–18: 20t/tuần = 348t)";
         summaryBadgesHtml = `
           <span>Tổng số: <b>${filteredTeachers.length} GV</b></span>
           <span>•</span>
@@ -15161,7 +15252,7 @@ function handleGetAllGdtcData() {
         titleMain = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 2";
         shortTitle = "TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC - HỌC KỲ 2 (Tiếp theo)";
         subtitleHocKy = `NĂM HỌC 2024 - 2025 (HỌC KỲ 2: 17 TUẦN)${filterSubNote}`;
-        formulaNote = "Tiết vượt HK2 = Thực dạy HK2 - (Tiết quy định × 17 tuần)";
+        formulaNote = "Tiết vượt HK2 = Thực dạy HK2 - (20 tiết/tuần × 17 tuần = 340t)";
         summaryBadgesHtml = `
           <span>Tổng số: <b>${filteredTeachers.length} GV</b></span>
           <span>•</span>
@@ -15265,8 +15356,8 @@ function handleGetAllGdtcData() {
         pageTeachers.forEach((teacher, localIdx) => {
           const globalIdx = pageInfo.start + localIdx + 1;
           const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
-          const dmHk1 = stats.quota * 18;
-          const dmHk2 = stats.quota * 17;
+          const dmHk1 = stats.hk1Quota;
+          const dmHk2 = stats.hk2Quota;
           const bgCol = localIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
 
           if (adminSummarySemester === 'hk1') {
@@ -15277,7 +15368,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1;">${stats.subject}</td>
                 <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 9.5px;">${normalizeUsername(teacher.taiKhoan)}</td>
-                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold;">${stats.quota}</td>
+                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold;">${getQuotaShortLabel(stats.quota, 'hk1')}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-semibold; color: #334155;">${formatNumber(dmHk1)}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold; color: #1e3a8a;">${formatNumber(stats.hk1Actual)}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold; background-color: #f0fdf4; color: ${stats.hk1Overtime >= 0 ? '#065f46' : '#e11d48'};">
@@ -15293,7 +15384,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1;">${stats.subject}</td>
                 <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 9.5px;">${normalizeUsername(teacher.taiKhoan)}</td>
-                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold;">${stats.quota}</td>
+                <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold;">${getQuotaShortLabel(stats.quota, 'hk2')}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-semibold; color: #334155;">${formatNumber(dmHk2)}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold; color: #1e3a8a;">${formatNumber(stats.hk2Actual)}</td>
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: bold; background-color: #f0fdf4; color: ${stats.hk2Overtime >= 0 ? '#065f46' : '#e11d48'};">
@@ -15309,7 +15400,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3px 3px; border: 1px solid #cbd5e1;">${stats.subject}</td>
                 <td style="padding: 3px 3px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 9px;">${normalizeUsername(teacher.taiKhoan)}</td>
-                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: bold;">${stats.quota}</td>
+                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: bold;">${getQuotaShortLabel(stats.quota, 'all')}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #1e3a8a; font-weight: 600;">${formatNumber(stats.hk1Actual)}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #047857; font-weight: bold;">${(stats.hk1Overtime > 0 ? '+' : '') + formatNumber(stats.hk1Overtime)}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #1e3a8a; font-weight: 600;">${formatNumber(stats.hk2Actual)}</td>
@@ -15539,8 +15630,8 @@ function handleGetAllGdtcData() {
 
       filteredTeachers.forEach(t => {
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
-        sumHk1Quota += (stats.quota * 18);
-        sumHk2Quota += (stats.quota * 17);
+        sumHk1Quota += stats.hk1Quota;
+        sumHk2Quota += stats.hk2Quota;
         sumHk1Act += stats.hk1Actual;
         sumHk1Ov += stats.hk1Overtime;
         sumHk2Act += stats.hk2Actual;
@@ -15561,7 +15652,7 @@ function handleGetAllGdtcData() {
         semName = "HK1";
         excelTitle = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 1";
         excelSubtitle = `NĂM HỌC 2024 - 2025 (HỌC KỲ 1: 18 TUẦN)${filterSubNote}`;
-        formulaNote = "Tiết vượt HK1 = Thực dạy HK1 - (Tiết quy định × 18 tuần)";
+        formulaNote = "Tiết vượt HK1 = Thực dạy HK1 - Định mức HK1 (T1–12: 19t/tuần; T13–18: 20t/tuần = 348t)";
         const schoolSlug = getSchoolFilenameSlug('_');
         excelFileName = `TongHop_TietVuot_${schoolSlug}_HK1${filterSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = [
@@ -15573,8 +15664,8 @@ function handleGetAllGdtcData() {
           t.tenGv || t.taiKhoan,
           t.ngaySinh || "",
           stats.subject || "Chưa chọn",
-          stats.quota || 19,
-          (stats.quota || 19) * 18,
+          getQuotaShortLabel(stats.quota, 'hk1'),
+          stats.hk1Quota,
           stats.hk1Actual || 0,
           stats.hk1Overtime || 0
         ];
@@ -15590,7 +15681,7 @@ function handleGetAllGdtcData() {
         semName = "HK2";
         excelTitle = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 2";
         excelSubtitle = `NĂM HỌC 2024 - 2025 (HỌC KỲ 2: 17 TUẦN)${filterSubNote}`;
-        formulaNote = "Tiết vượt HK2 = Thực dạy HK2 - (Tiết quy định × 17 tuần)";
+        formulaNote = "Tiết vượt HK2 = Thực dạy HK2 - (20 tiết/tuần × 17 tuần = 340t)";
         const schoolSlug = getSchoolFilenameSlug('_');
         excelFileName = `TongHop_TietVuot_${schoolSlug}_HK2${filterSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = [
@@ -15602,8 +15693,8 @@ function handleGetAllGdtcData() {
           t.tenGv || t.taiKhoan,
           t.ngaySinh || "",
           stats.subject || "Chưa chọn",
-          stats.quota || 19,
-          (stats.quota || 19) * 17,
+          getQuotaShortLabel(stats.quota, 'hk2'),
+          stats.hk2Quota,
           stats.hk2Actual || 0,
           stats.hk2Overtime || 0
         ];
@@ -15631,7 +15722,7 @@ function handleGetAllGdtcData() {
           t.tenGv || t.taiKhoan,
           t.ngaySinh || "",
           stats.subject || "Chưa chọn",
-          stats.quota || 19,
+          getQuotaShortLabel(stats.quota, 'all'),
           stats.hk1Actual || 0,
           stats.hk1Overtime || 0,
           stats.hk2Actual || 0,
@@ -15828,7 +15919,7 @@ function handleGetAllGdtcData() {
       const currentActual = isCurrentHk1 ? stats.hk1Actual : stats.hk2Actual;
       const currentOvertime = isCurrentHk1 ? stats.hk1Overtime : stats.hk2Overtime;
       const semWeeks = isCurrentHk1 ? 18 : 17;
-      const semQuotaTotal = stats.quota * semWeeks;
+      const semQuotaTotal = isCurrentHk1 ? stats.hk1Quota : stats.hk2Quota;
 
       // ⭐️ KIỂM TRA ĐIỀU KIỆN ĐÃ LƯU LÊN GOOGLE SHEET THỰC SỰ:
       const isHk1Saved = !!(dataStore.hk1_declared || dataStore.hk1_saved);
@@ -16036,7 +16127,7 @@ function handleGetAllGdtcData() {
                 <div class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 shadow-2xs flex items-center gap-2">
                   <span class="text-xs text-slate-600 font-semibold">Định mức kỳ (${semWeeks} tuần):</span>
                   <b class="text-sm font-black text-slate-800">${semQuotaTotal} tiết</b>
-                  <span class="text-[10px] text-slate-400 font-medium">(${stats.quota}t/tuần)</span>
+                  <span class="text-[10px] text-slate-400 font-medium">(${formatQuotaSubtitleText(stats.quota, activeSemesterId)})</span>
                 </div>
                 <div class="px-3.5 py-1.5 rounded-xl ${badgeColor} shadow-sm flex items-center gap-2">
                   <span class="text-xs font-bold uppercase tracking-wide">${currentOvertime > 0 ? 'TỔNG TIẾT VƯỢT:' : 'TIẾT PHỤ TRỘI:'}</span>
@@ -16278,10 +16369,10 @@ function handleGetAllGdtcData() {
     function handleQuotaChange(val) {
       if (isSemesterLocked(activeSemesterId)) return;
       const q = parseFloat(val);
-      const safeQuota = (!isNaN(q) && q >= 0) ? q : 19;
+      const safeQuota = (!isNaN(q) && q >= 0) ? q : 20;
       dataStore.quota = safeQuota;
       const badgeQuota = document.getElementById('badge-current-quota');
-      if (badgeQuota) badgeQuota.textContent = safeQuota;
+      if (badgeQuota) badgeQuota.textContent = formatQuotaSubtitleText(safeQuota, activeSemesterId);
       renderCurrentSemesterTable();
       triggerAutoSave();
     }
@@ -16312,7 +16403,7 @@ function handleGetAllGdtcData() {
 
       const currentQuota = (dataStore && dataStore.quota !== undefined && !isNaN(Number(dataStore.quota)))
         ? Number(dataStore.quota)
-        : 19;
+        : 20;
 
       document.getElementById('current-semester-heading').innerHTML = `
         Bảng kê: <span class="text-emerald-700 font-extrabold">${semObj.name} (${semObj.totalWeeks} tuần thực học)</span>
@@ -16322,7 +16413,18 @@ function handleGetAllGdtcData() {
       document.getElementById('foot-sem-title').textContent = `TỔNG CỘNG ${semObj.name.toUpperCase()}`;
 
       const badgeQuota = document.getElementById('badge-current-quota');
-      if (badgeQuota) badgeQuota.textContent = currentQuota;
+      if (badgeQuota) badgeQuota.textContent = formatQuotaSubtitleText(currentQuota, semObj.id);
+
+      const thQuotaSubLabel = document.getElementById('th-quota-sub-label');
+      if (thQuotaSubLabel) {
+        if (!isStandardQuota(currentQuota)) {
+          thQuotaSubLabel.textContent = `(Cố định ${currentQuota})`;
+        } else if (semObj.id === 'hk1') {
+          thQuotaSubLabel.textContent = '(T1-12: 19t | T13-18: 20t)';
+        } else {
+          thQuotaSubLabel.textContent = '(Cố định 20)';
+        }
+      }
 
       const quotaInput = document.getElementById('quota-input');
       if (quotaInput && document.activeElement !== quotaInput) {
@@ -16337,7 +16439,7 @@ function handleGetAllGdtcData() {
       const quickFillHeaderInput = document.getElementById('quick-fill-header-input');
       if (quickFillHeaderInput && document.activeElement !== quickFillHeaderInput) {
         if (!quickFillHeaderInput.value || quickFillHeaderInput.value === '') {
-          quickFillHeaderInput.value = currentQuota;
+          quickFillHeaderInput.value = isStandardQuota(currentQuota) ? 20 : currentQuota;
         }
         quickFillHeaderInput.disabled = isLocked;
       }
@@ -16440,10 +16542,11 @@ function handleGetAllGdtcData() {
         const dutyVal = Number(rowData.duty || 0);
         const bdhsgVal = columnConfig.showBdHsg ? Number(rowData.bdhsg || 0) : 0;
         const ts10Val = columnConfig.showDayTs10 ? Number(rowData.ts10 || 0) : 0;
+        const weekQuota = getWeekQuota(semObj.id, w, currentQuota);
         const actualTeach = Number(rowData.assigned || 0) + dutyVal - Number(rowData.leave || 0) + bdhsgVal + ts10Val;
-        const overtime = actualTeach - currentQuota;
+        const overtime = actualTeach - weekQuota;
 
-        totalQuotaSem += currentQuota;
+        totalQuotaSem += weekQuota;
         totalAssigned += Number(rowData.assigned || 0);
         totalDuty += dutyVal;
         totalLeave += Number(rowData.leave || 0);
@@ -16483,7 +16586,7 @@ function handleGetAllGdtcData() {
             ${classesCellHtml}
           </td>
           <td class="py-2.5 px-2 text-center">
-            <span class="inline-block py-1 px-2.5 bg-slate-100 text-slate-700 font-extrabold rounded-lg text-xs sm:text-sm border border-slate-200 select-none">${currentQuota}</span>
+            <span class="inline-block py-1 px-2.5 ${(semObj.id === 'hk1' && isStandardQuota(currentQuota) && weekQuota === 20) ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'} font-extrabold rounded-lg text-xs sm:text-sm border select-none" ${(semObj.id === 'hk1' && isStandardQuota(currentQuota) && weekQuota === 20) ? 'title="Định mức mới 20 tiết/tuần áp dụng từ Tuần 13 HK1 (30/11/2026)"' : ''}>${weekQuota}</span>
           </td>
           <td class="py-2 px-1 text-center">
             <input type="number" min="0" step="0.5" value="${rowData.assigned || ''}" placeholder="0"
@@ -16594,18 +16697,13 @@ function handleGetAllGdtcData() {
 
       const currentQuota = (dataStore && dataStore.quota !== undefined && !isNaN(Number(dataStore.quota)))
         ? Number(dataStore.quota)
-        : 19;
+        : 20;
 
-      let num = (val !== undefined && val !== null && String(val).trim() !== "")
-        ? parseFloat(val)
-        : currentQuota;
-
-      if (isNaN(num) || num < 0) {
-        num = currentQuota;
-      }
+      const hasExplicitVal = (val !== undefined && val !== null && String(val).trim() !== "" && !isNaN(parseFloat(val)) && parseFloat(val) >= 0);
+      const explicitNum = hasExplicitVal ? parseFloat(val) : null;
 
       const quickFillInput = document.getElementById('quick-fill-header-input');
-      if (quickFillInput) quickFillInput.value = num;
+      if (quickFillInput && hasExplicitVal) quickFillInput.value = explicitNum;
 
       if (!dataStore[semObj.id]) dataStore[semObj.id] = {};
 
@@ -16613,12 +16711,12 @@ function handleGetAllGdtcData() {
         if (!dataStore[semObj.id][w.id]) {
           dataStore[semObj.id][w.id] = { assigned: 0, duty: 0, leave: 0, bdhsg: 0, ts10: 0 };
         }
-        dataStore[semObj.id][w.id].assigned = num;
+        dataStore[semObj.id][w.id].assigned = hasExplicitVal ? explicitNum : getWeekQuota(semObj.id, w, currentQuota);
       });
 
       renderCurrentSemesterTable();
       triggerAutoSave();
-      showToast(`Đã điền nhanh ${num} tiết dạy theo PC cho tất cả các tuần! Hãy nhấn "Lưu Lên Google Sheet" để lưu lại.`, "info");
+      showToast(`Đã điền nhanh ${hasExplicitVal ? explicitNum + ' tiết' : 'theo định mức từng tuần'} cho tất cả các tuần! Hãy nhấn "Lưu Lên Google Sheet" để lưu lại.`, "info");
     }
 
     function quickFillDutyWeeks(val) {
@@ -17150,7 +17248,7 @@ function handleGetAllGdtcData() {
 
         const currentQuota = (activeStore && activeStore.quota !== undefined && !isNaN(Number(activeStore.quota)))
           ? Number(activeStore.quota)
-          : 19;
+          : 20;
 
         // 4. Lấy danh sách lớp mặc định của giáo viên
         let defaultTeacherClasses = [];
@@ -17204,10 +17302,11 @@ function handleGetAllGdtcData() {
           const leaveVal = Number(d.leave || 0);
           const assignedVal = Number(d.assigned || 0);
 
+          const weekQuota = getWeekQuota(semObj.id, w, currentQuota);
           const actual = assignedVal + dutyVal - leaveVal + (columnConfig.showBdHsg ? bdhsgVal : 0) + (columnConfig.showDayTs10 ? ts10Val : 0);
-          const overtime = actual - currentQuota;
+          const overtime = actual - weekQuota;
 
-          totalQuotaSem += currentQuota;
+          totalQuotaSem += weekQuota;
           total1 += assignedVal;
           totalDuty += dutyVal;
           total2 += leaveVal;
@@ -17231,7 +17330,7 @@ function handleGetAllGdtcData() {
               <td class="py-1 px-1.5 border border-slate-300 font-medium text-slate-800 text-[9.5px] leading-tight text-center break-words" title="${escapeHtml(weekClassesText)}">
                 ${escapeHtml(compactWeekClassesText)}
               </td>
-              <td class="py-1 px-1 border border-slate-300 font-bold text-slate-700 bg-slate-50/50">${currentQuota}</td>
+              <td class="py-1 px-1 border border-slate-300 font-bold text-slate-700 bg-slate-50/50">${weekQuota}</td>
               <td class="py-1 px-1 border border-slate-300 font-semibold">${formatNumber(assignedVal)}</td>
               <td class="py-1 px-1 border border-slate-300">${formatNumber(dutyVal)}</td>
               ${hasCol3Data ? '<td class="py-1 px-1 border border-slate-300 font-semibold">' + formatNumber(ts10Val) + '</td>' : ''}
@@ -17269,7 +17368,7 @@ function handleGetAllGdtcData() {
               <p><strong>Ngày sinh:</strong> ${teacherDisplayDob}</p>
               <p><strong>Môn giảng dạy:</strong> ${teacherSubject}</p>
               <p title="${escapeHtml(fullDefaultClassesStr)}"><strong>Lớp giảng dạy:</strong> ${escapeHtml(displayDefaultClassesStr)}</p>
-              <p><strong>Định mức quy chuẩn:</strong> ${currentQuota} tiết / tuần</p>
+              <p><strong>Định mức quy chuẩn:</strong> ${formatQuotaSubtitleText(currentQuota, semObj.id)}</p>
             </div>
           </div>
 
@@ -17524,7 +17623,7 @@ function handleGetAllGdtcData() {
               const quotaInput = document.getElementById('quota-input');
               if (quotaInput && dataStore.quota !== undefined) quotaInput.value = dataStore.quota;
               const badgeQuota = document.getElementById('badge-current-quota');
-              if (badgeQuota && dataStore.quota !== undefined) badgeQuota.textContent = dataStore.quota;
+              if (badgeQuota) badgeQuota.textContent = formatQuotaSubtitleText(dataStore.quota, activeSemesterId);
 
               renderCurrentSemesterTable();
               updateTeacherDeclarationNotice();
