@@ -119,6 +119,77 @@ function getLatestBackendVersionFromSheet(sheetData) {
 }
 
 /**
+ * ĐỌC VÀ TỰ ĐỘNG KHỞI TẠO NỘI DUNG NĂM HỌC TẠI Ô J1 TRÊN SHEET DATA
+ * - Ô I1: Tiêu đề "NĂM HỌC" (tự điền nếu đang trống)
+ * - Ô J1: Giá trị năm học, ví dụ "2026-2027" (tự khởi tạo "2026-2027" nếu đang trống)
+ */
+function getSchoolYearFromSheet(ss) {
+  try {
+    const activeSs = ss || SpreadsheetApp.getActiveSpreadsheet();
+    const sheetData = activeSs.getSheetByName(SHEET_DATA);
+    if (!sheetData) return "";
+
+    const j1Range = sheetData.getRange("J1");
+    let yearVal = String(j1Range.getDisplayValue() || "").trim();
+
+    if (!yearVal) {
+      try {
+        const i1Range = sheetData.getRange("I1");
+        const i1Val = String(i1Range.getDisplayValue() || "").trim();
+        if (!i1Val) {
+          i1Range.setValue("NĂM HỌC")
+            .setFontWeight("bold")
+            .setBackground("#06b6d4")
+            .setFontColor("#0f172a")
+            .setHorizontalAlignment("center");
+          sheetData.setColumnWidth(9, 110);
+        }
+        yearVal = "2026-2027";
+        j1Range.setNumberFormat("@")
+          .setValue(yearVal)
+          .setFontWeight("bold")
+          .setFontColor("#dc2626")
+          .setHorizontalAlignment("center");
+        sheetData.setColumnWidth(10, 120);
+      } catch (writeErr) {}
+    }
+
+    return yearVal;
+  } catch (e) {}
+  return "";
+}
+
+/**
+ * HÀM CẬP NHẬT / KHỞI TẠO Ô J1 (NĂM HỌC) TRÊN SHEET DATA (Có thể chạy trực tiếp trong Apps Script)
+ */
+function capNhatNamHocSheetData(namHocMacDinh) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheetData = ss.getSheetByName(SHEET_DATA);
+  if (!sheetData) return "Không tìm thấy Sheet DATA!";
+
+  const i1Range = sheetData.getRange("I1");
+  const j1Range = sheetData.getRange("J1");
+  if (!String(i1Range.getDisplayValue() || "").trim()) {
+    i1Range.setValue("NĂM HỌC")
+      .setFontWeight("bold")
+      .setBackground("#06b6d4")
+      .setFontColor("#0f172a")
+      .setHorizontalAlignment("center");
+    sheetData.setColumnWidth(9, 110);
+  }
+
+  const curJ1 = String(j1Range.getDisplayValue() || "").trim();
+  const finalYear = String(namHocMacDinh || curJ1 || "2026-2027").trim();
+  j1Range.setNumberFormat("@")
+    .setValue(finalYear)
+    .setFontWeight("bold")
+    .setFontColor("#dc2626")
+    .setHorizontalAlignment("center");
+  sheetData.setColumnWidth(10, 120);
+  return "Đã cập nhật Năm học tại DATA!J1 = " + finalYear;
+}
+
+/**
  * GHI NHẬN PHIÊN BẢN BACKEND CỦA TRƯỜNG VÀO CỘT G VÀ KIỂM TRA VỚI Ô H1
  */
 function recordAndCheckAdminVersion(taiKhoan, schoolVersion) {
@@ -188,6 +259,7 @@ function doGet(e) {
         message: "Google Apps Script Backend đang kết nối và hoạt động tốt! (Tác giả: Nguyễn Phi Hùng - Zalo: 0938750424)",
         sheetName: sheetName,
         sheetsCount: sheetsCount,
+        schoolYear: getSchoolYearFromSheet(),
         timestamp: new Date().toISOString()
       });
     }
@@ -221,8 +293,16 @@ function doGet(e) {
       return jsonResponse({ success: true, columnConfig: getColumnConfig() });
     }
 
+    if (action === "getSchoolYear" || action === "getNamHoc") {
+      return jsonResponse({ success: true, schoolYear: getSchoolYearFromSheet() });
+    }
+
+    if (action === "capNhatNamHocSheetData") {
+      return jsonResponse({ success: true, message: capNhatNamHocSheetData(params.namHoc || params.schoolYear) });
+    }
+
     if (action === "getLockStatus") {
-      return jsonResponse({ success: true, isLocked: isSystemLocked() });
+      return jsonResponse({ success: true, isLocked: isSystemLocked(), schoolYear: getSchoolYearFromSheet() });
     }
 
     if (action === "syncDuLieu" || action === "syncData") {
@@ -323,6 +403,7 @@ function doPost(e) {
           sheetName: sheetName,
           sheetsCount: sheetsCount,
           backendVersion: BACKEND_VERSION,
+          schoolYear: getSchoolYearFromSheet(),
           timestamp: new Date().toISOString()
         });
       }
@@ -370,8 +451,15 @@ function doPost(e) {
         });
       }
 
+      case "getSchoolYear":
+      case "getNamHoc":
+        return jsonResponse({ success: true, schoolYear: getSchoolYearFromSheet() });
+
+      case "capNhatNamHocSheetData":
+        return jsonResponse({ success: true, message: capNhatNamHocSheetData(payload.namHoc || payload.schoolYear) });
+
       case "getLockStatus":
-        return jsonResponse({ success: true, isLocked: isSystemLocked() });
+        return jsonResponse({ success: true, isLocked: isSystemLocked(), schoolYear: getSchoolYearFromSheet() });
 
       case "getColumnConfig":
         return jsonResponse({ success: true, columnConfig: getColumnConfig() });
@@ -961,7 +1049,7 @@ function handleGetHoaNhapStudents() {
       thoiGian: thoiGianVal || ""
     });
   }
-  return jsonResponse({ success: true, list: list });
+  return jsonResponse({ success: true, list: list, schoolYear: getSchoolYearFromSheet(ss) });
 }
 
 /**
@@ -1229,7 +1317,7 @@ function handleGetAllHoaNhapData() {
         }
       }
     }
-    return jsonResponse({ success: true, data: map, isSystemLocked: isSystemLocked() });
+    return jsonResponse({ success: true, data: map, isSystemLocked: isSystemLocked(), schoolYear: getSchoolYearFromSheet(ss) });
   } catch (err) {
     return jsonResponse({ success: false, message: "Lỗi đọc dữ liệu hòa nhập: " + err.message });
   }
@@ -1644,7 +1732,8 @@ function handleLogin(taiKhoan, matKhau, clientVersion) {
     columnConfig: getColumnConfig(),
     matchedSchool: matchedSchool,
     backendVersion: BACKEND_VERSION,
-    versionInfo: versionInfo
+    versionInfo: versionInfo,
+    schoolYear: getSchoolYearFromSheet(ss)
   });
 }
 
@@ -1967,7 +2056,8 @@ function handleGetData(taiKhoan) {
     lopDay: teacherLopDay,
     user: userProfile,
     isSystemLocked: isSystemLocked(),
-    columnConfig: getColumnConfig()
+    columnConfig: getColumnConfig(),
+    schoolYear: getSchoolYearFromSheet(ss)
   });
 }
 
@@ -2232,7 +2322,8 @@ function handleGetAdminSummary(adminTaiKhoan) {
     success: true,
     list: list,
     isSystemLocked: isSystemLocked(),
-    columnConfig: getColumnConfig()
+    columnConfig: getColumnConfig(),
+    schoolYear: getSchoolYearFromSheet(ss)
   });
 }
 
@@ -2698,7 +2789,8 @@ function handleGetHubServers() {
     return jsonResponse({
       success: true,
       schools: schools,
-      total: schools.length
+      total: schools.length,
+      schoolYear: getSchoolYearFromSheet(ss)
     });
   } catch (err) {
     return jsonResponse({
@@ -2877,6 +2969,7 @@ function capNhatCotMoi() {
     const maxRows = Math.max(sheetData.getMaxRows(), sheetData.getLastRow(), 2);
     sheetData.getRange(1, targetCol, maxRows, 1).setNumberFormat("@");
     Logger.log("✅ Đã tạo Cột F: Lớp Dạy (cột " + targetCol + ") trên Sheet DATA!");
+    getSchoolYearFromSheet(ss);
 
     // Tự động đồng bộ các lớp từ HUB_SERVER sang Sheet DATA cho các trường
     try {
@@ -3077,6 +3170,7 @@ function initialSetup() {
   sheetData.appendRow(["gv_anh", "Trần Phương Thúy", "05/09/1990", "gv", "1234", "", "2.0"]);
   sheetData.appendRow(["gv_khtn", "Đặng Ngọc Thanh Thủy", "28/11/1987", "gv", "1234", "", "2.0"]);
   sheetData.getRange(2, 1, 7, 7).setNumberFormat("@");
+  capNhatNamHocSheetData("2026-2027");
 
   // 2. Khởi tạo và đồng bộ Sheet DULIEU (Phân hệ 1) theo đúng thứ tự
   syncDuLieuWithData(true);
@@ -3443,7 +3537,7 @@ function handleGetAllGdtcData() {
         if (withZero) map[withZero] = hJsonStr;
       }
     }
-    return jsonResponse({ success: true, data: map, isSystemLocked: isSystemLocked() });
+    return jsonResponse({ success: true, data: map, isSystemLocked: isSystemLocked(), schoolYear: getSchoolYearFromSheet(ss) });
   } catch (err) {
     return jsonResponse({ success: false, message: "Lỗi đọc dữ liệu GDTC: " + err.message });
   }

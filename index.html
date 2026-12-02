@@ -8341,6 +8341,36 @@ function handleGetAllGdtcData() {
     const SELECTED_SCHOOL_STORAGE_KEY = 'thcs_selected_school_url_v2';
     const SELECTED_SCHOOL_NAME_KEY = 'thcs_selected_school_name_v2';
     const SELECTED_SCHOOL_WARD_KEY = 'thcs_selected_school_ward_v2';
+    const SCHOOL_YEAR_STORAGE_KEY = 'thcs_school_year_v1';
+    const DEFAULT_SCHOOL_YEAR = '2024 - 2025';
+
+    function normalizeSchoolYearText(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return '';
+      s = s.replace(/^(?:năm\s*học\s*[:\-–]?\s*)+/i, '').trim();
+      return s;
+    }
+
+    function setCurrentSchoolYear(raw, isAuthoritativeMaster = false) {
+      const cleaned = normalizeSchoolYearText(raw);
+      if (cleaned) {
+        try { localStorage.setItem(SCHOOL_YEAR_STORAGE_KEY, cleaned); } catch (e) {}
+        return cleaned;
+      }
+      if (isAuthoritativeMaster) {
+        try { localStorage.removeItem(SCHOOL_YEAR_STORAGE_KEY); } catch (e) {}
+      }
+      return '';
+    }
+
+    function getCurrentSchoolYear() {
+      try {
+        const stored = localStorage.getItem(SCHOOL_YEAR_STORAGE_KEY);
+        const cleaned = normalizeSchoolYearText(stored);
+        if (cleaned) return cleaned;
+      } catch (e) {}
+      return DEFAULT_SCHOOL_YEAR;
+    }
 
     // Lấy tên trường đang chọn / đang đăng nhập
     function getCurrentSchoolName() {
@@ -8550,6 +8580,10 @@ function handleGetAllGdtcData() {
           // Dự phòng POST nếu GET không lấy được
           if (!res || !res.success) {
             res = await callGasBackend({ action: "getHubServers" }, MASTER_GOOGLE_APPS_SCRIPT_URL);
+          }
+
+          if (res && res.success && res.schoolYear !== undefined) {
+            setCurrentSchoolYear(res.schoolYear, true);
           }
 
           if (res && res.success && Array.isArray(res.schools) && res.schools.length > 0) {
@@ -9800,6 +9834,12 @@ function handleGetAllGdtcData() {
       }
 
       const result = await response.json();
+      if (result && result.schoolYear !== undefined && typeof setCurrentSchoolYear === 'function') {
+        const isFromMaster = (urlToUse === MASTER_GOOGLE_APPS_SCRIPT_URL);
+        if (result.schoolYear || isFromMaster) {
+          setCurrentSchoolYear(result.schoolYear, isFromMaster);
+        }
+      }
       return result;
     }
 
@@ -12397,7 +12437,7 @@ function handleGetAllGdtcData() {
 
       // Xác định tiêu đề, cột và dữ liệu động theo đúng bộ lọc của Admin
       const schoolSlug = getSchoolFilenameSlug('_');
-      let excelTitle = `BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC NĂM HỌC 2024 - 2025`;
+      let excelTitle = `BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC NĂM HỌC ${getCurrentSchoolYear()}`;
       let excelFileName = `Thong_Ke_Tien_Do_Ke_Khai_Tiet_Vuot_${schoolSlug}_${fileTimestamp}.xlsx`;
       let excelHeaders = [];
       let excelRowMapper = null;
@@ -12490,7 +12530,7 @@ function handleGetAllGdtcData() {
         colAlignments = ["center", "center", "left", "center", "left", "center", "center", "center", "left"];
       } else {
         // Mặc định: Đầy đủ 15 cột
-        excelTitle = "BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC NĂM HỌC 2024 - 2025";
+        excelTitle = `BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC NĂM HỌC ${getCurrentSchoolYear()}`;
         excelFileName = `Thong_Ke_Tien_Do_Ke_Khai_Tiet_Vuot_${schoolSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = [
           "STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "Định Mức (Tiết/Tuần)", "Trạng Thái HK1", "Thực Dạy HK1 (Tiết)", "Vượt Tiết HK1 (Tiết)", "Trạng Thái HK2", "Thực Dạy HK2 (Tiết)", "Vượt Tiết HK2 (Tiết)", "Tổng Tiết Vượt Cả Năm", "Đánh Giá Tiến Độ", "Phân Quyền / Vai Trò"
@@ -12536,7 +12576,7 @@ function handleGetAllGdtcData() {
       r3[0] = excelTitle;
 
       const r4 = new Array(numCols).fill("");
-      r4[0] = `NĂM HỌC 2024 - 2025 | TỔNG SỐ: ${totalGv} GV (HK1: ${hk1Done}/${totalGv} đã khai, HK2: ${hk2Done}/${totalGv} đã khai, Hoàn thành cả năm: ${bothDone}/${totalGv})`;
+      r4[0] = `NĂM HỌC ${getCurrentSchoolYear()} | TỔNG SỐ: ${totalGv} GV (HK1: ${hk1Done}/${totalGv} đã khai, HK2: ${hk2Done}/${totalGv} đã khai, Hoàn thành cả năm: ${bothDone}/${totalGv})`;
 
       const r5 = new Array(numCols).fill("");
       r5[0] = `Thời gian xuất: ${dateStr} ${timeStr} | Phạm vi: ${filterDesc} | Người lập: ${currentUser.tenGv || ''}`;
@@ -12773,7 +12813,7 @@ function handleGetAllGdtcData() {
 
       // Xác định tiêu đề, cấu trúc cột động theo bộ lọc (Thiết kế chuẩn Khổ Dọc A4)
       const schoolSlugHyphen = getSchoolFilenameSlug('-');
-      let titleMain = "BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC NĂM HỌC 2024 - 2025";
+      let titleMain = `BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}`;
       let shortTitle = "BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC (Tiếp theo)";
       let modalHeaderTitle = "Bản In Thống Kê Tiến Độ Kê Khai Giáo Viên (Khổ Dọc A4)";
       let exportFileName = `ThongKe-TienDo-KeKhai-${schoolSlugHyphen}-${dateSlug}.pdf`;
@@ -12903,7 +12943,7 @@ function handleGetAllGdtcData() {
         `;
       } else {
         // Mặc định: Đầy đủ 12 cột co gọn tối ưu khổ dọc
-        titleMain = "BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC NĂM HỌC 2024 - 2025";
+        titleMain = `BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}`;
         shortTitle = "BẢNG THỐNG KÊ TIẾN ĐỘ KÊ KHAI TIẾT DẠY VƯỢT ĐỊNH MỨC (Tiếp theo)";
         modalHeaderTitle = "Bản In Thống Kê Tiến Độ Kê Khai Giáo Viên (Khổ Dọc A4)";
         exportFileName = `ThongKe-TienDo-KeKhai-${schoolSlugHyphen}-${dateSlug}.pdf`;
@@ -13256,7 +13296,7 @@ function handleGetAllGdtcData() {
                   ${titleMain}
                 </h1>
                 <p style="font-size: 9px; color: #475569; margin: 2px 0 0; font-style: italic;">
-                  Thời gian xuất: <b>${dateStr} ${timeStr}</b> | Phạm vi: <b>${filterDesc}</b>
+                  Năm học: <b>${escapeHtml(getCurrentSchoolYear())}</b> | Thời gian xuất: <b>${dateStr} ${timeStr}</b> | Phạm vi: <b>${filterDesc}</b>
                 </p>
                 <div style="display: flex; justify-content: center; gap: 8px; margin-top: 3px; font-size: 9px; font-weight: 600; color: #047857; background: #f0fdf4; padding: 2px 6px; border-radius: 6px; border: 1px solid #bbf7d0;">
                   <span>Tổng số: <b>${totalGv} GV</b></span>
@@ -15204,7 +15244,7 @@ function handleGetAllGdtcData() {
         semName = "HK1";
         titleMain = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 1";
         shortTitle = "TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC - HỌC KỲ 1 (Tiếp theo)";
-        subtitleHocKy = `NĂM HỌC 2024 - 2025 (HỌC KỲ 1: 18 TUẦN)${filterSubNote}`;
+        subtitleHocKy = `NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} (HỌC KỲ 1: 18 TUẦN)${filterSubNote}`;
         formulaNote = "Tiết vượt HK1 = Thực dạy HK1 - Định mức HK1 (T1–12: 19t/tuần; T13–18: 20t/tuần = 348t)";
         summaryBadgesHtml = `
           <span>Tổng số: <b>${filteredTeachers.length} GV</b></span>
@@ -15248,7 +15288,7 @@ function handleGetAllGdtcData() {
         semName = "HK2";
         titleMain = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 2";
         shortTitle = "TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC - HỌC KỲ 2 (Tiếp theo)";
-        subtitleHocKy = `NĂM HỌC 2024 - 2025 (HỌC KỲ 2: 17 TUẦN)${filterSubNote}`;
+        subtitleHocKy = `NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} (HỌC KỲ 2: 17 TUẦN)${filterSubNote}`;
         formulaNote = "Tiết vượt HK2 = Thực dạy HK2 - (20 tiết/tuần × 17 tuần = 340t)";
         summaryBadgesHtml = `
           <span>Tổng số: <b>${filteredTeachers.length} GV</b></span>
@@ -15292,7 +15332,7 @@ function handleGetAllGdtcData() {
         semName = "CaNam";
         titleMain = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - CẢ NĂM HỌC";
         shortTitle = "TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC - CẢ NĂM HỌC (Tiếp theo)";
-        subtitleHocKy = `NĂM HỌC 2024 - 2025 (HK1: 18 TUẦN, HK2: 17 TUẦN)${filterSubNote}`;
+        subtitleHocKy = `NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} (HK1: 18 TUẦN, HK2: 17 TUẦN)${filterSubNote}`;
         formulaNote = "Tiết vượt cả năm = Vượt HK1 + Vượt HK2";
         summaryBadgesHtml = `
           <span>Tổng số: <b>${filteredTeachers.length} GV</b></span>
@@ -15648,7 +15688,7 @@ function handleGetAllGdtcData() {
       if (adminSummarySemester === 'hk1') {
         semName = "HK1";
         excelTitle = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 1";
-        excelSubtitle = `NĂM HỌC 2024 - 2025 (HỌC KỲ 1: 18 TUẦN)${filterSubNote}`;
+        excelSubtitle = `NĂM HỌC ${getCurrentSchoolYear()} (HỌC KỲ 1: 18 TUẦN)${filterSubNote}`;
         formulaNote = "Tiết vượt HK1 = Thực dạy HK1 - Định mức HK1 (T1–12: 19t/tuần; T13–18: 20t/tuần = 348t)";
         const schoolSlug = getSchoolFilenameSlug('_');
         excelFileName = `TongHop_TietVuot_${schoolSlug}_HK1${filterSlug}_${fileTimestamp}.xlsx`;
@@ -15677,7 +15717,7 @@ function handleGetAllGdtcData() {
       } else if (adminSummarySemester === 'hk2') {
         semName = "HK2";
         excelTitle = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 2";
-        excelSubtitle = `NĂM HỌC 2024 - 2025 (HỌC KỲ 2: 17 TUẦN)${filterSubNote}`;
+        excelSubtitle = `NĂM HỌC ${getCurrentSchoolYear()} (HỌC KỲ 2: 17 TUẦN)${filterSubNote}`;
         formulaNote = "Tiết vượt HK2 = Thực dạy HK2 - (20 tiết/tuần × 17 tuần = 340t)";
         const schoolSlug = getSchoolFilenameSlug('_');
         excelFileName = `TongHop_TietVuot_${schoolSlug}_HK2${filterSlug}_${fileTimestamp}.xlsx`;
@@ -15706,7 +15746,7 @@ function handleGetAllGdtcData() {
       } else {
         semName = "CaNam";
         excelTitle = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - CẢ NĂM HỌC";
-        excelSubtitle = `NĂM HỌC 2024 - 2025 (HK1: 18 TUẦN, HK2: 17 TUẦN)${filterSubNote}`;
+        excelSubtitle = `NĂM HỌC ${getCurrentSchoolYear()} (HK1: 18 TUẦN, HK2: 17 TUẦN)${filterSubNote}`;
         formulaNote = "Tiết vượt cả năm = Vượt HK1 + Vượt HK2";
         const schoolSlug = getSchoolFilenameSlug('_');
         excelFileName = `TongHop_TietVuot_${schoolSlug}_CaNam${filterSlug}_${fileTimestamp}.xlsx`;
@@ -17356,7 +17396,7 @@ function handleGetAllGdtcData() {
             <!-- TIÊU ĐỀ PHIẾU CĂN GIỮA -->
             <div class="text-center mt-1">
               <h1 class="text-base sm:text-lg font-black uppercase text-slate-900 leading-tight">PHIẾU XÁC NHẬN SỐ TIẾT DẠY VƯỢT ĐỊNH MỨC</h1>
-              <p class="text-xs font-bold text-emerald-800 mt-0.5">BẢNG TỔNG HỢP ${semObj.name.toUpperCase()} (${semObj.totalWeeks} TUẦN THỰC HỌC)</p>
+              <p class="text-xs font-bold text-emerald-800 mt-0.5">BẢNG TỔNG HỢP ${semObj.name.toUpperCase()} (${semObj.totalWeeks} TUẦN THỰC HỌC) - NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}</p>
             </div>
           </div>
 
@@ -19571,7 +19611,7 @@ function handleGetAllGdtcData() {
               PHIẾU KÊ KHAI SỐ TIẾT DẠY HỌC SINH KHUYẾT TẬT HỌC HÒA NHẬP
             </h1>
             <p class="text-xs font-bold text-indigo-800 mt-0.5">
-              BẢNG TỔNG HỢP ${semTitle}
+              BẢNG TỔNG HỢP ${semTitle} - NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}
             </p>
           </div>
         </div>
@@ -21606,13 +21646,13 @@ function handleGetAllGdtcData() {
               <h1 class="text-xs sm:text-sm font-black uppercase text-slate-900 leading-tight">
                 BẢNG TỔNG HỢP SỐ TIẾT DẠY HỌC SINH KHUYẾT TẬT HỌC HÒA NHẬP TOÀN TRƯỜNG
               </h1>
-              <p class="text-[11px] font-bold text-indigo-800 mt-0.5">\${semLabel}\${gradeTitleNote}</p>
+              <p class="text-[11px] font-bold text-indigo-800 mt-0.5">${semLabel}${gradeTitleNote} - NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}</p>
             </div>
           </div>
         ` : `
           <div class="mb-1.5 flex items-center justify-between border-b border-slate-300 pb-0.5 text-[9.5px]">
             <span class="font-bold uppercase text-slate-700">${getCurrentSchoolName()}</span>
-            <span class="font-black text-indigo-900 uppercase">BẢNG TỔNG HỢP SỐ TIẾT DẠY HÒA NHẬP TOÀN TRƯỜNG (\${semLabel}\${gradeTitleNote}) - Tiếp theo</span>
+            <span class="font-black text-indigo-900 uppercase">BẢNG TỔNG HỢP SỐ TIẾT DẠY HÒA NHẬP TOÀN TRƯỜNG (${semLabel}${gradeTitleNote}) - Tiếp theo</span>
           </div>
         `;
 
@@ -21721,10 +21761,10 @@ function handleGetAllGdtcData() {
           </div>
           <div class="text-center mt-2">
             <h1 class="text-base font-black uppercase text-slate-900 leading-tight">
-              BÁO CÁO THỐNG KÊ TÌNH HÌNH KÊ KHAI TIẾT DẠY HÒA NHẬP\${filterTitleNote}
+              BÁO CÁO THỐNG KÊ TÌNH HÌNH KÊ KHAI TIẾT DẠY HÒA NHẬP${filterTitleNote}
             </h1>
             <p class="text-xs font-bold text-indigo-800 mt-0.5">
-              Danh Sách Toàn Trường • Ngày lập: ${dateStr}
+              Năm học ${escapeHtml(getCurrentSchoolYear())} • Danh Sách Toàn Trường • Ngày lập: ${dateStr}
             </p>
             <p class="text-[11px] text-slate-500 mt-0.5">
               Tổng số giáo viên: <strong>${totalGv}</strong> | GV có lớp hòa nhập: <strong>${hnGvCount}</strong> | Đã kê khai: <strong>${declaredCount}/${totalGv}</strong>
@@ -21875,7 +21915,7 @@ function handleGetAllGdtcData() {
       r3[0] = excelTitle;
 
       const r4 = new Array(numCols).fill("");
-      r4[0] = "NĂM HỌC 2024 - 2025";
+      r4[0] = `NĂM HỌC ${getCurrentSchoolYear()}`;
 
       const r5 = new Array(numCols).fill("");
       r5[0] = `Thời gian xuất: ${dateStr} ${timeStr} | Người lập: ${currentUser.tenGv || ''}`;
@@ -22070,7 +22110,7 @@ function handleGetAllGdtcData() {
       r3[0] = excelTitle;
 
       const r4 = new Array(numCols).fill("");
-      r4[0] = `Năm học 2024 - 2025 | Học kỳ: ${semLabel}`;
+      r4[0] = `Năm học ${getCurrentSchoolYear()} | Học kỳ: ${semLabel}`;
 
       const r5 = new Array(numCols).fill("");
       r5[0] = `Thời gian xuất: ${dateStr} ${timeStr} | Người lập: ${currentUser.tenGv || ''}`;
@@ -23786,7 +23826,7 @@ function handleGetAllGdtcData() {
           BẢNG TỔNG HỢP SỐ TIẾT DẠY THỰC HÀNH CỦA GIÁO VIÊN THỂ DỤC
         </div>
         <div style="font-size: 10.5pt; font-style: italic; margin-top: 2px;">
-          ${semLabel} - NĂM HỌC 2024 - 2025
+          ${semLabel} - NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}
         </div>
       </div>
     ` : `
@@ -23869,7 +23909,7 @@ function handleGetAllGdtcData() {
       r3[0] = "BẢNG TỔNG HỢP SỐ TIẾT DẠY THỰC HÀNH CỦA GIÁO VIÊN THỂ DỤC";
 
       const r4 = new Array(numCols).fill("");
-      r4[0] = `${semUpper} - NĂM HỌC 2024 - 2025`;
+      r4[0] = `${semUpper} - NĂM HỌC ${getCurrentSchoolYear()}`;
 
       const r5 = new Array(numCols).fill("");
       r5[0] = `Thời gian xuất: ${dateStr} ${timeStr} | Người lập: ${currentUser ? (currentUser.tenGv || '') : ''}`;
@@ -24360,7 +24400,7 @@ function handleGetAllGdtcData() {
           ${filterTitle}
         </div>
         <div style="font-size: 10.5pt; font-style: italic; margin-top: 2px;">
-          NĂM HỌC 2024 - 2025
+          NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}
         </div>
       </div>
     ` : `
@@ -24444,7 +24484,7 @@ function handleGetAllGdtcData() {
       r3[0] = filterTitle;
 
       const r4 = new Array(numCols).fill("");
-      r4[0] = "NĂM HỌC 2024 - 2025";
+      r4[0] = `NĂM HỌC ${getCurrentSchoolYear()}`;
 
       const r5 = new Array(numCols).fill("");
       r5[0] = `Thời gian xuất: ${dateStr} ${timeStr} | Người lập: ${currentUser ? (currentUser.tenGv || currentUser.hoTen || '') : ''}`;
@@ -24639,7 +24679,7 @@ function handleGetAllGdtcData() {
           BẢNG KÊ KHAI TIẾT DẠY THỰC HÀNH CỦA GIÁO VIÊN THỂ DỤC
         </div>
         <div style="font-size: 9.5pt; font-style: italic; margin-top: 2px;">
-          ${semName} - NĂM HỌC 2024 - 2025
+          ${semName} - NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}
         </div>
       </div>
 
