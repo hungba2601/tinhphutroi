@@ -1176,6 +1176,14 @@
               <span>Tải lại</span>
             </button>
 
+            <!-- Nút Xuất Excel DSHS Hòa Nhập -->
+            <button type="button" onclick="exportHoaNhapStudentsExcel(true)"
+              class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95"
+              title="Xuất danh sách học sinh hòa nhập ra tệp Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Xuất Excel</span>
+            </button>
+
             <!-- Nút chuyển sang Quản Trị nếu tài khoản là Admin / BGH -->
             <button type="button" id="btn-hn-teacher-switch-to-admin-students"
               onclick="showHoaNhapAdminView(); switchHoaNhapAdminTab('students');"
@@ -1505,6 +1513,12 @@
               class="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95">
               <i class="fa-solid fa-user-plus"></i>
               <span>Thêm HS Hòa Nhập</span>
+            </button>
+            <button type="button" onclick="exportHoaNhapStudentsExcel(false)"
+              class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95"
+              title="Xuất danh sách học sinh hòa nhập toàn trường ra tệp Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Xuất Excel</span>
             </button>
             <button type="button" onclick="loadHoaNhapStudentsFromCloud(false)"
               class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-indigo-200 active:scale-95">
@@ -21010,6 +21024,168 @@ function handleGetAllGdtcData() {
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    // Xuất Excel Danh Sách Học Sinh Khuyết Tật Học Hòa Nhập (định dạng chuẩn như các báo cáo khác)
+    function exportHoaNhapStudentsExcel(useTeacherFilters = false) {
+      if (typeof XLSX === 'undefined') {
+        showToast("Thư viện SheetJS (xlsx) chưa sẵn sàng để xuất Excel!", "warning");
+        return;
+      }
+
+      let exportList = Array.isArray(hoaNhapStudentsList) ? hoaNhapStudentsList.filter(Boolean) : [];
+      let filterTitleNote = "";
+      if (useTeacherFilters) {
+        if (hoaNhapTeacherStudentsGradeFilter && hoaNhapTeacherStudentsGradeFilter !== "all") {
+          exportList = exportList.filter(s => String(s.lop || '').trim().toUpperCase().startsWith(hoaNhapTeacherStudentsGradeFilter));
+          filterTitleNote += ` - KHỐI ${hoaNhapTeacherStudentsGradeFilter}`;
+        }
+        if (hoaNhapTeacherStudentsSearchQuery) {
+          const q = hoaNhapTeacherStudentsSearchQuery;
+          exportList = exportList.filter(s => {
+            const ten = String(s.tenHs || '').toLowerCase();
+            const lop = String(s.lop || '').toLowerCase();
+            const dangKt = String(s.dangKhuyetTat || s.loaiHoaNhap || '').toLowerCase();
+            return ten.includes(q) || lop.includes(q) || dangKt.includes(q);
+          });
+          filterTitleNote += ` (Lọc: ${q})`;
+        }
+      }
+
+      if (exportList.length === 0) {
+        showToast("Không có dữ liệu học sinh hòa nhập để xuất Excel!", "warning");
+        return;
+      }
+
+      showToast("Đang chuẩn bị file Excel danh sách học sinh hòa nhập...", "info");
+
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      const todayDay = String(now.getDate()).padStart(2, '0');
+      const todayMonth = String(now.getMonth() + 1).padStart(2, '0');
+      const todayYear = now.getFullYear();
+
+      const excelHeaders = [
+        "STT", "Họ và tên học sinh", "Lớp", "Ngày sinh", "Dạng khuyết tật", "Mức độ", "Thời gian (Tuần)"
+      ];
+      const numCols = excelHeaders.length;
+      const midCol = Math.floor(numCols / 2);
+
+      const r0 = new Array(numCols).fill("");
+      r0[0] = getCurrentSchoolWard();
+      r0[midCol] = "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM";
+
+      const r1 = new Array(numCols).fill("");
+      r1[0] = getCurrentSchoolName();
+      r1[midCol] = "Độc lập - Tự do - Hạnh phúc";
+
+      const r3 = new Array(numCols).fill("");
+      r3[0] = `DANH SÁCH HỌC SINH KHUYẾT TẬT HỌC HÒA NHẬP TOÀN TRƯỜNG${filterTitleNote}`;
+
+      const r4 = new Array(numCols).fill("");
+      r4[0] = `NĂM HỌC ${getCurrentSchoolYear()}`;
+
+      const r5 = new Array(numCols).fill("");
+      r5[0] = `Thời gian xuất: ${dateStr} ${timeStr} | Tổng số: ${exportList.length} học sinh | Người lập: ${(currentUser && currentUser.tenGv) ? currentUser.tenGv : ''}`;
+
+      const aoa = [
+        r0,
+        r1,
+        new Array(numCols).fill(""),
+        r3,
+        r4,
+        r5,
+        new Array(numCols).fill(""),
+        excelHeaders
+      ];
+
+      const uniqueClasses = new Set();
+      exportList.forEach((s, idx) => {
+        const lop = String(s.lop || "").trim();
+        if (lop) uniqueClasses.add(lop.toUpperCase());
+        aoa.push([
+          idx + 1,
+          String(s.tenHs || "--").trim(),
+          lop || "--",
+          String(s.ngaySinh || s.namSinh || "--").trim(),
+          String(s.dangKhuyetTat || s.loaiHoaNhap || "--").trim(),
+          String(s.mucDo || "Nhẹ").trim(),
+          s.thoiGian ? String(s.thoiGian).trim() : "Từ tuần 1"
+        ]);
+      });
+
+      const sumRow = new Array(numCols).fill("");
+      sumRow[0] = `TỔNG CỘNG TOÀN TRƯỜNG (${exportList.length} HỌC SINH)`;
+      sumRow[2] = `${uniqueClasses.size} lớp`;
+      sumRow[6] = `${exportList.length} HS`;
+      aoa.push(sumRow);
+
+      aoa.push(new Array(numCols).fill(""));
+      aoa.push(new Array(numCols).fill(""));
+
+      const signDateRow = new Array(numCols).fill("");
+      signDateRow[midCol] = `${getCurrentSchoolLocation()}, ngày ${todayDay} tháng ${todayMonth} năm ${todayYear}`;
+      aoa.push(signDateRow);
+
+      const signTitleRow = new Array(numCols).fill("");
+      signTitleRow[0] = "PHÓ HIỆU TRƯỞNG / HIỆU TRƯỞNG";
+      signTitleRow[midCol] = "NGƯỜI LẬP BIỂU";
+      aoa.push(signTitleRow);
+
+      const signSubRow = new Array(numCols).fill("");
+      signSubRow[0] = "(Duyệt và ký đóng dấu)";
+      signSubRow[midCol] = "(Ký và ghi rõ họ tên)";
+      aoa.push(signSubRow);
+
+      aoa.push(new Array(numCols).fill(""));
+      aoa.push(new Array(numCols).fill(""));
+
+      const signNameRow = new Array(numCols).fill("");
+      signNameRow[midCol] = (currentUser && currentUser.tenGv) ? currentUser.tenGv : "";
+      aoa.push(signNameRow);
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+      // Bảo toàn kiểu văn bản cho cột Lớp (index 2) và Ngày sinh (index 3)
+      const range = XLSX.utils.decode_range(ws['!ref']);
+      for (let R = 8; R <= 7 + exportList.length; ++R) {
+        [2, 3].forEach(cIdx => {
+          const cellAddr = XLSX.utils.encode_cell({ r: R, c: cIdx });
+          if (ws[cellAddr]) {
+            ws[cellAddr].t = 's';
+            ws[cellAddr].v = String(ws[cellAddr].v || '');
+          }
+        });
+      }
+
+      applyStandardExcelSheetStyling(ws, {
+        numCols: numCols,
+        headerRowIdx: 7,
+        dataStartRowIdx: 8,
+        dataEndRowIdx: 7 + exportList.length,
+        summaryRowIdx: 8 + exportList.length,
+        summaryMergedCols: 2,
+        colAlignments: ["center", "left", "center", "center", "left", "center", "center"],
+        colBolds: [false, true, true, false, false, false, false],
+        cols: [
+          { wch: 6 },  // STT
+          { wch: 28 }, // Họ và tên học sinh
+          { wch: 10 }, // Lớp
+          { wch: 14 }, // Ngày sinh
+          { wch: 32 }, // Dạng khuyết tật
+          { wch: 14 }, // Mức độ
+          { wch: 22 }  // Thời gian (Tuần)
+        ]
+      });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "DSHSHoaNhap");
+
+      const fileDate = `${todayYear}${todayMonth}${todayDay}`;
+      const schoolSlug = getSchoolFilenameSlug('_');
+      XLSX.writeFile(wb, `Danh_Sach_HS_Hoa_Nhap_${schoolSlug}_${fileDate}.xlsx`);
+      showToast("Đã xuất file Excel danh sách học sinh hòa nhập thành công!", "success");
     }
 
     // =========================================================================
