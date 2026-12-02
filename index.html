@@ -19519,10 +19519,39 @@ function handleGetAllGdtcData() {
       const todayMonth = String(printDate.getMonth() + 1).padStart(2, '0');
       const todayYear = printDate.getFullYear();
 
-      const teacherClasses = (store && Array.isArray(store.classes) && store.classes.length > 0)
-        ? store.classes
-        : parseTeacherLopDay(teacher.lopDay || '');
-      const displayClasses = formatTeacherClassesSummary(teacherClasses) || teacherClasses.join(", ") || "Chưa cập nhật";
+      // Chỉ hiển thị các lớp có học sinh hòa nhập (không hiển thị toàn bộ lớp đã khai báo)
+      const hnClassesSet = [];
+      rows.forEach(r => {
+        const cls = String(r && r.lop ? r.lop : '').trim();
+        if (cls && !hnClassesSet.some(existing => isSameClass(existing, cls))) {
+          hnClassesSet.push(cls);
+        }
+      });
+      if (hnClassesSet.length === 0) {
+        const declaredClasses = (store && Array.isArray(store.classes) && store.classes.length > 0)
+          ? store.classes
+          : [];
+        if (declaredClasses.length > 0 && Array.isArray(hoaNhapStudentsList)) {
+          hoaNhapStudentsList.forEach(s => {
+            const sLop = String(s && s.lop ? s.lop : '').trim();
+            if (!sLop) return;
+            const isMatched = declaredClasses.some(c => {
+              if (isSameClass(c, sLop)) return true;
+              const m = String(c).trim().match(/^(?:khối|k)\s*([6-9])/i);
+              if (m) {
+                const sm = sLop.match(/^([6-9])/);
+                if (sm && m[1] === sm[1]) return true;
+              }
+              return false;
+            });
+            if (isMatched && !hnClassesSet.some(existing => isSameClass(existing, sLop))) {
+              hnClassesSet.push(sLop);
+            }
+          });
+        }
+      }
+      hnClassesSet.sort(compareSchoolClasses);
+      const displayClasses = hnClassesSet.length > 0 ? hnClassesSet.join(", ") : "Chưa có lớp hòa nhập";
 
       paper.innerHTML = `
         <div class="pdf-page-portrait pdf-last-page" style="background: #ffffff; padding: 4px 2px; box-sizing: border-box; page-break-inside: avoid; page-break-after: avoid;">
