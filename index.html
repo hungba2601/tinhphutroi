@@ -819,8 +819,10 @@
         <div class="flex items-center gap-2 flex-wrap justify-end">
           <!-- User info chip -->
           <div
-            class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs">
-            <i class="fa-solid fa-user-check text-indigo-300"></i>
+            class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs font-semibold text-indigo-100">
+            <i class="fa-solid fa-school text-amber-300"></i>
+            <span id="hoanhap-header-chip-school-name">THCS AN NHƠN</span>
+            <span class="text-indigo-300/60">•</span>
             <span class="font-bold text-white" id="hoanhap-user-name">Giáo viên</span>
             <span id="hoanhap-user-role-badge"
               class="px-1.5 py-0.2 rounded text-[10px] bg-indigo-400 text-indigo-950 font-black uppercase">GV</span>
@@ -2225,7 +2227,9 @@
           <!-- Thông tin Giáo viên -->
           <div
             class="px-2.5 py-1.5 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-200">
-            <i class="fa-solid fa-user-check text-emerald-600"></i>
+            <i class="fa-solid fa-school text-amber-600 hidden md:inline"></i>
+            <span id="teacher-header-chip-school-name" class="hidden md:inline font-semibold text-emerald-700">THCS AN NHƠN</span>
+            <span class="hidden md:inline text-emerald-300">•</span>
             <span id="display-teacher-name" class="max-w-[120px] sm:max-w-xs truncate">Giáo viên</span>
             <span id="display-teacher-dob" class="hidden sm:inline font-medium text-emerald-700 text-[11px]"></span>
             <span id="display-user-role"
@@ -2613,8 +2617,10 @@
 
           <!-- Thông tin tài khoản đang đăng nhập (giống Phân hệ 2 & 3) -->
           <div id="admin-header-user-chip"
-            class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs">
-            <i class="fa-solid fa-user-check text-emerald-400"></i>
+            class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs font-semibold text-slate-300">
+            <i class="fa-solid fa-school text-amber-400"></i>
+            <span id="admin-header-chip-school-name">THCS AN NHƠN</span>
+            <span class="text-slate-500">•</span>
             <span id="admin-header-user-name" class="font-bold text-white max-w-[160px] truncate">Admin</span>
             <span id="admin-header-user-badge"
               class="px-1.5 py-0.5 text-[10px] font-black rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 uppercase">Admin</span>
@@ -8638,6 +8644,21 @@ function handleGetAllGdtcData() {
         hoanhapHeader.textContent = `${schoolName} • Kê khai học sinh khuyết tật học hòa nhập`;
       }
 
+      const hoanhapChipSchool = document.getElementById('hoanhap-header-chip-school-name');
+      if (hoanhapChipSchool) {
+        hoanhapChipSchool.textContent = schoolName.toUpperCase();
+      }
+
+      const teacherChipSchool = document.getElementById('teacher-header-chip-school-name');
+      if (teacherChipSchool) {
+        teacherChipSchool.textContent = schoolName.toUpperCase();
+      }
+
+      const adminChipSchool = document.getElementById('admin-header-chip-school-name');
+      if (adminChipSchool) {
+        adminChipSchool.textContent = schoolName.toUpperCase();
+      }
+
       const teacherHeader = document.getElementById('teacher-header-school-name');
       if (teacherHeader) {
         teacherHeader.textContent = schoolName;
@@ -10430,6 +10451,7 @@ function handleGetAllGdtcData() {
 
       document.getElementById('admin-portal').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
+      updateAllSchoolNameUI();
       renderTeacherSelectedClassesChips();
 
       document.getElementById('display-teacher-name').textContent = currentUser.tenGv;
@@ -10569,6 +10591,10 @@ function handleGetAllGdtcData() {
       if (chipEl) {
         chipEl.title = `Tài khoản: ${normalizeUsername(currentUser.taiKhoan || '')}`;
       }
+      const chipSchoolEl = document.getElementById('admin-header-chip-school-name');
+      if (chipSchoolEl && typeof getCurrentSchoolName === 'function') {
+        chipSchoolEl.textContent = getCurrentSchoolName().toUpperCase();
+      }
       const userNameEl = document.getElementById('admin-header-user-name');
       if (userNameEl) {
         userNameEl.textContent = currentUser.tenGv || normalizeUsername(currentUser.taiKhoan || '') || 'Admin';
@@ -10597,6 +10623,7 @@ function handleGetAllGdtcData() {
       sessionStorage.setItem('active_view', 'admin');
       document.getElementById('main-app').classList.add('hidden');
       document.getElementById('admin-portal').classList.remove('hidden');
+      updateAllSchoolNameUI();
       document.getElementById('change-pwd-user-label').textContent = `${currentUser.tenGv} (${currentUser.taiKhoan})`;
 
       // Cập nhật nhãn phân quyền Admin / BGH và chip tài khoản trên header cổng quản trị
