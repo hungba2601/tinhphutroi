@@ -18226,6 +18226,26 @@ function handleGetAllGdtcData() {
        PHÂN HỆ 2: TÍNH PHỤ TRỘI DẠY HÒA NHẬP (LOGIC TOÀN DIỆN)
        ======================================================= */
     let hoaNhapStudentsList = []; // Danh sách học sinh hòa nhập từ Sheet HOA NHAP
+    let hoaNhapStudentsSyncedFromCloud = false;
+
+    function getHoaNhapStudentsCacheKey() {
+      const url = (typeof getActiveBackendUrl === 'function') ? String(getActiveBackendUrl() || '').trim() : '';
+      let hash = 0;
+      for (let i = 0; i < url.length; i++) {
+        hash = ((hash << 5) - hash + url.charCodeAt(i)) | 0;
+      }
+      return 'school_hoanhap_students_cache_' + Math.abs(hash).toString(36);
+    }
+
+    function isValidHoaNhapRowAgainstStudents(r, sem = 'all') {
+      if (!r) return false;
+      if (r.isCustomRow) return true;
+      const hasAuthoritativeList = hoaNhapStudentsSyncedFromCloud || (Array.isArray(hoaNhapStudentsList) && hoaNhapStudentsList.length > 0);
+      if (!hasAuthoritativeList) return true;
+      return (hoaNhapStudentsList || []).some(s =>
+        isSameClass(s && s.lop, r.lop) && (sem === 'all' || calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks > 0)
+      );
+    }
     let hoaNhapDataStore = { hk1: [], hk2: [], monGv: "" }; // Dữ liệu kê khai của GV hiện tại
     let hoaNhapActiveSem = 'hk1'; // 'hk1' | 'hk2' | 'all'
     let hoaNhapAdminActiveSubTab = 'teachers'; // 'teachers' | 'summary' | 'students'
@@ -18404,11 +18424,12 @@ function handleGetAllGdtcData() {
     // Tải danh sách học sinh hòa nhập từ Google Sheets (Sheet HOA NHAP)
     async function loadHoaNhapStudentsFromCloud(silent = false) {
       try {
-        const cached = localStorage.getItem('school_hoanhap_students_cache');
+        const cacheKey = getHoaNhapStudentsCacheKey();
+        const cached = localStorage.getItem(cacheKey);
         if (cached) {
           try {
             const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (Array.isArray(parsed)) {
               hoaNhapStudentsList = parsed;
             }
           } catch (e) { }
@@ -18418,21 +18439,16 @@ function handleGetAllGdtcData() {
           const res = await callGasBackend({ action: "getHoaNhapStudents" });
           if (res && res.success && Array.isArray(res.list)) {
             hoaNhapStudentsList = res.list;
-            localStorage.setItem('school_hoanhap_students_cache', JSON.stringify(hoaNhapStudentsList));
+            hoaNhapStudentsSyncedFromCloud = true;
+            localStorage.setItem(cacheKey, JSON.stringify(hoaNhapStudentsList));
             if (!silent) {
               showToast(`Đã đồng bộ ${hoaNhapStudentsList.length} học sinh hòa nhập từ Sheet HOA NHAP!`, "success");
             }
           }
         }
 
-        // Nếu danh sách vẫn rỗng, nạp học sinh mẫu dự phòng
-        if (!hoaNhapStudentsList || hoaNhapStudentsList.length === 0) {
-          hoaNhapStudentsList = [
-            { tenHs: "Nguyễn Văn An", ngaySinh: "15/04/2012", namSinh: "2012", lop: "6A1", loaiHoaNhap: "Khuyết tật phát triển trí tuệ", dangKhuyetTat: "Khuyết tật phát triển trí tuệ", mucDo: "Nhẹ" },
-            { tenHs: "Lê Văn Bình", ngaySinh: "12/08/2012", namSinh: "2012", lop: "6A1", loaiHoaNhap: "Khuyết tật học tập", dangKhuyetTat: "Khuyết tật học tập", mucDo: "Nhẹ" },
-            { tenHs: "Trần Thị Bình", ngaySinh: "20/09/2011", namSinh: "2011", lop: "7A2", loaiHoaNhap: "Khuyết tật học tập", dangKhuyetTat: "Khuyết tật học tập", mucDo: "Nhẹ" },
-            { tenHs: "Lê Hoàng Cường", ngaySinh: "05/11/2010", namSinh: "2010", lop: "8A3", loaiHoaNhap: "Khuyết tật vận động nhẹ", dangKhuyetTat: "Khuyết tật vận động nhẹ", mucDo: "Nhẹ" }
-          ];
+        if (!Array.isArray(hoaNhapStudentsList)) {
+          hoaNhapStudentsList = [];
         }
 
         // Cập nhật badge số lượng học sinh hòa nhập ở Tab Admin
@@ -18958,7 +18974,8 @@ function handleGetAllGdtcData() {
           const resHs = await callGasBackend({ action: "getHoaNhapStudents" });
           if (resHs && resHs.success && Array.isArray(resHs.list)) {
             hoaNhapStudentsList = resHs.list;
-            localStorage.setItem('school_hoanhap_students_cache', JSON.stringify(hoaNhapStudentsList));
+            hoaNhapStudentsSyncedFromCloud = true;
+            localStorage.setItem(getHoaNhapStudentsCacheKey(), JSON.stringify(hoaNhapStudentsList));
           }
         } catch (e) {
           console.warn("Lỗi cập nhật HS hòa nhập:", e);
@@ -19108,26 +19125,38 @@ function handleGetAllGdtcData() {
         const cleanTeacherClasses = (teacherClasses || []).map(c => String(c).trim()).filter(Boolean);
         const normSelectedSet = new Set(cleanTeacherClasses.map(c => normalizeClassName(c)));
 
-        // Tự động loại bỏ những dòng thuộc môn 'sub' mà lớp KHÔNG CÒN nằm trong cleanTeacherClasses
-        hoaNhapDataStore[sem] = (hoaNhapDataStore[sem] || []).filter(r => {
-          if ((r.monDay || '').trim() !== sub.trim()) return true; // Giữ lại dòng của môn khác
-          if (r.isCustomRow) return true; // Giữ lại dòng tạo thủ công
-          return normSelectedSet.has(normalizeClassName(r.lop));
-        });
-
-        if (cleanTeacherClasses.length === 0 || !Array.isArray(hoaNhapStudentsList) || hoaNhapStudentsList.length === 0) {
-          return;
-        }
-
+        const hasAuthoritativeList = hoaNhapStudentsSyncedFromCloud || (Array.isArray(hoaNhapStudentsList) && hoaNhapStudentsList.length > 0);
         const normClassMap = {};
         cleanTeacherClasses.forEach(c => {
           normClassMap[normalizeClassName(c)] = c;
         });
 
-        const matchedStudents = hoaNhapStudentsList.filter(s => {
+        const matchedStudents = (hoaNhapStudentsList || []).filter(s => {
           const sNormLop = normalizeClassName(s.lop);
           return !!normClassMap[sNormLop];
         });
+
+        const validSemNormClassSet = new Set();
+        matchedStudents.forEach(s => {
+          if (calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks > 0) {
+            validSemNormClassSet.add(normalizeClassName(s.lop));
+          }
+        });
+
+        // Tự động loại bỏ những dòng thuộc môn 'sub' mà lớp KHÔNG CÒN nằm trong cleanTeacherClasses
+        // hoặc không còn học sinh hòa nhập nào trong Sheet HOA NHAP ở học kỳ này
+        hoaNhapDataStore[sem] = (hoaNhapDataStore[sem] || []).filter(r => {
+          if ((r.monDay || '').trim() !== sub.trim()) return true; // Giữ lại dòng của môn khác
+          if (r.isCustomRow) return true; // Giữ lại dòng tạo thủ công
+          const normLop = normalizeClassName(r.lop);
+          if (!normSelectedSet.has(normLop)) return false;
+          if (hasAuthoritativeList && !validSemNormClassSet.has(normLop)) return false;
+          return true;
+        });
+
+        if (cleanTeacherClasses.length === 0 || !Array.isArray(hoaNhapStudentsList) || hoaNhapStudentsList.length === 0) {
+          return;
+        }
 
         const classGroups = {};
         matchedStudents.forEach(s => {
@@ -19210,6 +19239,11 @@ function handleGetAllGdtcData() {
         }
         return (a.lop || '').localeCompare(b.lop || '', undefined, { numeric: true });
       });
+      if (typeof currentUser !== 'undefined' && currentUser && currentUser.taiKhoan) {
+        try {
+          localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
+        } catch (e) {}
+      }
     }
 
     // Cập nhật thông báo trạng thái khóa sổ cho Phân hệ 2
@@ -19825,7 +19859,8 @@ function handleGetAllGdtcData() {
         monDay: monDay,
         tietTuan: tietTuan,
         soTuan: soTuan,
-        tongTiet: tietTuan * soTuan
+        tongTiet: tietTuan * soTuan,
+        isCustomRow: true
       });
 
       if (currentUser && currentUser.taiKhoan) {
@@ -20021,20 +20056,22 @@ function handleGetAllGdtcData() {
       const semTitle = sem === 'hk1' ? 'HỌC KỲ 1 (18 TUẦN THỰC HỌC)' : (sem === 'hk2' ? 'HỌC KỲ 2 (17 TUẦN THỰC HỌC)' : 'CẢ NĂM HỌC');
       if (titleEl) titleEl.textContent = `Phiếu Kê Khai Tiết Dạy Học Sinh Hòa Nhập - ${semTitle}`;
 
-      const hasHk1InStore = (store.hk1 || []).some(r => (parseFloat(r.tietTuan) || 0) > 0 || (parseFloat(r.tongTiet) || 0) > 0);
-      const hasHk2InStore = (store.hk2 || []).some(r => (parseFloat(r.tietTuan) || 0) > 0 || (parseFloat(r.tongTiet) || 0) > 0);
+      const validHk1Rows = (store.hk1 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk1'));
+      const validHk2Rows = (store.hk2 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk2'));
+      const hasHk1InStore = validHk1Rows.some(r => (parseFloat(r.tietTuan) || 0) > 0 || (parseFloat(r.tongTiet) || 0) > 0);
+      const hasHk2InStore = validHk2Rows.some(r => (parseFloat(r.tietTuan) || 0) > 0 || (parseFloat(r.tongTiet) || 0) > 0);
       const isIncompleteYear = (sem === 'all') && !(hasHk1InStore && hasHk2InStore);
       let rows = [];
       if (sem === 'all') {
         const classMap = {};
-        (store.hk1 || []).forEach(r => {
+        validHk1Rows.forEach(r => {
           const key = (r.lop || '') + '__' + (r.monDay || '');
           if (!classMap[key]) classMap[key] = { lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat, mucDo: r.mucDo, monDay: r.monDay, hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0 };
           classMap[key].hk1Tiet = r.tongTiet || 0;
           classMap[key].hk1TietTuan = r.tietTuan || 0;
           classMap[key].hk1Tuan = r.soTuan || 0;
         });
-        (store.hk2 || []).forEach(r => {
+        validHk2Rows.forEach(r => {
           const key = (r.lop || '') + '__' + (r.monDay || '');
           if (!classMap[key]) classMap[key] = { lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat, mucDo: r.mucDo, monDay: r.monDay, hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0 };
           classMap[key].hk2Tiet = r.tongTiet || 0;
@@ -20043,7 +20080,7 @@ function handleGetAllGdtcData() {
         });
         rows = Object.values(classMap);
       } else {
-        rows = store[sem] || [];
+        rows = sem === 'hk1' ? validHk1Rows : validHk2Rows;
       }
 
       let totalTietTuan = 0;
@@ -20380,7 +20417,7 @@ function handleGetAllGdtcData() {
       updateAllSchoolNameUI();
       // Đảm bảo hoaNhapStudentsList được phục hồi từ cache nếu đang rỗng
       if (!hoaNhapStudentsList || hoaNhapStudentsList.length === 0) {
-        const cachedHs = localStorage.getItem('school_hoanhap_students_cache');
+        const cachedHs = localStorage.getItem(getHoaNhapStudentsCacheKey());
         if (cachedHs) {
           try {
             const p = JSON.parse(cachedHs);
@@ -20469,10 +20506,10 @@ function handleGetAllGdtcData() {
       const hasHnClasses = matchedClassesSet.size > 0;
       const hnClassesList = Array.from(matchedClassesSet).sort(compareSchoolClasses);
 
-      // Tính tổng tiết HK1 & HK2
+      // Tính tổng tiết HK1 & HK2 (chỉ tính các lớp có học sinh hòa nhập hợp lệ theo Sheet HOA NHAP hoặc dòng tạo thủ công)
       let hk1Total = 0;
       let hasHk1Declared = false;
-      (store.hk1 || []).forEach(r => {
+      (store.hk1 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk1')).forEach(r => {
         const tTuan = parseFloat(r.tietTuan) || 0;
         const sTuan = parseFloat(r.soTuan) || 0;
         const tTiet = parseFloat(r.tongTiet) || (tTuan * sTuan);
@@ -20482,7 +20519,7 @@ function handleGetAllGdtcData() {
 
       let hk2Total = 0;
       let hasHk2Declared = false;
-      (store.hk2 || []).forEach(r => {
+      (store.hk2 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk2')).forEach(r => {
         const tTuan = parseFloat(r.tietTuan) || 0;
         const sTuan = parseFloat(r.soTuan) || 0;
         const tTiet = parseFloat(r.tongTiet) || (tTuan * sTuan);
@@ -20847,8 +20884,8 @@ function handleGetAllGdtcData() {
           const stats = getTeacherHoaNhapStats(t);
           const store = stats.store;
           const semRows = sem === 'all'
-            ? (store.hk1 || []).concat(store.hk2 || [])
-            : (store[sem] || []);
+            ? (store.hk1 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk1')).concat((store.hk2 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk2')))
+            : (store[sem] || []).filter(r => isValidHoaNhapRowAgainstStudents(r, sem));
 
           if (stats.isDeclared && semRows.length > 0) {
             // Giáo viên đã kê khai -> hiển thị các dòng thực dạy
