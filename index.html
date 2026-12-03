@@ -2609,7 +2609,16 @@
         </div>
 
         <!-- Controls Admin -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap justify-end">
+
+          <!-- Thông tin tài khoản đang đăng nhập (giống Phân hệ 2 & 3) -->
+          <div id="admin-header-user-chip"
+            class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs">
+            <i class="fa-solid fa-user-check text-emerald-400"></i>
+            <span id="admin-header-user-name" class="font-bold text-white max-w-[160px] truncate">Admin</span>
+            <span id="admin-header-user-badge"
+              class="px-1.5 py-0.5 text-[10px] font-black rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 uppercase">Admin</span>
+          </div>
 
           <!-- Nút Tải lại dữ liệu -->
           <button onclick="loadAdminAllData(true)" title="Tải lại từ Google Sheet"
@@ -10540,6 +10549,45 @@ function handleGetAllGdtcData() {
       showToast("Vui lòng nhập/dán URL Web App của trường bạn và nhấn 'Lưu & Kích Hoạt Backend Riêng'!", "info");
     }
 
+    function updateAdminHeaderUserInfo() {
+      if (!currentUser) return;
+      const isAdmin = isSuperAdmin(currentUser.quyen);
+      const isBgh = isRoleBgh(currentUser.quyen);
+
+      const adminHeaderBadge = document.getElementById('admin-header-role-badge');
+      if (adminHeaderBadge) {
+        if (isAdmin) {
+          adminHeaderBadge.textContent = "Admin";
+          adminHeaderBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-purple-500 text-white tracking-wider";
+        } else if (isBgh) {
+          adminHeaderBadge.textContent = "BGH";
+          adminHeaderBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-600 text-white tracking-wider";
+        }
+      }
+
+      const chipEl = document.getElementById('admin-header-user-chip');
+      if (chipEl) {
+        chipEl.title = `Tài khoản: ${normalizeUsername(currentUser.taiKhoan || '')}`;
+      }
+      const userNameEl = document.getElementById('admin-header-user-name');
+      if (userNameEl) {
+        userNameEl.textContent = currentUser.tenGv || normalizeUsername(currentUser.taiKhoan || '') || 'Admin';
+      }
+      const userBadgeEl = document.getElementById('admin-header-user-badge');
+      if (userBadgeEl) {
+        if (isAdmin) {
+          userBadgeEl.textContent = "Admin";
+          userBadgeEl.className = "px-1.5 py-0.5 text-[10px] font-black rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 uppercase";
+        } else if (isBgh) {
+          userBadgeEl.textContent = "BGH";
+          userBadgeEl.className = "px-1.5 py-0.5 text-[10px] font-black rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 uppercase";
+        } else {
+          userBadgeEl.textContent = "GV";
+          userBadgeEl.className = "px-1.5 py-0.5 text-[10px] font-black rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase";
+        }
+      }
+    }
+
     function showAdminPortal() {
       // Cho phép cả Quản trị viên (Admin) và Ban Giám Hiệu (BGH) vào Cổng Quản trị / BGH
       if (!currentUser || !isRoleAdmin(currentUser.quyen)) {
@@ -10551,17 +10599,8 @@ function handleGetAllGdtcData() {
       document.getElementById('admin-portal').classList.remove('hidden');
       document.getElementById('change-pwd-user-label').textContent = `${currentUser.tenGv} (${currentUser.taiKhoan})`;
 
-      // Cập nhật nhãn phân quyền Admin / BGH trên header cổng quản trị
-      const adminHeaderBadge = document.getElementById('admin-header-role-badge');
-      if (adminHeaderBadge) {
-        if (isSuperAdmin(currentUser.quyen)) {
-          adminHeaderBadge.textContent = "Admin";
-          adminHeaderBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-purple-500 text-white tracking-wider";
-        } else if (isRoleBgh(currentUser.quyen)) {
-          adminHeaderBadge.textContent = "BGH";
-          adminHeaderBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-600 text-white tracking-wider";
-        }
-      }
+      // Cập nhật nhãn phân quyền Admin / BGH và chip tài khoản trên header cổng quản trị
+      updateAdminHeaderUserInfo();
 
       // Ẩn Tab 4 (Cấu Hình Backend) đối với quyền BGH (chỉ Admin tối cao của trường mới cấu hình backend)
       const btnTabBackend = document.getElementById('btn-admin-subtab-backend');
@@ -10841,6 +10880,7 @@ function handleGetAllGdtcData() {
 
               const nameEl = document.getElementById('display-teacher-name');
               if (nameEl) nameEl.textContent = currentUser.tenGv;
+              updateAdminHeaderUserInfo();
               const dobSpan = document.getElementById('display-teacher-dob');
               if (dobSpan) {
                 if (currentUser.ngaySinh) {
@@ -17578,6 +17618,7 @@ function handleGetAllGdtcData() {
               // Đồng bộ lại tiêu đề giao diện
               const nameEl = document.getElementById('display-teacher-name');
               if (nameEl) nameEl.textContent = currentUser.tenGv;
+              updateAdminHeaderUserInfo();
               const dobSpan = document.getElementById('display-teacher-dob');
               if (dobSpan) {
                 if (currentUser.ngaySinh) {
