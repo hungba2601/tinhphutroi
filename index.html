@@ -1266,22 +1266,13 @@
             <div class="flex items-center gap-2 flex-wrap">
               <select id="hn-admin-hk-filter" onchange="handleHoaNhapAdminHkFilterChange(this.value)"
                 class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition cursor-pointer">
-                <option value="">-- Tất cả trạng thái --</option>
+                <option value="">Toàn trường</option>
                 <option value="hk1_done">HK1: Đã kê khai</option>
                 <option value="hk1_none">HK1: Chưa kê khai</option>
                 <option value="hk2_done">HK2: Đã kê khai</option>
                 <option value="hk2_none">HK2: Chưa kê khai</option>
                 <option value="both_done">Đã kê khai cả 2 HK</option>
                 <option value="both_none">Chưa kê khai cả 2 HK</option>
-              </select>
-
-              <select id="hn-admin-status-filter" onchange="handleHoaNhapAdminStatusFilterChange(this.value)"
-                class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition cursor-pointer">
-                <option value="not_declared_classes">1. GV chưa kê khai</option>
-                <option value="all_teachers">2. GV toàn trường</option>
-                <option value="hn_declared">3. GV có HS hòa nhập đã kê khai</option>
-                <option value="hn_not_declared">4. GV có HS hòa nhập chưa kê khai</option>
-                <option value="declared_no_hn">5. GV đã kê khai nhưng không có HS hòa nhập</option>
               </select>
 
               <button type="button" onclick="reloadHoaNhapData()"
@@ -17833,8 +17824,7 @@ function handleGetAllGdtcData() {
     let hoaNhapAdminActiveSem = 'hk1'; // 'hk1' | 'hk2' | 'all'
     let currentHoaNhapViewingTeacher = null; // GV đang xem chi tiết bởi Admin/BGH
     let hoaNhapAdminSearchQuery = "";
-    let hoaNhapAdminStatusFilter = "not_declared_classes"; // 'not_declared_classes' | 'all_teachers' | 'hn_declared' | 'hn_not_declared' | 'declared_no_hn'
-    let hoaNhapAdminHkFilter = ""; // '' | 'hk1_done' | 'hk1_none' | 'hk2_done' | 'hk2_none' | 'both_done' | 'both_none'
+    let hoaNhapAdminHkFilter = ""; // '' (Toàn trường) | 'hk1_done' | 'hk1_none' | 'hk2_done' | 'hk2_none' | 'both_done' | 'both_none'
     let isHoaNhapAdminView = false; // Đang ở view Admin hay Teacher của Phân hệ 2
 
     // Chuẩn hóa tên lớp để so sánh linh hoạt (ví dụ: "6A1" <-> "6A1", "6/1" <-> "61")
@@ -19960,19 +19950,8 @@ function handleGetAllGdtcData() {
       renderHoaNhapAdminTeachersTable();
     }
 
-    function handleHoaNhapAdminStatusFilterChange(val) {
-      hoaNhapAdminStatusFilter = val || "all";
-      renderHoaNhapAdminTeachersTable();
-    }
-
     function handleHoaNhapAdminHkFilterChange(val) {
       hoaNhapAdminHkFilter = val || "";
-      // Nếu đang ở mặc định "1. GV chưa kê khai" mà người dùng lọc theo HK đã khai -> tự chuyển sang "2. GV toàn trường" để tránh bảng trống 0 dòng
-      if (hoaNhapAdminStatusFilter === 'not_declared_classes' && (hoaNhapAdminHkFilter === 'hk1_done' || hoaNhapAdminHkFilter === 'hk2_done' || hoaNhapAdminHkFilter === 'both_done')) {
-        hoaNhapAdminStatusFilter = 'all_teachers';
-        const statusSel = document.getElementById('hn-admin-status-filter');
-        if (statusSel) statusSel.value = 'all_teachers';
-      }
       renderHoaNhapAdminTeachersTable();
     }
 
@@ -20133,36 +20112,14 @@ function handleGetAllGdtcData() {
       return "";
     }
 
-    // Kiểm tra giáo viên theo bộ lọc 5 trạng thái của Tab 1 (Quản Lý Giáo Viên)
-    function matchesHoaNhapAdminStatusFilter(t, filter) {
-      const stats = getTeacherHoaNhapStats(t);
-      // Chỉ kiểm tra lớp dạy của chính Phân hệ 2 (Độc lập 100%, không lấy lớp dạy từ Phân hệ 1)
-      const hnClasses = (stats.store && Array.isArray(stats.store.classes)) ? stats.store.classes : [];
-      const hasClassesDeclared = (hnClasses && hnClasses.length > 0) || stats.isDeclared;
-
-      if (filter === 'not_declared_classes') {
-        // 1. GV chưa kê khai: Chưa chọn lớp và chưa kê khai bất kỳ dữ liệu nào của Phân hệ 2
-        return !stats.isDeclared && (!hnClasses || hnClasses.length === 0);
-      }
-      if (filter === 'all_teachers') {
-        // 2. GV toàn trường
-        return true;
-      }
-      if (filter === 'hn_declared') {
-        // 3. GV có HS hòa nhập đã kê khai
-        return stats.isDeclared;
-      }
-      if (filter === 'hn_not_declared') {
-        // 4. GV có HS hòa nhập nhưng chưa kê khai
-        return stats.hasHnClasses && !stats.isDeclared;
-      }
-      if (filter === 'declared_no_hn') {
-        // 5. GV đã kê khai lớp của Phân hệ 2 nhưng các lớp đó không có HS hòa nhập
-        return (hnClasses.length > 0 || stats.isDeclared) && !stats.hasHnClasses;
-      }
-      // Mặc định
-      return !stats.isDeclared;
-    }
+    const HOA_NHAP_HK_FILTER_LABELS = {
+      hk1_done: 'HK1: Đã kê khai',
+      hk1_none: 'HK1: Chưa kê khai',
+      hk2_done: 'HK2: Đã kê khai',
+      hk2_none: 'HK2: Chưa kê khai',
+      both_done: 'Đã kê khai cả 2 HK',
+      both_none: 'Chưa kê khai cả 2 HK'
+    };
 
     function matchesHoaNhapAdminHkFilter(t, hkFilter) {
       if (!hkFilter) return true;
@@ -20177,13 +20134,13 @@ function handleGetAllGdtcData() {
     }
 
     function getHoaNhapHkFilterNote(hkFilter) {
-      if (hkFilter === 'hk1_done') return ' • HK1: Đã kê khai';
-      if (hkFilter === 'hk1_none') return ' • HK1: Chưa kê khai';
-      if (hkFilter === 'hk2_done') return ' • HK2: Đã kê khai';
-      if (hkFilter === 'hk2_none') return ' • HK2: Chưa kê khai';
-      if (hkFilter === 'both_done') return ' • Đã kê khai cả 2 HK';
-      if (hkFilter === 'both_none') return ' • Chưa kê khai cả 2 HK';
-      return '';
+      const label = HOA_NHAP_HK_FILTER_LABELS[hkFilter];
+      return label ? (' • ' + label) : '';
+    }
+
+    function getHoaNhapAdminFilterTitleNote(hkFilter) {
+      const label = HOA_NHAP_HK_FILTER_LABELS[hkFilter];
+      return label ? (' - ' + label.toUpperCase()) : ' - TOÀN BỘ GIÁO VIÊN TOÀN TRƯỜNG';
     }
 
     // Render Tab 1: Quản Lý Giáo Viên (Dạy Hòa Nhập)
@@ -20205,8 +20162,8 @@ function handleGetAllGdtcData() {
         });
       }
 
-      // Áp dụng bộ lọc 5 trạng thái & bộ lọc HK1/HK2 của Quản Lý Giáo Viên
-      list = list.filter(t => matchesHoaNhapAdminStatusFilter(t, hoaNhapAdminStatusFilter) && matchesHoaNhapAdminHkFilter(t, hoaNhapAdminHkFilter));
+      // Áp dụng bộ lọc Toàn trường / HK1 / HK2 của Quản Lý Giáo Viên
+      list = list.filter(t => matchesHoaNhapAdminHkFilter(t, hoaNhapAdminHkFilter));
 
       // Cập nhật badge số lượng giáo viên ở Tab 1
       const badgeCount = document.getElementById('hn-badge-admin-teachers-count');
@@ -20231,18 +20188,8 @@ function handleGetAllGdtcData() {
 
         if (hoaNhapAdminHkFilter) {
           statsInfoEl.textContent = `Hiển thị ${list.length} / ${baseList.length} GV${getHoaNhapHkFilterNote(hoaNhapAdminHkFilter)}${hkNote}`;
-        } else if (hoaNhapAdminStatusFilter === 'not_declared_classes') {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV chưa kê khai môn, lớp dạy (trên tổng số ${baseList.length} GV toàn trường)${hkNote}`;
-        } else if (hoaNhapAdminStatusFilter === 'all_teachers') {
-          statsInfoEl.textContent = `Hiển thị ${list.length} / ${baseList.length} GV toàn trường (${declaredHnGv} GV dạy HN đã khai, ${notDeclaredHnGv} GV dạy HN chưa khai)${hkNote}`;
-        } else if (hoaNhapAdminStatusFilter === 'hn_declared') {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV có HS hòa nhập đã kê khai (trên tổng số ${hnGvTotal} GV có HS hòa nhập)${hkNote}`;
-        } else if (hoaNhapAdminStatusFilter === 'hn_not_declared') {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV có HS hòa nhập chưa kê khai (trên tổng số ${hnGvTotal} GV có HS hòa nhập)${hkNote}`;
-        } else if (hoaNhapAdminStatusFilter === 'declared_no_hn') {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV đã kê khai môn lớp dạy nhưng các lớp không có HS hòa nhập${hkNote}`;
         } else {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV (trên tổng số ${baseList.length} GV toàn trường)${hkNote}`;
+          statsInfoEl.textContent = `Hiển thị ${list.length} / ${baseList.length} GV toàn trường (${declaredHnGv} GV dạy HN đã khai, ${notDeclaredHnGv} GV dạy HN chưa khai)${hkNote}`;
         }
       }
 
@@ -22026,7 +21973,7 @@ function handleGetAllGdtcData() {
         });
       }
 
-      list = list.filter(t => matchesHoaNhapAdminStatusFilter(t, hoaNhapAdminStatusFilter) && matchesHoaNhapAdminHkFilter(t, hoaNhapAdminHkFilter));
+      list = list.filter(t => matchesHoaNhapAdminHkFilter(t, hoaNhapAdminHkFilter));
 
       if (list.length === 0) {
         showToast("Không có dữ liệu giáo viên để xuất PDF!", "warning");
@@ -22062,18 +22009,7 @@ function handleGetAllGdtcData() {
         }
       });
 
-      let filterTitleNote = "";
-      if (hoaNhapAdminStatusFilter === 'not_declared_classes') {
-        filterTitleNote = " - GIÁO VIÊN CHƯA KÊ KHAI MÔN/LỚP DẠY";
-      } else if (hoaNhapAdminStatusFilter === 'all_teachers') {
-        filterTitleNote = " - TOÀN BỘ GIÁO VIÊN TOÀN TRƯỜNG";
-      } else if (hoaNhapAdminStatusFilter === 'hn_declared') {
-        filterTitleNote = " - GIÁO VIÊN CÓ HS HÒA NHẬP ĐÃ KÊ KHAI";
-      } else if (hoaNhapAdminStatusFilter === 'hn_not_declared') {
-        filterTitleNote = " - GIÁO VIÊN CÓ HS HÒA NHẬP CHƯA KÊ KHAI";
-      } else if (hoaNhapAdminStatusFilter === 'declared_no_hn') {
-        filterTitleNote = " - GIÁO VIÊN ĐÃ KÊ KHAI KHÔNG CÓ HS HÒA NHẬP";
-      }
+      const filterTitleNote = getHoaNhapAdminFilterTitleNote(hoaNhapAdminHkFilter);
 
       currentHoaNhapPdfTeacher = null;
       currentHoaNhapPdfSem = 'teachers_status';
@@ -22255,7 +22191,7 @@ function handleGetAllGdtcData() {
         });
       }
 
-      list = list.filter(t => matchesHoaNhapAdminStatusFilter(t, hoaNhapAdminStatusFilter) && matchesHoaNhapAdminHkFilter(t, hoaNhapAdminHkFilter));
+      list = list.filter(t => matchesHoaNhapAdminHkFilter(t, hoaNhapAdminHkFilter));
 
       if (list.length === 0) {
         showToast("Không có dữ liệu giáo viên để xuất Excel!", "warning");
@@ -22276,18 +22212,7 @@ function handleGetAllGdtcData() {
       const todayMonth = String(now.getMonth() + 1).padStart(2, '0');
       const todayYear = now.getFullYear();
 
-      let filterTitleNote = "";
-      if (hoaNhapAdminStatusFilter === 'not_declared_classes') {
-        filterTitleNote = " - GIÁO VIÊN CHƯA KÊ KHAI MÔN/LỚP DẠY";
-      } else if (hoaNhapAdminStatusFilter === 'all_teachers') {
-        filterTitleNote = " - TOÀN BỘ GIÁO VIÊN TOÀN TRƯỜNG";
-      } else if (hoaNhapAdminStatusFilter === 'hn_declared') {
-        filterTitleNote = " - GIÁO VIÊN CÓ HS HÒA NHẬP ĐÃ KÊ KHAI";
-      } else if (hoaNhapAdminStatusFilter === 'hn_not_declared') {
-        filterTitleNote = " - GIÁO VIÊN CÓ HS HÒA NHẬP CHƯA KÊ KHAI";
-      } else if (hoaNhapAdminStatusFilter === 'declared_no_hn') {
-        filterTitleNote = " - GIÁO VIÊN ĐÃ KÊ KHAI KHÔNG CÓ HS HÒA NHẬP";
-      }
+      const filterTitleNote = getHoaNhapAdminFilterTitleNote(hoaNhapAdminHkFilter);
       const excelTitle = "BẢNG THỐNG KÊ DANH SÁCH GIÁO VIÊN DẠY HỌC SINH HÒA NHẬP" + filterTitleNote;
       const excelHeaders = [
         "STT",
