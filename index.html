@@ -2867,28 +2867,28 @@
 
         <!-- Thanh Chọn Học Kỳ Thống Kê & Xuất Báo Cáo -->
         <div
-          class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-3">
+          class="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap xl:flex-nowrap items-center gap-2.5 min-w-0">
             <!-- 1. Bộ nút chọn HK1, HK2, Cả Năm -->
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap sm:flex-nowrap shrink-0">
               <span
-                class="text-xs font-black uppercase text-slate-500 tracking-wider flex items-center gap-1.5 shrink-0">
+                class="text-[11px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-1 shrink-0 whitespace-nowrap">
                 <i class="fa-solid fa-filter text-emerald-600"></i>
                 <span>Chọn Kê Khai:</span>
               </span>
-              <div class="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200 shadow-inner">
+              <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 shadow-inner">
                 <button type="button" onclick="switchAdminSummarySemester('hk1')" id="btn-sum-sem-hk1"
-                  class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm">
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap bg-emerald-600 text-white shadow-sm">
                   <i class="fa-solid fa-calendar-days"></i>
                   <span>Học Kỳ 1 (18 tuần)</span>
                 </button>
                 <button type="button" onclick="switchAdminSummarySemester('hk2')" id="btn-sum-sem-hk2"
-                  class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap text-slate-600 hover:text-slate-900">
                   <i class="fa-solid fa-calendar-days"></i>
                   <span>Học Kỳ 2 (17 tuần)</span>
                 </button>
                 <button type="button" onclick="switchAdminSummarySemester('all')" id="btn-sum-sem-all"
-                  class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap text-slate-600 hover:text-slate-900">
                   <i class="fa-solid fa-layer-group"></i>
                   <span>Cả Năm (Tổng hợp)</span>
                 </button>
@@ -2896,15 +2896,15 @@
             </div>
 
             <!-- 2. List chọn trạng thái lọc (Tất cả / Vượt định mức / Không vượt định mức) -->
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 shrink-0">
               <label for="admin-summary-filter-overtime"
-                class="text-xs font-black uppercase text-slate-500 tracking-wider flex items-center gap-1.5 shrink-0">
+                class="text-[11px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-1 shrink-0 whitespace-nowrap">
                 <i class="fa-solid fa-chart-pie text-teal-600"></i>
                 <span>Trạng thái:</span>
               </label>
-              <div class="relative min-w-[190px]">
+              <div class="relative w-[195px] shrink-0">
                 <select id="admin-summary-filter-overtime" onchange="setAdminSummaryOvertimeFilter(this.value)"
-                  class="w-full pl-3 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-2xs appearance-none hover:border-slate-400 transition">
+                  class="w-full pl-2.5 pr-7 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-2xs appearance-none hover:border-slate-400 transition truncate">
                   <option value="all">Tất cả (0)</option>
                   <option value="overtime">Vượt định mức (0)</option>
                   <option value="no_overtime">Không vượt định mức (0)</option>
@@ -2917,19 +2917,19 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
             <!-- 3. Nút Xuất PDF Báo Cáo -->
             <button onclick="previewSchoolSummaryReport()"
-              class="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center justify-center gap-2 shrink-0">
+              class="px-3 py-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold rounded-xl text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
               <i class="fa-solid fa-file-pdf text-amber-300"></i>
-              <span id="btn-export-pdf-label">Xuất PDF Báo Cáo HK1</span>
+              <span id="btn-export-pdf-label">Xuất PDF HK1</span>
             </button>
 
             <!-- 4. Nút Xuất Excel Báo Cáo -->
             <button onclick="exportSchoolSummaryExcel()"
-              class="px-4 py-2.5 bg-gradient-to-r from-emerald-700 to-green-800 hover:from-emerald-800 hover:to-green-900 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-700/20 active:scale-95 transition flex items-center justify-center gap-2 shrink-0">
+              class="px-3 py-2 bg-gradient-to-r from-emerald-700 to-green-800 hover:from-emerald-800 hover:to-green-900 text-white font-extrabold rounded-xl text-xs shadow-md shadow-emerald-700/20 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
               <i class="fa-solid fa-file-excel text-emerald-300"></i>
-              <span id="btn-export-summary-excel-label">Xuất Excel Báo Cáo HK1</span>
+              <span id="btn-export-summary-excel-label">Xuất Excel HK1</span>
             </button>
           </div>
         </div>
@@ -8368,64 +8368,6 @@ function handleGetAllGdtcData() {
   </div>
 
   <!-- ========================================================
-       MODAL XÁC NHẬN KHÓA / MỞ KHÓA KÊ KHAI TOÀN TRƯỜNG (DÙNG CHUNG 3 PHÂN HỆ)
-       ======================================================== -->
-  <div id="global-lock-confirm-modal" onclick="if (event.target === this) closeGlobalLockConfirmModal()"
-    class="fixed inset-0 z-[96] flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 hidden transition-opacity duration-200">
-    <div
-      class="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-slate-100 p-6 sm:p-7 relative overflow-hidden animate-fade-in">
-      <button type="button" id="btn-close-global-lock-modal" onclick="closeGlobalLockConfirmModal()"
-        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center text-xs transition">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <div class="flex items-center gap-3.5 mb-4 pb-4 border-b border-slate-100">
-        <div id="global-lock-modal-icon-wrap"
-          class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0 shadow-xs">
-          <i id="global-lock-modal-icon" class="fa-solid fa-lock"></i>
-        </div>
-        <div>
-          <h3 id="global-lock-modal-title" class="font-black text-base sm:text-lg text-slate-800 leading-snug">
-            Khóa Kê Khai Toàn Trường
-          </h3>
-          <p id="global-lock-modal-subtitle" class="text-xs text-slate-500 font-medium mt-0.5">
-            Áp dụng đồng bộ cho cả 3 Phân hệ
-          </p>
-        </div>
-      </div>
-
-      <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 mb-4 space-y-1.5 text-xs">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-500 font-medium">Đơn vị áp dụng:</span>
-          <span id="global-lock-modal-school" class="font-extrabold text-slate-800 text-right">--</span>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-500 font-medium">Trạng thái mới:</span>
-          <span id="global-lock-modal-status-badge"
-            class="px-2 py-0.5 rounded-full text-[10.5px] font-black bg-rose-100 text-rose-700">KHÓA KÊ KHAI</span>
-        </div>
-      </div>
-
-      <div id="global-lock-modal-desc"
-        class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 text-xs text-rose-900 leading-relaxed mb-5">
-        Sau khi khóa, toàn bộ giáo viên chỉ có thể xem số liệu và xuất phiếu PDF, không thể chỉnh sửa hay lưu dữ liệu mới cho đến khi được mở khóa lại.
-      </div>
-
-      <div class="flex items-center justify-end gap-2.5">
-        <button type="button" id="btn-cancel-global-lock-modal" onclick="closeGlobalLockConfirmModal()"
-          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
-          Hủy bỏ
-        </button>
-        <button type="button" id="btn-confirm-global-lock-modal" onclick="executeGlobalDeclarationLock()"
-          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-2">
-          <i id="btn-confirm-global-lock-icon" class="fa-solid fa-lock"></i>
-          <span id="btn-confirm-global-lock-text">Xác Nhận Khóa</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================
        TRÌNH PHÁT NHẠC NỀN THƯ GIÃN (POPOVER DÙNG CHUNG)
        ======================================================== -->
   <audio id="bg-music-audio" loop preload="none"></audio>
@@ -11521,96 +11463,13 @@ function handleGetAllGdtcData() {
       }
     }
 
-    let isGlobalLockSubmitting = false;
-
-    function toggleGlobalDeclarationLock() {
+    async function toggleGlobalDeclarationLock() {
       const willLock = !isSystemLocked;
-      const modal = document.getElementById('global-lock-confirm-modal');
-      if (!modal) {
-        executeGlobalDeclarationLock(willLock);
-        return;
-      }
+      const confirmMsg = willLock
+        ? "Bạn có chắc chắn muốn KHÓA KÊ KHAI TOÀN TRƯỜNG?\n\nSau khi khóa, tất cả giáo viên sẽ chỉ xem được số liệu và xuất phiếu PDF, không thể chỉnh sửa hoặc lưu dữ liệu mới."
+        : "Bạn có chắc chắn muốn MỞ KHÓA KÊ KHAI TOÀN TRƯỜNG?\n\nSau khi mở khóa, tất cả giáo viên sẽ có thể tiếp tục chỉnh sửa và lưu số liệu tiết phụ trội.";
 
-      const iconWrap = document.getElementById('global-lock-modal-icon-wrap');
-      const iconEl = document.getElementById('global-lock-modal-icon');
-      const titleEl = document.getElementById('global-lock-modal-title');
-      const subtitleEl = document.getElementById('global-lock-modal-subtitle');
-      const schoolEl = document.getElementById('global-lock-modal-school');
-      const badgeEl = document.getElementById('global-lock-modal-status-badge');
-      const descEl = document.getElementById('global-lock-modal-desc');
-      const confirmBtn = document.getElementById('btn-confirm-global-lock-modal');
-      const confirmIcon = document.getElementById('btn-confirm-global-lock-icon');
-      const confirmText = document.getElementById('btn-confirm-global-lock-text');
-
-      if (schoolEl) {
-        schoolEl.textContent = (typeof getCurrentSchoolName === 'function') ? getCurrentSchoolName() : 'Toàn trường';
-      }
-
-      if (willLock) {
-        if (iconWrap) iconWrap.className = "w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0 shadow-xs";
-        if (iconEl) iconEl.className = "fa-solid fa-lock";
-        if (titleEl) titleEl.textContent = "Khóa Kê Khai Toàn Trường";
-        if (subtitleEl) subtitleEl.textContent = "Áp dụng đồng bộ cho cả 3 Phân hệ";
-        if (badgeEl) {
-          badgeEl.className = "px-2 py-0.5 rounded-full text-[10.5px] font-black bg-rose-100 text-rose-700";
-          badgeEl.textContent = "ĐANG MỞ → KHÓA KÊ KHAI";
-        }
-        if (descEl) {
-          descEl.className = "p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 text-xs text-rose-900 leading-relaxed mb-5";
-          descEl.textContent = "Sau khi khóa, toàn bộ giáo viên chỉ có thể xem số liệu và xuất phiếu PDF, không thể chỉnh sửa hay lưu dữ liệu mới cho đến khi được mở khóa lại.";
-        }
-        if (confirmBtn) confirmBtn.className = "px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-2";
-        if (confirmIcon) confirmIcon.className = "fa-solid fa-lock";
-        if (confirmText) confirmText.textContent = "Xác Nhận Khóa";
-      } else {
-        if (iconWrap) iconWrap.className = "w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0 shadow-xs";
-        if (iconEl) iconEl.className = "fa-solid fa-lock-open";
-        if (titleEl) titleEl.textContent = "Mở Khóa Kê Khai Toàn Trường";
-        if (subtitleEl) subtitleEl.textContent = "Áp dụng đồng bộ cho cả 3 Phân hệ";
-        if (badgeEl) {
-          badgeEl.className = "px-2 py-0.5 rounded-full text-[10.5px] font-black bg-emerald-100 text-emerald-700";
-          badgeEl.textContent = "ĐANG KHÓA → MỞ KÊ KHAI";
-        }
-        if (descEl) {
-          descEl.className = "p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 leading-relaxed mb-5";
-          descEl.textContent = "Sau khi mở khóa, toàn bộ giáo viên trong trường sẽ có thể tiếp tục nhập liệu, chỉnh sửa và lưu số liệu trên cả 3 phân hệ.";
-        }
-        if (confirmBtn) confirmBtn.className = "px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2";
-        if (confirmIcon) confirmIcon.className = "fa-solid fa-lock-open";
-        if (confirmText) confirmText.textContent = "Xác Nhận Mở Khóa";
-      }
-
-      modal.dataset.targetLock = willLock ? 'true' : 'false';
-      modal.classList.remove('hidden');
-    }
-
-    function closeGlobalLockConfirmModal() {
-      if (isGlobalLockSubmitting) return;
-      const modal = document.getElementById('global-lock-confirm-modal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    async function executeGlobalDeclarationLock(explicitTarget) {
-      if (isGlobalLockSubmitting) return;
-      const modal = document.getElementById('global-lock-confirm-modal');
-      const willLock = (typeof explicitTarget === 'boolean')
-        ? explicitTarget
-        : (modal && modal.dataset && modal.dataset.targetLock !== undefined ? modal.dataset.targetLock === 'true' : !isSystemLocked);
-
-      const confirmBtn = document.getElementById('btn-confirm-global-lock-modal');
-      const confirmIcon = document.getElementById('btn-confirm-global-lock-icon');
-      const confirmText = document.getElementById('btn-confirm-global-lock-text');
-      const cancelBtn = document.getElementById('btn-cancel-global-lock-modal');
-      const closeBtn = document.getElementById('btn-close-global-lock-modal');
-      const prevIconClass = confirmIcon ? confirmIcon.className : '';
-      const prevConfirmText = confirmText ? confirmText.textContent : '';
-
-      isGlobalLockSubmitting = true;
-      if (confirmBtn) confirmBtn.disabled = true;
-      if (cancelBtn) cancelBtn.disabled = true;
-      if (closeBtn) closeBtn.disabled = true;
-      if (confirmIcon) confirmIcon.className = "fa-solid fa-circle-notch fa-spin";
-      if (confirmText) confirmText.textContent = "Đang cập nhật...";
+      if (!confirm(confirmMsg)) return;
 
       const lockBtnPairs = [
         ['btn-global-declaration-lock', 'btn-global-lock-text'],
@@ -11646,7 +11505,6 @@ function handleGetAllGdtcData() {
         if (typeof renderHoaNhapSelectedClassesChips === 'function') renderHoaNhapSelectedClassesChips();
         if (typeof renderGdtcTeacherTable === 'function') renderGdtcTeacherTable();
 
-        if (modal) modal.classList.add('hidden');
         showToast(
           isSystemLocked ? "Đã KHÓA kê khai toàn trường thành công!" : "Đã MỞ KHÓA kê khai toàn trường thành công!",
           isSystemLocked ? "warning" : "success"
@@ -11657,13 +11515,7 @@ function handleGetAllGdtcData() {
         lockBtnPairs.forEach(({ l, prevText }) => {
           if (l) l.textContent = prevText;
         });
-        if (confirmIcon) confirmIcon.className = prevIconClass;
-        if (confirmText) confirmText.textContent = prevConfirmText;
       } finally {
-        isGlobalLockSubmitting = false;
-        if (confirmBtn) confirmBtn.disabled = false;
-        if (cancelBtn) cancelBtn.disabled = false;
-        if (closeBtn) closeBtn.disabled = false;
         lockBtnPairs.forEach(({ b }) => {
           if (b) b.disabled = false;
         });
@@ -14577,10 +14429,10 @@ function handleGetAllGdtcData() {
       else if (adminSummaryOvertimeFilter === 'no_overtime') filterSuffix = " (Không Vượt ĐM)";
 
       if (btnExportPdfLabel) {
-        btnExportPdfLabel.textContent = `Xuất PDF Báo Cáo ${semName}${filterSuffix}`;
+        btnExportPdfLabel.textContent = `Xuất PDF ${semName}${filterSuffix}`;
       }
       if (btnExportExcelLabel) {
-        btnExportExcelLabel.textContent = `Xuất Excel Báo Cáo ${semName}${filterSuffix}`;
+        btnExportExcelLabel.textContent = `Xuất Excel ${semName}${filterSuffix}`;
       }
     }
 
@@ -14597,8 +14449,8 @@ function handleGetAllGdtcData() {
       const btnHk2 = document.getElementById('btn-sum-sem-hk2');
       const btnAll = document.getElementById('btn-sum-sem-all');
 
-      const activeClass = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm";
-      const inactiveClass = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+      const activeClass = "px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap bg-emerald-600 text-white shadow-sm";
+      const inactiveClass = "px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap text-slate-600 hover:text-slate-900";
 
       if (btnHk1) btnHk1.className = sem === 'hk1' ? activeClass : inactiveClass;
       if (btnHk2) btnHk2.className = sem === 'hk2' ? activeClass : inactiveClass;
