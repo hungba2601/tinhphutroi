@@ -9801,10 +9801,18 @@ function handleGetAllGdtcData() {
       return false;
     }
 
-    // Danh sách giáo viên chuẩn để tổng hợp toàn trường Phân hệ 1 (Chỉ lấy tài khoản có quyền GV)
+    function isManagementAccount(teacher) {
+      if (!teacher) return false;
+      const cleanTk = String(teacher.taiKhoan || teacher.rawTaiKhoan || '').trim().toLowerCase().replace(/^'+/, '');
+      if (cleanTk === 'admin' || cleanTk === 'blt' || cleanTk === 'bgh' || cleanTk === 'quantri') return true;
+      if (isRoleAdmin(teacher.quyen)) return true;
+      return !isRoleGv(teacher);
+    }
+
+    // Danh sách giáo viên chuẩn để tổng hợp và xuất báo cáo Phân hệ 1 (Chỉ lấy tài khoản GV, loại bỏ Admin/BGH)
     function getSummaryTeachersList() {
       if (!Array.isArray(adminTeachersList)) return [];
-      return adminTeachersList.filter(t => t && isRoleGv(t));
+      return adminTeachersList.filter(t => t && !isManagementAccount(t));
     }
 
     // Chuẩn hóa tài khoản (Thêm số 0 vào đầu nếu là SĐT 9 chữ số)
@@ -10956,22 +10964,34 @@ function handleGetAllGdtcData() {
       tbody.innerHTML = "";
 
       const activeList = getEffectiveAdminTeachersList();
+      const gvOnlyList = activeList.filter(t => !isManagementAccount(t));
+      const mgmtCount = activeList.length - gvOnlyList.length;
 
       let totalHk1Done = 0, totalHk2Done = 0;
-      activeList.forEach(t => {
+      gvOnlyList.forEach(t => {
         const s = calculateTeacherOvertimeTotals(t.dataJson);
         if (s.hasDeclaredHk1) totalHk1Done++;
         if (s.hasDeclaredHk2) totalHk2Done++;
       });
 
       const filtered = activeList.filter(t => {
-        const stats = calculateTeacherOvertimeTotals(t.dataJson);
+        const isMgmtAcc = isManagementAccount(t);
         const nameMatch = (t.tenGv || "").toLowerCase().includes(searchVal);
         const normTk = normalizeUsername(t.taiKhoan).toLowerCase();
         const rawTk = (t.taiKhoan || "").toLowerCase();
         const stripTk = normTk.replace(/^0+/, "");
         const tkMatch = normTk.includes(searchVal) || rawTk.includes(searchVal) || stripTk.includes(searchVal);
         const dobMatch = (t.ngaySinh || "").toLowerCase().includes(searchVal);
+
+        if (isMgmtAcc) {
+          // Tài khoản Admin/BGH không có trạng thái kê khai và không thuộc lọc bộ môn
+          if (filterSubject || filterStatus) return false;
+          const roleTag = isSuperAdmin(t.quyen) ? "admin quản trị" : "bgh ban giám hiệu";
+          const roleMatch = !searchVal || roleTag.includes(searchVal);
+          return !searchVal || nameMatch || tkMatch || dobMatch || roleMatch;
+        }
+
+        const stats = calculateTeacherOvertimeTotals(t.dataJson);
         const subMatch = stats.subject.toLowerCase().includes(searchVal);
 
         const statusStr = (stats.hasDeclaredHk1 ? "hk1 đã kê khai " : "hk1 chưa kê khai chưa nhập ") +
@@ -10994,7 +11014,11 @@ function handleGetAllGdtcData() {
 
       if (badgeTotal) badgeTotal.textContent = activeList.length;
       if (countLabel) {
-        countLabel.innerHTML = `Hiển thị <b>${filtered.length}</b> / ${activeList.length} giáo viên &bull; <span class="text-emerald-700 font-bold">HK1: ${totalHk1Done}/${activeList.length}</span> &bull; <span class="text-teal-700 font-bold">HK2: ${totalHk2Done}/${activeList.length} đã kê khai</span>`;
+        if (mgmtCount > 0) {
+          countLabel.innerHTML = `Hiển thị <b>${filtered.length}</b> / ${activeList.length} tài khoản (${gvOnlyList.length} GV, ${mgmtCount} Admin/BGH) &bull; <span class="text-emerald-700 font-bold">HK1: ${totalHk1Done}/${gvOnlyList.length} GV</span> &bull; <span class="text-teal-700 font-bold">HK2: ${totalHk2Done}/${gvOnlyList.length} GV đã kê khai</span>`;
+        } else {
+          countLabel.innerHTML = `Hiển thị <b>${filtered.length}</b> / ${gvOnlyList.length} giáo viên &bull; <span class="text-emerald-700 font-bold">HK1: ${totalHk1Done}/${gvOnlyList.length}</span> &bull; <span class="text-teal-700 font-bold">HK2: ${totalHk2Done}/${gvOnlyList.length} đã kê khai</span>`;
+        }
       }
 
       // Cập nhật nhãn nút Xuất PDF & Excel theo đúng lựa chọn lọc của Admin
@@ -11032,9 +11056,11 @@ function handleGetAllGdtcData() {
       }
 
       filtered.forEach((teacher, idx) => {
-        const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
-        const missHk1 = checkTeacherMissingWeeks(teacher.dataJson, 'hk1');
-        const missHk2 = checkTeacherMissingWeeks(teacher.dataJson, 'hk2');
+        const isMgmtAcc = isManagementAccount(teacher);
+        const isAdminRoleBadge = isSuperAdmin(teacher.quyen) || ['admin', 'blt', 'quantri'].includes(String(teacher.taiKhoan || '').trim().toLowerCase());
+        const stats = isMgmtAcc ? null : calculateTeacherOvertimeTotals(teacher.dataJson);
+        const missHk1 = isMgmtAcc ? null : checkTeacherMissingWeeks(teacher.dataJson, 'hk1');
+        const missHk2 = isMgmtAcc ? null : checkTeacherMissingWeeks(teacher.dataJson, 'hk2');
         const isSelfAdmin = isUsernameEqual(teacher.taiKhoan, currentUser.taiKhoan);
         const displayPassword = teacher.matKhau || "1234";
 
@@ -11074,55 +11100,70 @@ function handleGetAllGdtcData() {
             </div>
           </td>
           <td class="py-2 px-1 text-center">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stats.subject !== 'Chưa chọn' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-400'}">
-              ${stats.subject}
-            </span>
+            ${isMgmtAcc
+            ? '<span class="text-xs text-slate-400 italic">--</span>'
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stats.subject !== 'Chưa chọn' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-400'}">${stats.subject}</span>`
+          }
           </td>
           <td class="py-2 px-1 text-center whitespace-nowrap">
-            <div class="inline-flex flex-col items-center justify-center gap-0.5">
-              <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-semibold text-[10.5px]" title="Định mức quy định: Tuần 1-12 HK1 = 19 tiết/tuần; từ Tuần 13 HK1 & HK2 = 20 tiết/tuần">
-                ĐM: <b>${getQuotaShortLabel(stats.quota, 'all')}t</b>/tuần
-              </span>
-              ${stats.hasDeclaredHk1
-            ? `<span class="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 font-black text-[10.5px] border border-emerald-300 shadow-2xs" title="Dạy thực tế theo phân công HK1 (Trung bình tuần)">
-                     Dạy: ${(stats.hk1Actual / 18).toFixed(1).replace('.0', '')}t/t (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)
-                   </span>`
-            : (stats.hasDeclaredHk2
-              ? `<span class="px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 font-black text-[10.5px] border border-teal-300 shadow-2xs" title="Dạy thực tế theo phân công HK2 (Trung bình tuần)">
+            ${isMgmtAcc
+            ? '<span class="text-xs text-slate-400 italic">--</span>'
+            : `<div class="inline-flex flex-col items-center justify-center gap-0.5">
+                <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-semibold text-[10.5px]" title="Định mức quy định: Tuần 1-12 HK1 = 19 tiết/tuần; từ Tuần 13 HK1 & HK2 = 20 tiết/tuần">
+                  ĐM: <b>${getQuotaShortLabel(stats.quota, 'all')}t</b>/tuần
+                </span>
+                ${stats.hasDeclaredHk1
+                  ? `<span class="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 font-black text-[10.5px] border border-emerald-300 shadow-2xs" title="Dạy thực tế theo phân công HK1 (Trung bình tuần)">
+                       Dạy: ${(stats.hk1Actual / 18).toFixed(1).replace('.0', '')}t/t (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)
+                     </span>`
+                  : (stats.hasDeclaredHk2
+                    ? `<span class="px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 font-black text-[10.5px] border border-teal-300 shadow-2xs" title="Dạy thực tế theo phân công HK2 (Trung bình tuần)">
                          Dạy: ${(stats.hk2Actual / 17).toFixed(1).replace('.0', '')}t/t (${stats.hk2Overtime > 0 ? '+' : ''}${stats.hk2Overtime}t)
                        </span>`
-              : '<span class="text-[10px] text-slate-400 italic">Chưa kê khai</span>'
-            )
+                    : '<span class="text-[10px] text-slate-400 italic">Chưa kê khai</span>'
+                  )
+                }
+              </div>`
           }
-            </div>
           </td>
           <td class="py-2 px-1 text-center whitespace-nowrap">
-            <div class="inline-flex flex-col gap-0.5 items-center justify-center">
-              ${missHk1.isMissing
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t</span>`
-            : (stats.hasDeclaredHk1
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-950 border border-emerald-300 shadow-2xs" title="Tổng thực dạy HK1: ${stats.hk1Actual} tiết | Vượt định mức: ${stats.hk1Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-emerald-600"></i>HK1: Đã khai (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)</span>`
-              : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-circle text-[8px] text-slate-400"></i>HK1: Chưa kê khai</span>'
-            )
+            ${isMgmtAcc
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isAdminRoleBadge ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'}"><i class="fa-solid fa-user-shield text-[9px]"></i>Tài khoản ${isAdminRoleBadge ? 'Admin' : 'BGH'}</span>`
+            : `<div class="inline-flex flex-col gap-0.5 items-center justify-center">
+                ${missHk1.isMissing
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t</span>`
+                  : (stats.hasDeclaredHk1
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-950 border border-emerald-300 shadow-2xs" title="Tổng thực dạy HK1: ${stats.hk1Actual} tiết | Vượt định mức: ${stats.hk1Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-emerald-600"></i>HK1: Đã khai (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)</span>`
+                    : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-circle text-[8px] text-slate-400"></i>HK1: Chưa kê khai</span>'
+                  )
+                }
+                ${missHk2.isMissing
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK2 thiếu cột (1) Tiết dạy tại: ${missHk2.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK2: Thiếu ${missHk2.missingWeeks.length}t</span>`
+                  : (stats.hasDeclaredHk2
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-teal-100 text-teal-950 border border-teal-300 shadow-2xs" title="Tổng thực dạy HK2: ${stats.hk2Actual} tiết | Vượt định mức: ${stats.hk2Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-teal-600"></i>HK2: Đã khai (${stats.hk2Overtime > 0 ? '+' : ''}${stats.hk2Overtime}t)</span>`
+                    : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-circle text-[8px] text-slate-400"></i>HK2: Chưa kê khai</span>'
+                  )
+                }
+              </div>`
           }
-              ${missHk2.isMissing
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK2 thiếu cột (1) Tiết dạy tại: ${missHk2.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK2: Thiếu ${missHk2.missingWeeks.length}t</span>`
-            : (stats.hasDeclaredHk2
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-teal-100 text-teal-950 border border-teal-300 shadow-2xs" title="Tổng thực dạy HK2: ${stats.hk2Actual} tiết | Vượt định mức: ${stats.hk2Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-teal-600"></i>HK2: Đã khai (${stats.hk2Overtime > 0 ? '+' : ''}${stats.hk2Overtime}t)</span>`
-              : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-circle text-[8px] text-slate-400"></i>HK2: Chưa kê khai</span>'
-            )
-          }
-            </div>
           </td>
           <td class="py-2 px-1.5 text-center sticky right-0 ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
             ${isSuperAdmin(currentUser.quyen) ? `
               <div class="grid grid-cols-2 gap-1 w-[140px] mx-auto">
-                <button onclick="openAdminTeacherEditModal('${escapeJs(teacher.taiKhoan)}')" title="Xem chi tiết số liệu kê khai"
-                  class="px-1.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[10.5px] shadow-2xs active:scale-95 transition flex items-center justify-center gap-1 whitespace-nowrap">
-                  <i class="fa-solid fa-calendar-check text-[10px]"></i>
-                  <span>Xem Sổ</span>
-                </button>
-                <button onclick="openTeacherPasswordModal('${escapeJs(teacher.taiKhoan)}')" title="Đổi mật khẩu cho giáo viên này"
+                ${isMgmtAcc ? `
+                  <button type="button" disabled title="Tài khoản quản lý không có sổ giảng dạy"
+                    class="px-1.5 py-1 bg-slate-100 text-slate-400 font-bold rounded-lg text-[10.5px] cursor-not-allowed flex items-center justify-center gap-1 whitespace-nowrap">
+                    <i class="fa-solid fa-user-shield text-[10px]"></i>
+                    <span>Quản lý</span>
+                  </button>
+                ` : `
+                  <button onclick="openAdminTeacherEditModal('${escapeJs(teacher.taiKhoan)}')" title="Xem chi tiết số liệu kê khai"
+                    class="px-1.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[10.5px] shadow-2xs active:scale-95 transition flex items-center justify-center gap-1 whitespace-nowrap">
+                    <i class="fa-solid fa-calendar-check text-[10px]"></i>
+                    <span>Xem Sổ</span>
+                  </button>
+                `}
+                <button onclick="openTeacherPasswordModal('${escapeJs(teacher.taiKhoan)}')" title="Đổi mật khẩu cho tài khoản này"
                   class="px-1.5 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-lg text-[10.5px] shadow-2xs active:scale-95 transition flex items-center justify-center gap-1 whitespace-nowrap">
                   <i class="fa-solid fa-key text-[10px]"></i>
                   <span>Đổi MK</span>
@@ -11138,6 +11179,8 @@ function handleGetAllGdtcData() {
                   <span>Xóa</span>
                 </button>
               </div>
+            ` : (isMgmtAcc ? `
+              <span class="text-xs text-slate-400 italic">--</span>
             ` : `
               <div class="flex items-center justify-center w-[90px] mx-auto">
                 <button onclick="openAdminTeacherEditModal('${escapeJs(teacher.taiKhoan)}')" title="Xem chi tiết số liệu kê khai"
@@ -11146,7 +11189,7 @@ function handleGetAllGdtcData() {
                   <span>Xem Sổ</span>
                 </button>
               </div>
-            `}
+            `)}
           </td>
         `;
         tbody.appendChild(tr);
@@ -12350,13 +12393,7 @@ function handleGetAllGdtcData() {
        (Hỗ trợ kiểm soát GV đã kê khai / chưa kê khai HK1 & HK2)
        ======================================================= */
     function exportTeachersStatusExcel() {
-      // Chỉ lấy tài khoản có quyền GV (loại bỏ triệt để admin, bgh, blt, quantri)
-      const activeList = (adminTeachersList || []).filter(t => {
-        if (!t) return false;
-        const cleanTk = String(t.taiKhoan || t.rawTaiKhoan || '').trim().toLowerCase().replace(/^'+/, '');
-        if (cleanTk === 'admin' || cleanTk === 'blt' || cleanTk === 'bgh' || cleanTk === 'quantri') return false;
-        return isRoleGv(t);
-      });
+      const activeList = getSummaryTeachersList();
 
       if (!activeList || activeList.length === 0) {
         showToast("Chưa có danh sách giáo viên để xuất Excel!", "warning");
@@ -15742,12 +15779,7 @@ function handleGetAllGdtcData() {
       }
 
       // Lọc danh sách giáo viên chính xác (CHỈ LẤY QUYỀN GV, LOẠI BỎ TRIỆT ĐỂ ADMIN VÀ BGH)
-      const baseTeachers = (adminTeachersList || []).filter(t => {
-        if (!t) return false;
-        const cleanTk = String(t.taiKhoan || t.rawTaiKhoan || '').trim().toLowerCase().replace(/^'+/, '');
-        if (cleanTk === 'admin' || cleanTk === 'blt' || cleanTk === 'bgh' || cleanTk === 'quantri') return false;
-        return isRoleGv(t);
-      });
+      const baseTeachers = getSummaryTeachersList();
       const filteredTeachers = baseTeachers.filter(t => {
         const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
         if (adminSummaryOvertimeFilter === 'overtime') return ov > 0;
