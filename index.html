@@ -1913,11 +1913,16 @@
                 class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-xs sm:text-sm transition">
             </div>
 
-            <!-- Dropdown lọc trạng thái -->
-            <select id="gdtc-admin-status-filter" onchange="handleGdtcAdminStatusFilterChange()"
-              class="py-2 px-3 rounded-xl border border-slate-200 focus:border-amber-500 text-xs sm:text-sm font-semibold text-slate-700 bg-white">
-              <option value="declared" selected>1. GV đã kê khai</option>
-              <option value="not_declared">2. GV chưa kê khai</option>
+            <!-- Dropdown lọc trạng thái (Giống Phân hệ 1 & 2) -->
+            <select id="gdtc-admin-status-filter" onchange="handleGdtcAdminStatusFilterChange(this.value)"
+              class="py-2 px-3 rounded-xl border border-slate-200 focus:border-amber-500 text-xs sm:text-sm font-semibold text-slate-700 bg-white cursor-pointer">
+              <option value="">Toàn trường</option>
+              <option value="hk1_done">HK1: Đã kê khai</option>
+              <option value="hk1_none">HK1: Chưa kê khai</option>
+              <option value="hk2_done">HK2: Đã kê khai</option>
+              <option value="hk2_none">HK2: Chưa kê khai</option>
+              <option value="both_done">Đã kê khai cả 2 HK</option>
+              <option value="both_none">Chưa kê khai cả 2 HK</option>
             </select>
           </div>
 
@@ -22651,7 +22656,7 @@ function handleGetAllGdtcData() {
     let gdtcAdminActiveTab = 'teachers'; // 'teachers' | 'summary'
     let gdtcAdminActiveSem = 'hk1'; // 'hk1' | 'hk2' | 'all'
     let gdtcAdminSearchTerm = '';
-    let gdtcAdminStatusFilter = 'declared'; // 'declared' | 'not_declared'
+    let gdtcAdminStatusFilter = ''; // '' (Toàn trường) | 'hk1_done' | 'hk1_none' | 'hk2_done' | 'hk2_none' | 'both_done' | 'both_none'
     let gdtcAllDataMap = {}; // taiKhoan -> JSON string
     let currentGdtcViewingTeacher = null;
     let adminModalViewingGdtcSem = 'hk1';
@@ -23592,10 +23597,58 @@ function handleGetAllGdtcData() {
       renderGdtcAdminTeachersTable();
     }
 
-    function handleGdtcAdminStatusFilterChange() {
-      const select = document.getElementById('gdtc-admin-status-filter');
-      gdtcAdminStatusFilter = select ? select.value : 'declared';
+    function handleGdtcAdminStatusFilterChange(val) {
+      if (typeof val === 'string') {
+        gdtcAdminStatusFilter = val;
+      } else {
+        const select = document.getElementById('gdtc-admin-status-filter');
+        gdtcAdminStatusFilter = select ? select.value : '';
+      }
       renderGdtcAdminTeachersTable();
+    }
+
+    function matchesGdtcAdminStatusFilter(t, filter) {
+      if (!filter) return true;
+      const hasHk1 = isTeacherGdtcDeclared(t, 'hk1');
+      const hasHk2 = isTeacherGdtcDeclared(t, 'hk2');
+      if (filter === 'hk1_done') return hasHk1;
+      if (filter === 'hk1_none') return !hasHk1;
+      if (filter === 'hk2_done') return hasHk2;
+      if (filter === 'hk2_none') return !hasHk2;
+      if (filter === 'both_done') return hasHk1 && hasHk2;
+      if (filter === 'both_none') return !hasHk1 && !hasHk2;
+      return true;
+    }
+
+    function matchesGdtcAdminTeacherFilter(t) {
+      if (!t) return false;
+      if (gdtcAdminSearchTerm) {
+        const store = getTeacherGdtcStore(t);
+        const q = gdtcAdminSearchTerm;
+        const matchName = String(t.tenGv || '').toLowerCase().includes(q);
+        const matchTk = String(t.taiKhoan || '').toLowerCase().includes(q);
+        const matchClass = (store.classes || []).join(', ').toLowerCase().includes(q);
+        if (!matchName && !matchTk && !matchClass) return false;
+      }
+      return matchesGdtcAdminStatusFilter(t, gdtcAdminStatusFilter);
+    }
+
+    function getGdtcTeacherStatusText(hasHk1, hasHk2) {
+      if (hasHk1 && hasHk2) return 'Đã kê khai cả 2 HK';
+      if (hasHk1) return 'HK1: Đã kê khai';
+      if (hasHk2) return 'HK2: Đã kê khai';
+      return 'Chưa kê khai';
+    }
+
+    function getGdtcStatusFilterReportTitle(filter, isExcel = false) {
+      const prefix = isExcel
+        ? 'THỐNG KÊ DANH SÁCH GIÁO VIÊN'
+        : 'DANH SÁCH GIÁO VIÊN';
+      const suffix = 'TIẾT DẠY THỰC HÀNH THỂ DỤC';
+      const label = (typeof HOA_NHAP_HK_FILTER_LABELS !== 'undefined') ? HOA_NHAP_HK_FILTER_LABELS[filter] : '';
+      return label
+        ? `${prefix} (${label.toUpperCase()}) - ${suffix}`
+        : `${prefix} ${suffix} - TOÀN TRƯỜNG`;
     }
 
     function updateGdtcAdminLockUI() {
@@ -23713,35 +23766,16 @@ function handleGetAllGdtcData() {
       let totalDeclared = 0;
       let totalThucHanhAll = 0;
 
-      // Lọc theo tìm kiếm và trạng thái
-      const filtered = allTeachers.filter(t => {
+      // Tính thống kê toàn trường trước rồi lọc theo tìm kiếm & trạng thái
+      allTeachers.forEach(t => {
         const store = getTeacherGdtcStore(t);
         const sumHk1 = (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
         const sumHk2 = (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
-        const isDeclared = isTeacherGdtcDeclared(t, 'all');
-
-        if (isDeclared) totalDeclared++;
+        if (isTeacherGdtcDeclared(t, 'all')) totalDeclared++;
         totalThucHanhAll += (sumHk1 + sumHk2);
-
-        // Lọc tìm kiếm
-        if (gdtcAdminSearchTerm) {
-          const q = gdtcAdminSearchTerm;
-          const matchName = String(t.tenGv || '').toLowerCase().includes(q);
-          const matchTk = String(t.taiKhoan || '').toLowerCase().includes(q);
-          const matchClass = (store.classes || []).join(', ').toLowerCase().includes(q);
-          if (!matchName && !matchTk && !matchClass) return false;
-        }
-
-        // Lọc trạng thái (Chỉ còn 'declared' hoặc 'not_declared')
-        if (gdtcAdminStatusFilter === 'not_declared') {
-          if (isDeclared) return false;
-        } else {
-          // Mặc định là 'declared' (GV đã kê khai)
-          if (!isDeclared) return false;
-        }
-
-        return true;
       });
+
+      const filtered = allTeachers.filter(t => matchesGdtcAdminTeacherFilter(t));
 
       // Cập nhật thẻ thống kê
       const statTotal = document.getElementById('gdtc-admin-stat-total-teachers');
@@ -23757,9 +23791,10 @@ function handleGetAllGdtcData() {
       if (badgeCount) badgeCount.textContent = totalDeclared;
 
       if (filtered.length === 0) {
-        const emptyMsg = gdtcAdminStatusFilter === 'not_declared'
-          ? 'Tất cả giáo viên đã hoàn tất kê khai môn thể dục'
-          : 'Chưa có giáo viên nào hoàn tất kê khai môn thể dục';
+        const filterLabel = (typeof HOA_NHAP_HK_FILTER_LABELS !== 'undefined' && HOA_NHAP_HK_FILTER_LABELS[gdtcAdminStatusFilter]) || '';
+        const emptyMsg = filterLabel
+          ? `Không có giáo viên nào phù hợp mục lọc "${filterLabel}"`
+          : 'Không tìm thấy giáo viên nào phù hợp';
         tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400 italic">${emptyMsg}</td></tr>`;
         return;
       }
@@ -23768,7 +23803,8 @@ function handleGetAllGdtcData() {
         const store = getTeacherGdtcStore(t);
         const sumHk1 = (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
         const sumHk2 = (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
-        const isDeclared = isTeacherGdtcDeclared(t, 'all');
+        const hasHk1 = isTeacherGdtcDeclared(t, 'hk1');
+        const hasHk2 = isTeacherGdtcDeclared(t, 'hk2');
 
         const rawClasses = (store && store.classes && store.classes.length > 0) ? store.classes : [];
         const fullClassesText = Array.isArray(rawClasses) ? rawClasses.join(', ') : (rawClasses || '--');
@@ -23789,14 +23825,16 @@ function handleGetAllGdtcData() {
         <span class="break-words inline-block leading-relaxed" title="${escapeHtml(fullClassesText)}">${escapeHtml(displayClassesText)}</span>
       </td>
       <td class="py-3 px-4 text-center">
-        ${isDeclared
-            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
-               <i class="fa-solid fa-circle-check text-[10px]"></i> Đã kê khai
-             </span>`
-            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
-               <i class="fa-regular fa-clock text-[10px]"></i> Chưa kê khai
-             </span>`
+        <div class="inline-flex flex-col gap-1 items-center">
+          ${hasHk1
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK1: Đã kê khai</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-clock text-[9px]"></i> HK1: Chưa kê khai</span>`
           }
+          ${hasHk2
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK2: Đã kê khai</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-clock text-[9px]"></i> HK2: Chưa kê khai</span>`
+          }
+        </div>
       </td>
       <td class="py-3 px-3 text-center font-bold text-slate-800">${sumHk1} tiết</td>
       <td class="py-3 px-3 text-center font-bold text-slate-800">${sumHk2} tiết</td>
@@ -24674,11 +24712,7 @@ function handleGetAllGdtcData() {
      */
     function exportGdtcTeachersStatusPdf() {
       const allTeachers = getGdtcTeachersList();
-      const teachersToExport = allTeachers.filter(t => {
-        const isDeclared = isTeacherGdtcDeclared(t, 'all');
-        if (gdtcAdminStatusFilter === 'not_declared') return !isDeclared;
-        return isDeclared;
-      });
+      const teachersToExport = allTeachers.filter(t => matchesGdtcAdminTeacherFilter(t));
 
       if (teachersToExport.length === 0) {
         showToast("Không có danh sách giáo viên phù hợp bộ lọc để xuất PDF!", "warning");
@@ -24687,15 +24721,16 @@ function handleGetAllGdtcData() {
 
       const now = new Date();
       const dateStr = `ngày ${String(now.getDate()).padStart(2, '0')} tháng ${String(now.getMonth() + 1).padStart(2, '0')} năm ${now.getFullYear()}`;
-      const filterTitle = gdtcAdminStatusFilter === 'not_declared'
-        ? 'DANH SÁCH GIÁO VIÊN CHƯA KÊ KHAI TIẾT DẠY THỰC HÀNH THỂ DỤC'
-        : 'DANH SÁCH GIÁO VIÊN ĐÃ KÊ KHAI TIẾT DẠY THỰC HÀNH THỂ DỤC';
+      const filterTitle = getGdtcStatusFilterReportTitle(gdtcAdminStatusFilter, false);
 
       const teacherDataList = teachersToExport.map((t, idx) => {
         const store = getTeacherGdtcStore(t);
         const sumHk1 = (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
         const sumHk2 = (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
-        const isDeclared = isTeacherGdtcDeclared(t, 'all');
+        const hasHk1 = isTeacherGdtcDeclared(t, 'hk1');
+        const hasHk2 = isTeacherGdtcDeclared(t, 'hk2');
+        const isDeclared = hasHk1 || hasHk2;
+        const statusText = getGdtcTeacherStatusText(hasHk1, hasHk2);
         const rawClasses = (store && store.classes && store.classes.length > 0) ? store.classes : [];
         const classesText = (typeof formatTeacherClassesSummary === 'function')
           ? (formatTeacherClassesSummary(rawClasses) || (Array.isArray(rawClasses) ? rawClasses.join(', ') : rawClasses) || '--')
@@ -24708,6 +24743,7 @@ function handleGetAllGdtcData() {
           ngaySinh: t.ngaySinh || '',
           classesText,
           isDeclared,
+          statusText,
           sumHk1,
           sumHk2
         };
@@ -24760,7 +24796,7 @@ function handleGetAllGdtcData() {
         </td>
         <td style="border: 1px solid #000; padding: 3.5px 6px; text-align: left;">${r.classesText}</td>
         <td style="border: 1px solid #000; padding: 3.5px; font-weight: bold; color: ${r.isDeclared ? '#047857' : '#b91c1c'};">
-          ${r.isDeclared ? 'Đã kê khai' : 'Chưa kê khai'}
+          ${r.statusText}
         </td>
         <td style="border: 1px solid #000; padding: 3.5px;">${r.sumHk1}</td>
         <td style="border: 1px solid #000; padding: 3.5px;">${r.sumHk2}</td>
@@ -24834,11 +24870,7 @@ function handleGetAllGdtcData() {
         return;
       }
       const allTeachers = getGdtcTeachersList();
-      const teachersToExport = allTeachers.filter(t => {
-        const isDeclared = isTeacherGdtcDeclared(t, 'all');
-        if (gdtcAdminStatusFilter === 'not_declared') return !isDeclared;
-        return isDeclared;
-      });
+      const teachersToExport = allTeachers.filter(t => matchesGdtcAdminTeacherFilter(t));
 
       if (teachersToExport.length === 0) {
         showToast("Không có danh sách giáo viên phù hợp bộ lọc để xuất Excel!", "warning");
@@ -24856,9 +24888,7 @@ function handleGetAllGdtcData() {
       const todayMonth = String(now.getMonth() + 1).padStart(2, '0');
       const todayYear = now.getFullYear();
 
-      const filterTitle = gdtcAdminStatusFilter === 'not_declared'
-        ? 'THỐNG KÊ DANH SÁCH GIÁO VIÊN CHƯA KÊ KHAI TIẾT DẠY THỰC HÀNH THỂ DỤC'
-        : 'THỐNG KÊ DANH SÁCH GIÁO VIÊN ĐÃ KÊ KHAI TIẾT DẠY THỰC HÀNH THỂ DỤC';
+      const filterTitle = getGdtcStatusFilterReportTitle(gdtcAdminStatusFilter, true);
 
       const r0 = new Array(numCols).fill("");
       r0[0] = getCurrentSchoolWard();
@@ -24906,7 +24936,9 @@ function handleGetAllGdtcData() {
         const store = getTeacherGdtcStore(t);
         const sumHk1 = (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
         const sumHk2 = (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
-        const isDeclared = isTeacherGdtcDeclared(t, 'all');
+        const hasHk1 = isTeacherGdtcDeclared(t, 'hk1');
+        const hasHk2 = isTeacherGdtcDeclared(t, 'hk2');
+        const statusText = getGdtcTeacherStatusText(hasHk1, hasHk2);
         const rawClasses = (store && store.classes && store.classes.length > 0) ? store.classes : [];
         const classesText = (typeof formatTeacherClassesSummary === 'function')
           ? (formatTeacherClassesSummary(rawClasses) || (Array.isArray(rawClasses) ? rawClasses.join(', ') : rawClasses) || '--')
@@ -24921,7 +24953,7 @@ function handleGetAllGdtcData() {
           t.tenGv || t.taiKhoan,
           t.ngaySinh || '',
           classesText,
-          isDeclared ? 'Đã kê khai' : 'Chưa kê khai',
+          statusText,
           sumHk1,
           sumHk2
         ]);
