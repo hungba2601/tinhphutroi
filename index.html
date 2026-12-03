@@ -11402,14 +11402,14 @@ function handleGetAllGdtcData() {
                   ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t</span>`
                   : (stats.hasDeclaredHk1
                     ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-950 border border-emerald-300 shadow-2xs" title="Tổng thực dạy HK1: ${stats.hk1Actual} tiết | Vượt định mức: ${stats.hk1Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-emerald-600"></i>HK1: Đã khai (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)</span>`
-                    : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-circle text-[8px] text-slate-400"></i>HK1: Chưa kê khai</span>'
+                    : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK1: Chưa kê khai</span>'
                   )
                 }
                 ${missHk2.isMissing
                   ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK2 thiếu cột (1) Tiết dạy tại: ${missHk2.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK2: Thiếu ${missHk2.missingWeeks.length}t</span>`
                   : (stats.hasDeclaredHk2
                     ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-teal-100 text-teal-950 border border-teal-300 shadow-2xs" title="Tổng thực dạy HK2: ${stats.hk2Actual} tiết | Vượt định mức: ${stats.hk2Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-teal-600"></i>HK2: Đã khai (${stats.hk2Overtime > 0 ? '+' : ''}${stats.hk2Overtime}t)</span>`
-                    : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-circle text-[8px] text-slate-400"></i>HK2: Chưa kê khai</span>'
+                    : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK2: Chưa kê khai</span>'
                   )
                 }
               </div>`
@@ -20686,7 +20686,7 @@ function handleGetAllGdtcData() {
             </div>
           `;
         } else {
-          statusHtml = `<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Chưa kê khai</span>`;
+          statusHtml = `<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">Chưa kê khai</span>`;
         }
 
         const safeTk = (t.taiKhoan || "").replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -22557,7 +22557,7 @@ function handleGetAllGdtcData() {
               <td class="py-1 px-1 border border-slate-300 text-left text-[8px]">${escapeHtml(displayClasses)}</td>
               <td class="py-1 px-1 border border-slate-300 text-center text-[8px] font-bold text-indigo-900">${escapeHtml(hnClassesText)}</td>
               <td class="py-1 px-0.5 border border-slate-300 font-bold">${stats.hnClassesList.length || 0}</td>
-              <td class="py-1 px-0.5 border border-slate-300 ${rowDeclared ? 'font-bold text-emerald-800' : 'text-slate-400'}">${statusText}</td>
+              <td class="py-1 px-0.5 border border-slate-300 font-bold ${rowDeclared ? 'text-emerald-700' : 'text-rose-600'}" style="color: ${rowDeclared ? '#15803d' : '#dc2626'};">${statusText}</td>
               ${showHk1 ? `<td class="py-1 px-0.5 border border-slate-300 font-bold text-slate-800">${stats.hk1Total > 0 ? formatNumber(stats.hk1Total) : '--'}</td>` : ''}
               ${showHk2 ? `<td class="py-1 px-0.5 border border-slate-300 font-bold text-slate-800">${stats.hk2Total > 0 ? formatNumber(stats.hk2Total) : '--'}</td>` : ''}
               ${showYear ? `<td class="py-1 px-0.5 border border-slate-300 font-black ${stats.hasBothDeclared ? 'text-purple-950 bg-purple-50/50' : 'text-slate-400 font-normal italic bg-slate-50/50'}">${stats.hasBothDeclared ? formatNumber(stats.yearTotal) : '--'}</td>` : ''}
@@ -24263,11 +24263,11 @@ function handleGetAllGdtcData() {
         <div class="inline-flex flex-col gap-1 items-center">
           ${hasHk1
             ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK1: Đã kê khai</span>`
-            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-clock text-[9px]"></i> HK1: Chưa kê khai</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-clock text-[9px]"></i> HK1: Chưa kê khai</span>`
           }
           ${hasHk2
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK2: Đã kê khai</span>`
-            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-regular fa-clock text-[9px]"></i> HK2: Chưa kê khai</span>`
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK2: Đã kê khai</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-clock text-[9px]"></i> HK2: Chưa kê khai</span>`
           }
         </div>
       </td>
