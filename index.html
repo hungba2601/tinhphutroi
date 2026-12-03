@@ -1980,7 +1980,7 @@
 
           <!-- Nút Khóa kê khai & Xuất báo cáo danh sách GV -->
           <div class="flex items-center flex-wrap gap-2">
-            <button type="button" id="btn-gdtc-admin-lock-toggle" onclick="toggleLockDeclaration()"
+            <button type="button" id="btn-gdtc-admin-lock-toggle" onclick="toggleGlobalDeclarationLock()"
               class="px-3.5 py-2 rounded-xl font-bold text-xs transition flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 shadow-2xs">
               <i class="fa-solid fa-lock"></i>
               <span id="gdtc-admin-lock-label">Khóa Kê Khai Toàn Trường</span>
@@ -11456,6 +11456,11 @@ function handleGetAllGdtcData() {
           banner.classList.add('hidden');
         }
       }
+
+      // Đồng bộ nút khóa của Phân hệ 3
+      if (typeof updateGdtcAdminLockUI === 'function') {
+        updateGdtcAdminLockUI();
+      }
     }
 
     async function toggleGlobalDeclarationLock() {
@@ -11466,11 +11471,18 @@ function handleGetAllGdtcData() {
 
       if (!confirm(confirmMsg)) return;
 
-      const btn = document.getElementById('btn-global-declaration-lock');
-      const text = document.getElementById('btn-global-lock-text');
-      const originalText = text ? text.textContent : "";
-      if (btn) btn.disabled = true;
-      if (text) text.textContent = "Đang cập nhật...";
+      const lockBtnPairs = [
+        ['btn-global-declaration-lock', 'btn-global-lock-text'],
+        ['btn-hn-global-declaration-lock', 'btn-hn-global-lock-text'],
+        ['btn-gdtc-admin-lock-toggle', 'gdtc-admin-lock-label']
+      ].map(([btnId, labelId]) => {
+        const b = document.getElementById(btnId);
+        const l = document.getElementById(labelId);
+        const prevText = l ? l.textContent : "";
+        if (b) b.disabled = true;
+        if (l) l.textContent = "Đang cập nhật...";
+        return { b, l, prevText };
+      });
 
       try {
         const res = await callGasBackend({
@@ -11491,6 +11503,7 @@ function handleGetAllGdtcData() {
         if (typeof renderHoaNhapTeacherTable === 'function') renderHoaNhapTeacherTable();
         if (typeof updateHoaNhapTeacherDeclarationNotice === 'function') updateHoaNhapTeacherDeclarationNotice();
         if (typeof renderHoaNhapSelectedClassesChips === 'function') renderHoaNhapSelectedClassesChips();
+        if (typeof renderGdtcTeacherTable === 'function') renderGdtcTeacherTable();
 
         showToast(
           isSystemLocked ? "Đã KHÓA kê khai toàn trường thành công!" : "Đã MỞ KHÓA kê khai toàn trường thành công!",
@@ -11499,9 +11512,13 @@ function handleGetAllGdtcData() {
       } catch (err) {
         console.error("Lỗi cập nhật trạng thái khóa toàn trường:", err);
         showToast("Lỗi: " + err.message, "error");
-        if (text) text.textContent = originalText;
+        lockBtnPairs.forEach(({ l, prevText }) => {
+          if (l) l.textContent = prevText;
+        });
       } finally {
-        if (btn) btn.disabled = false;
+        lockBtnPairs.forEach(({ b }) => {
+          if (b) b.disabled = false;
+        });
       }
     }
 
