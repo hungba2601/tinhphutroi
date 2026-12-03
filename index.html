@@ -257,6 +257,35 @@
     .animate-fade-in {
       animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    @keyframes bgMusicSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .bg-music-disc-spin {
+      animation: bgMusicSpin 4s linear infinite;
+    }
+
+    @keyframes bgMusicEq {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+
+    .bg-music-eq-bar {
+      width: 2.5px;
+      border-radius: 9999px;
+      background-color: #2563eb;
+      animation: bgMusicEq 0.9s ease-in-out infinite;
+    }
+
+    @media print {
+      .no-print,
+      #bg-music-popover {
+        display: none !important;
+        visibility: hidden !important;
+      }
+    }
   </style>
 </head>
 
@@ -565,6 +594,13 @@
             <span class="hidden sm:inline">Đổi Mật Khẩu</span>
           </button>
 
+          <!-- Nút Trình Phát Nhạc Nền -->
+          <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
+            class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 shadow-2xs">
+            <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
+            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          </button>
+
           <button type="button" onclick="handleLogout()" title="Đăng xuất khỏi tài khoản"
             class="px-3 py-2 bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-rose-200 shadow-2xs">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
@@ -816,6 +852,13 @@
             class="px-2.5 py-1.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold rounded-xl text-xs transition flex items-center gap-1 border border-white/10"
             title="Tải lại dữ liệu hòa nhập">
             <i class="fa-solid fa-rotate text-xs" id="btn-reload-hoanhap-icon"></i>
+          </button>
+
+          <!-- Nút Trình Phát Nhạc Nền -->
+          <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
+            class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-white/10 hover:bg-white/20 text-sky-200 border border-white/15">
+            <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
+            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900"></span>
           </button>
 
           <!-- Nút Thoát -->
@@ -1629,6 +1672,13 @@
             <span class="hidden sm:inline">Đổi Phân Hệ</span>
           </button>
 
+          <!-- Nút Trình Phát Nhạc Nền -->
+          <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
+            class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 shadow-2xs">
+            <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
+            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900"></span>
+          </button>
+
           <!-- Nút Thoát / Đăng xuất -->
           <button type="button" onclick="handleLogout()" title="Đăng xuất tài khoản"
             class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-rose-300 border border-rose-500/30 font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-2xs">
@@ -2196,6 +2246,13 @@
             <span class="hidden sm:inline">Đổi Phân Hệ</span>
           </button>
 
+          <!-- Nút Trình Phát Nhạc Nền -->
+          <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
+            class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 shadow-2xs">
+            <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
+            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          </button>
+
           <!-- Nút Đăng xuất -->
           <button onclick="handleLogout()" title="Đăng xuất"
             class="p-2 sm:px-2.5 sm:py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-bold flex items-center gap-1 border border-rose-200 transition">
@@ -2580,6 +2637,13 @@
             class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-indigo-200 transition">
             <i class="fa-solid fa-shapes text-indigo-600"></i>
             <span class="hidden sm:inline">Đổi Phân Hệ</span>
+          </button>
+
+          <!-- Nút Trình Phát Nhạc Nền -->
+          <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
+            class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">
+            <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
+            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900"></span>
           </button>
 
           <!-- Nút Đăng xuất -->
@@ -8289,6 +8353,78 @@ function handleGetAllGdtcData() {
   </div>
 
   <!-- ========================================================
+       TRÌNH PHÁT NHẠC NỀN THƯ GIÃN (POPOVER DÙNG CHUNG)
+       ======================================================== -->
+  <audio id="bg-music-audio" loop preload="none"></audio>
+  <div id="bg-music-popover"
+    class="no-print hidden fixed z-[70] w-80 max-w-[calc(100vw-24px)] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-200/90 p-4 text-slate-800 animate-fade-in">
+    <div class="flex items-center justify-between gap-2.5 mb-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="bg-music-disc-wrap"
+          class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-900 via-sky-800 to-blue-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <i class="fa-solid fa-compact-disc text-base"></i>
+        </div>
+        <div class="min-w-0">
+          <p id="bg-music-title" class="text-xs font-black text-slate-800 truncate">♫ Woman In Love</p>
+          <p id="bg-music-subtitle" class="text-[11px] font-medium text-slate-500 truncate">Barbra Streisand (Du dương) • 50%</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="bg-music-eq" class="hidden items-end gap-[2px] h-3.5 px-1">
+          <span class="bg-music-eq-bar" style="animation-delay: 0s;"></span>
+          <span class="bg-music-eq-bar" style="animation-delay: 0.25s;"></span>
+          <span class="bg-music-eq-bar" style="animation-delay: 0.5s;"></span>
+        </div>
+        <button type="button" onclick="closeBgMusicPopover()" title="Đóng"
+          class="w-7 h-7 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 mb-3">
+      <button type="button" id="bg-music-play-btn" onclick="toggleBgMusicPlayPause()"
+        class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+        <i id="bg-music-play-icon" class="fa-solid fa-pause"></i>
+        <span id="bg-music-play-label">Tạm dừng</span>
+      </button>
+      <button type="button" onclick="nextBgMusicTrack()" title="Đổi bài tiếp theo"
+        class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 flex items-center justify-center transition border border-slate-200/80">
+        <i class="fa-solid fa-forward-step text-xs"></i>
+      </button>
+      <button type="button" id="bg-music-mute-btn" onclick="toggleBgMusicMute()" title="Tắt / Bật tiếng"
+        class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 flex items-center justify-center transition border border-slate-200/80">
+        <i id="bg-music-mute-icon" class="fa-solid fa-volume-high text-xs"></i>
+      </button>
+    </div>
+
+    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 mb-2.5">
+      <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+        <span class="text-slate-600">Âm lượng</span>
+        <span id="bg-music-vol-pct" class="text-blue-600 font-black">50%</span>
+      </div>
+      <input type="range" id="bg-music-volume-slider" min="0" max="100" step="1" value="50"
+        oninput="setBgMusicVolume(this.value)"
+        class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+      <div class="grid grid-cols-4 gap-1.5 mt-2.5">
+        <button type="button" data-vol="15" onclick="setBgMusicVolume(15)"
+          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">15% Nhẹ</button>
+        <button type="button" data-vol="30" onclick="setBgMusicVolume(30)"
+          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">30% Chuẩn</button>
+        <button type="button" data-vol="50" onclick="setBgMusicVolume(50)"
+          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-blue-600 text-white border-blue-600">50% Vừa</button>
+        <button type="button" data-vol="80" onclick="setBgMusicVolume(80)"
+          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">80% To</button>
+      </div>
+    </div>
+
+    <p class="text-[10.5px] text-slate-400 leading-relaxed">
+      ♫ Mỗi phiên mở trang chọn ngẫu nhiên 1 bản nhạc (Woman In Love: 50%, các bài khác: 30%) và phát lặp lại liên tục.
+    </p>
+  </div>
+
+  <!-- ========================================================
        9. LOGIC JAVASCRIPT HỆ THỐNG
        ======================================================== -->
   <script>
@@ -10139,6 +10275,7 @@ function handleGetAllGdtcData() {
 
         // HIỂN THỊ MÀN HÌNH CHỌN 1 TRONG 2 PHÂN HỆ CHO CẢ GV VÀ ADMIN
         showModuleSelectionScreen();
+        startBgMusicOnLogin(true);
         showToast(`Xin chào ${currentUser.isLoggedInAsAdmin ? 'Quản trị viên' : 'Thầy/Cô'} ${currentUser.tenGv}! Vui lòng chọn phân hệ làm việc.`, "success");
 
         // ⭐️ NẾU LÀ GIÁO VIÊN VÀ ĐANG DÙNG MẬT KHẨU MẶC ĐỊNH (1234): CẢNH BÁO BẢO MẬT ĐỔI MẬT KHẨU
@@ -10533,6 +10670,7 @@ function handleGetAllGdtcData() {
     }
 
     function performLogout(targetUsername = "") {
+      stopBgMusicOnLogout();
       const usernameToKeep = targetUsername || (currentUser ? currentUser.taiKhoan : "");
 
       localStorage.removeItem(LOCAL_USER_STORAGE_KEY);
@@ -25350,6 +25488,7 @@ function handleGetAllGdtcData() {
             }
 
             document.getElementById('login-modal').classList.add('hidden');
+            startBgMusicOnLogin(false);
             const savedModule = sessionStorage.getItem('active_module');
             const savedView = sessionStorage.getItem('active_view');
 
@@ -25382,6 +25521,338 @@ function handleGetAllGdtcData() {
       switchLoginRoleTab('gv');
       document.getElementById('login-modal').classList.remove('hidden');
     };
+
+    /* =======================================================
+       TRÌNH PHÁT NHẠC NỀN THƯ GIÃN (3 BÀI TRONG MÃ NGUỒN)
+       ======================================================= */
+    const BG_MUSIC_TRACKS = [
+      {
+        id: 'woman_in_love',
+        title: 'Woman In Love',
+        subtitle: 'Barbra Streisand (Du dương)',
+        src: 'music/woman-in-love.mp3',
+        defaultVolume: 50
+      },
+      {
+        id: 'love_story',
+        title: 'Love Story',
+        subtitle: 'Nhạc không lời (Du dương)',
+        src: 'music/love-story.mp3',
+        defaultVolume: 30
+      },
+      {
+        id: 'sealed_with_a_kiss',
+        title: 'Sealed With A Kiss',
+        subtitle: 'Nhạc trữ tình (Sâu lắng)',
+        src: 'music/sealed-with-a-kiss.m4a',
+        defaultVolume: 30
+      }
+    ];
+
+    let bgMusicCurrentIndex = -1;
+    let bgMusicVolume = 50;
+    let bgMusicIsMuted = false;
+    let bgMusicUserAdjustedVolume = false;
+    let bgMusicUserPaused = false;
+    let bgMusicPendingAutoplay = false;
+    let bgMusicActiveAnchorBtn = null;
+
+    function getBgMusicAudioEl() {
+      return document.getElementById('bg-music-audio');
+    }
+
+    function pickRandomBgMusicIndex(excludeIdx = -1) {
+      if (BG_MUSIC_TRACKS.length <= 1) return 0;
+      const candidates = [];
+      for (let i = 0; i < BG_MUSIC_TRACKS.length; i++) {
+        if (i !== excludeIdx) candidates.push(i);
+      }
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function loadBgMusicTrack(index, autoPlay = true) {
+      const audio = getBgMusicAudioEl();
+      const safeIdx = (index >= 0 && index < BG_MUSIC_TRACKS.length) ? index : 0;
+      bgMusicCurrentIndex = safeIdx;
+      const track = BG_MUSIC_TRACKS[safeIdx];
+
+      if (!bgMusicUserAdjustedVolume) {
+        bgMusicVolume = track.defaultVolume;
+      }
+
+      if (audio) {
+        audio.src = track.src;
+        audio.loop = true;
+        audio.volume = bgMusicIsMuted ? 0 : (bgMusicVolume / 100);
+        audio.muted = bgMusicIsMuted;
+        if (autoPlay && !bgMusicUserPaused) {
+          attemptBgMusicPlay();
+        }
+      }
+      updateBgMusicUI();
+    }
+
+    function attemptBgMusicPlay() {
+      const audio = getBgMusicAudioEl();
+      if (!audio) return;
+      if (!audio.src && bgMusicCurrentIndex >= 0) {
+        audio.src = BG_MUSIC_TRACKS[bgMusicCurrentIndex].src;
+      }
+      try {
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            bgMusicPendingAutoplay = false;
+            updateBgMusicUI();
+          }).catch(() => {
+            bgMusicPendingAutoplay = true;
+            attachBgMusicGestureUnlock();
+            updateBgMusicUI();
+          });
+        } else {
+          bgMusicPendingAutoplay = false;
+          updateBgMusicUI();
+        }
+      } catch (e) {
+        bgMusicPendingAutoplay = true;
+        attachBgMusicGestureUnlock();
+        updateBgMusicUI();
+      }
+    }
+
+    let bgMusicGestureUnlockAttached = false;
+    function attachBgMusicGestureUnlock() {
+      if (bgMusicGestureUnlockAttached) return;
+      bgMusicGestureUnlockAttached = true;
+      const unlockHandler = () => {
+        if (bgMusicPendingAutoplay && !bgMusicUserPaused && currentUser && currentUser.taiKhoan) {
+          attemptBgMusicPlay();
+        }
+        if (!bgMusicPendingAutoplay) {
+          document.removeEventListener('pointerdown', unlockHandler, true);
+          document.removeEventListener('keydown', unlockHandler, true);
+          bgMusicGestureUnlockAttached = false;
+        }
+      };
+      document.addEventListener('pointerdown', unlockHandler, true);
+      document.addEventListener('keydown', unlockHandler, true);
+    }
+
+    function startBgMusicOnLogin(forceNewRandom = false) {
+      if (!currentUser || !currentUser.taiKhoan) return;
+      bgMusicUserPaused = false;
+      if (forceNewRandom || bgMusicCurrentIndex === -1) {
+        bgMusicUserAdjustedVolume = false;
+        bgMusicIsMuted = false;
+        const idx = pickRandomBgMusicIndex();
+        loadBgMusicTrack(idx, true);
+      } else {
+        attemptBgMusicPlay();
+      }
+    }
+
+    function stopBgMusicOnLogout() {
+      const audio = getBgMusicAudioEl();
+      if (audio) {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch (e) {}
+      }
+      bgMusicCurrentIndex = -1;
+      bgMusicPendingAutoplay = false;
+      bgMusicUserPaused = false;
+      closeBgMusicPopover();
+      updateBgMusicUI();
+    }
+
+    function toggleBgMusicPlayPause() {
+      const audio = getBgMusicAudioEl();
+      if (!audio) return;
+      if (bgMusicCurrentIndex === -1) {
+        bgMusicUserPaused = false;
+        loadBgMusicTrack(pickRandomBgMusicIndex(), true);
+        return;
+      }
+      if (!audio.paused) {
+        bgMusicUserPaused = true;
+        bgMusicPendingAutoplay = false;
+        audio.pause();
+        updateBgMusicUI();
+      } else {
+        bgMusicUserPaused = false;
+        attemptBgMusicPlay();
+      }
+    }
+
+    function nextBgMusicTrack() {
+      bgMusicUserPaused = false;
+      const nextIdx = (bgMusicCurrentIndex === -1)
+        ? pickRandomBgMusicIndex()
+        : (bgMusicCurrentIndex + 1) % BG_MUSIC_TRACKS.length;
+      loadBgMusicTrack(nextIdx, true);
+    }
+
+    function toggleBgMusicMute() {
+      bgMusicIsMuted = !bgMusicIsMuted;
+      const audio = getBgMusicAudioEl();
+      if (audio) {
+        audio.muted = bgMusicIsMuted;
+        audio.volume = bgMusicIsMuted ? 0 : (bgMusicVolume / 100);
+      }
+      updateBgMusicUI();
+    }
+
+    function setBgMusicVolume(val) {
+      const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      bgMusicUserAdjustedVolume = true;
+      bgMusicVolume = num;
+      if (num > 0 && bgMusicIsMuted) {
+        bgMusicIsMuted = false;
+      }
+      const audio = getBgMusicAudioEl();
+      if (audio) {
+        audio.muted = bgMusicIsMuted;
+        audio.volume = bgMusicIsMuted ? 0 : (bgMusicVolume / 100);
+      }
+      updateBgMusicUI();
+    }
+
+    function positionBgMusicPopover(anchorBtn) {
+      const popover = document.getElementById('bg-music-popover');
+      if (!popover || !anchorBtn) return;
+      const rect = anchorBtn.getBoundingClientRect();
+      const popWidth = Math.min(320, window.innerWidth - 24);
+      let left = rect.right - popWidth;
+      if (left < 12) left = 12;
+      if (left + popWidth > window.innerWidth - 12) {
+        left = window.innerWidth - popWidth - 12;
+      }
+      let top = rect.bottom + 8;
+      const maxTop = window.innerHeight - 310;
+      if (top > maxTop && maxTop > 12) top = Math.max(12, rect.top - 300);
+
+      popover.style.width = popWidth + 'px';
+      popover.style.left = left + 'px';
+      popover.style.top = top + 'px';
+    }
+
+    function toggleBgMusicPopover(btn, evt) {
+      if (evt) evt.stopPropagation();
+      const popover = document.getElementById('bg-music-popover');
+      if (!popover) return;
+      if (bgMusicCurrentIndex === -1) {
+        loadBgMusicTrack(pickRandomBgMusicIndex(), false);
+      }
+      const isHidden = popover.classList.contains('hidden');
+      if (!isHidden && bgMusicActiveAnchorBtn === btn) {
+        closeBgMusicPopover();
+        return;
+      }
+      bgMusicActiveAnchorBtn = btn;
+      popover.classList.remove('hidden');
+      positionBgMusicPopover(btn);
+      updateBgMusicUI();
+    }
+
+    function closeBgMusicPopover() {
+      const popover = document.getElementById('bg-music-popover');
+      if (popover) popover.classList.add('hidden');
+      bgMusicActiveAnchorBtn = null;
+    }
+
+    function updateBgMusicUI() {
+      const audio = getBgMusicAudioEl();
+      const isPlaying = !!(audio && !audio.paused && audio.src);
+      const track = BG_MUSIC_TRACKS[bgMusicCurrentIndex >= 0 ? bgMusicCurrentIndex : 0];
+      const effVol = bgMusicIsMuted ? 0 : bgMusicVolume;
+
+      const titleEl = document.getElementById('bg-music-title');
+      const subEl = document.getElementById('bg-music-subtitle');
+      const volPctEl = document.getElementById('bg-music-vol-pct');
+      const sliderEl = document.getElementById('bg-music-volume-slider');
+      const discEl = document.getElementById('bg-music-disc-wrap');
+      const eqEl = document.getElementById('bg-music-eq');
+      const playBtn = document.getElementById('bg-music-play-btn');
+      const playIcon = document.getElementById('bg-music-play-icon');
+      const playLabel = document.getElementById('bg-music-play-label');
+      const muteIcon = document.getElementById('bg-music-mute-icon');
+
+      if (titleEl) titleEl.textContent = `♫ ${track.title}`;
+      if (subEl) subEl.textContent = `${track.subtitle} • ${effVol}%`;
+      if (volPctEl) volPctEl.textContent = `${effVol}%`;
+      if (sliderEl) sliderEl.value = effVol;
+
+      if (discEl) {
+        if (isPlaying && effVol > 0) discEl.classList.add('bg-music-disc-spin');
+        else discEl.classList.remove('bg-music-disc-spin');
+      }
+      if (eqEl) {
+        if (isPlaying && effVol > 0) {
+          eqEl.classList.remove('hidden');
+          eqEl.classList.add('flex');
+        } else {
+          eqEl.classList.add('hidden');
+          eqEl.classList.remove('flex');
+        }
+      }
+
+      if (playBtn && playIcon && playLabel) {
+        if (isPlaying) {
+          playBtn.className = 'flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5';
+          playIcon.className = 'fa-solid fa-pause';
+          playLabel.textContent = 'Tạm dừng';
+        } else {
+          playBtn.className = 'flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5';
+          playIcon.className = 'fa-solid fa-play';
+          playLabel.textContent = 'Phát nhạc';
+        }
+      }
+
+      if (muteIcon) {
+        muteIcon.className = (bgMusicIsMuted || effVol === 0)
+          ? 'fa-solid fa-volume-xmark text-xs text-rose-500'
+          : 'fa-solid fa-volume-high text-xs';
+      }
+
+      document.querySelectorAll('.bg-music-preset-btn').forEach(b => {
+        const pVol = parseInt(b.getAttribute('data-vol'), 10);
+        if (!bgMusicIsMuted && bgMusicVolume === pVol) {
+          b.className = 'bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-blue-600 text-white border-blue-600 shadow-2xs';
+        } else {
+          b.className = 'bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+        }
+      });
+
+      document.querySelectorAll('.bg-music-toggle-btn').forEach(btn => {
+        const icon = btn.querySelector('.bg-music-btn-icon');
+        const dot = btn.querySelector('.bg-music-btn-dot');
+        if (icon) {
+          icon.className = (bgMusicIsMuted || effVol === 0)
+            ? 'bg-music-btn-icon fa-solid fa-volume-xmark text-xs'
+            : (isPlaying ? 'bg-music-btn-icon fa-solid fa-volume-high text-xs' : 'bg-music-btn-icon fa-solid fa-volume-low text-xs');
+        }
+        if (dot) {
+          if (isPlaying && !bgMusicIsMuted && effVol > 0) dot.classList.remove('hidden');
+          else dot.classList.add('hidden');
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const popover = document.getElementById('bg-music-popover');
+      if (!popover || popover.classList.contains('hidden')) return;
+      if (popover.contains(e.target)) return;
+      if (e.target.closest('.bg-music-toggle-btn')) return;
+      closeBgMusicPopover();
+    });
+
+    window.addEventListener('resize', () => {
+      const popover = document.getElementById('bg-music-popover');
+      if (popover && !popover.classList.contains('hidden') && bgMusicActiveAnchorBtn) {
+        positionBgMusicPopover(bgMusicActiveAnchorBtn);
+      }
+    });
   </script>
 </body>
 
