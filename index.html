@@ -1264,8 +1264,19 @@
             </div>
 
             <div class="flex items-center gap-2 flex-wrap">
+              <select id="hn-admin-hk-filter" onchange="handleHoaNhapAdminHkFilterChange(this.value)"
+                class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition cursor-pointer">
+                <option value="">-- Tất cả trạng thái --</option>
+                <option value="hk1_done">HK1: Đã kê khai</option>
+                <option value="hk1_none">HK1: Chưa kê khai</option>
+                <option value="hk2_done">HK2: Đã kê khai</option>
+                <option value="hk2_none">HK2: Chưa kê khai</option>
+                <option value="both_done">Đã kê khai cả 2 HK</option>
+                <option value="both_none">Chưa kê khai cả 2 HK</option>
+              </select>
+
               <select id="hn-admin-status-filter" onchange="handleHoaNhapAdminStatusFilterChange(this.value)"
-                class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition">
+                class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition cursor-pointer">
                 <option value="not_declared_classes">1. GV chưa kê khai</option>
                 <option value="all_teachers">2. GV toàn trường</option>
                 <option value="hn_declared">3. GV có HS hòa nhập đã kê khai</option>
@@ -10761,18 +10772,18 @@ function handleGetAllGdtcData() {
       const defaultHk2Quota = getSemesterTotalQuota('hk2', quota);
 
       if (!dataJson) {
-        return { subject, quota, hk1Quota: defaultHk1Quota, hk2Quota: defaultHk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false };
+        return { subject, quota, hk1Quota: defaultHk1Quota, hk2Quota: defaultHk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false, hasDeclaredBoth: false };
       }
 
       let parsed = null;
       try {
         parsed = typeof dataJson === 'string' ? JSON.parse(dataJson) : dataJson;
       } catch (e) {
-        return { subject, quota, hk1Quota: defaultHk1Quota, hk2Quota: defaultHk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false };
+        return { subject, quota, hk1Quota: defaultHk1Quota, hk2Quota: defaultHk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false, hasDeclaredBoth: false };
       }
 
       if (!parsed) {
-        return { subject, quota, hk1Quota: defaultHk1Quota, hk2Quota: defaultHk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false };
+        return { subject, quota, hk1Quota: defaultHk1Quota, hk2Quota: defaultHk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime: 0, hasDeclared: false, hasDeclaredHk1: false, hasDeclaredHk2: false, hasDeclaredBoth: false };
       }
 
       subject = parsed.subject || "Chưa chọn";
@@ -10835,8 +10846,17 @@ function handleGetAllGdtcData() {
         });
       }
 
-      const yearOvertime = hk1Overtime + hk2Overtime;
-      return { subject, quota, hk1Quota, hk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime, hasDeclared, hasDeclaredHk1, hasDeclaredHk2 };
+      if (!hasDeclaredHk1) {
+        hk1Actual = 0;
+        hk1Overtime = 0;
+      }
+      if (!hasDeclaredHk2) {
+        hk2Actual = 0;
+        hk2Overtime = 0;
+      }
+      const hasDeclaredBoth = !!(hasDeclaredHk1 && hasDeclaredHk2);
+      const yearOvertime = hasDeclaredBoth ? (hk1Overtime + hk2Overtime) : 0;
+      return { subject, quota, hk1Quota, hk2Quota, hk1Actual, hk1Overtime, hk2Actual, hk2Overtime, yearOvertime, hasDeclared, hasDeclaredHk1, hasDeclaredHk2, hasDeclaredBoth };
     }
 
     // Kiểm tra giáo viên kê khai thiếu tuần (tiêu chí: cột (1) Dạy theo PC > 0)
@@ -12438,6 +12458,7 @@ function handleGetAllGdtcData() {
 
       let sumHk1Quota = 0, sumHk2Quota = 0;
       let sumHk1Act = 0, sumHk1Ov = 0, sumHk2Act = 0, sumHk2Ov = 0, sumYearOv = 0;
+      let hasAnyBothDeclared = false;
       listToExport.forEach(teacher => {
         const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
         sumHk1Quota += stats.hk1Quota;
@@ -12446,7 +12467,10 @@ function handleGetAllGdtcData() {
         sumHk1Ov += stats.hk1Overtime || 0;
         sumHk2Act += stats.hk2Actual || 0;
         sumHk2Ov += stats.hk2Overtime || 0;
-        sumYearOv += stats.yearOvertime || 0;
+        if (stats.hasDeclaredBoth) {
+          hasAnyBothDeclared = true;
+          sumYearOv += stats.yearOvertime || 0;
+        }
       });
 
       // Xác định tiêu đề, cột và dữ liệu động theo đúng bộ lọc của Admin
@@ -12555,7 +12579,21 @@ function handleGetAllGdtcData() {
           else if (stats.hasDeclaredHk1) progressText = "Mới kê khai HK1 (Chưa kê khai HK2)";
           else if (stats.hasDeclaredHk2) progressText = "Mới kê khai HK2 (Chưa kê khai HK1)";
           return [
-            idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'all'), stats.hasDeclaredHk1 ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI", stats.hk1Actual || 0, stats.hk1Overtime || 0, stats.hasDeclaredHk2 ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI", stats.hk2Actual || 0, stats.hk2Overtime || 0, stats.yearOvertime || 0, progressText, "Giáo viên"
+            idx + 1,
+            phone,
+            t.tenGv || t.taiKhoan,
+            t.ngaySinh || "",
+            stats.subject || "Chưa chọn",
+            getQuotaShortLabel(stats.quota, 'all'),
+            stats.hasDeclaredHk1 ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI",
+            stats.hasDeclaredHk1 ? (stats.hk1Actual || 0) : "--",
+            stats.hasDeclaredHk1 ? (stats.hk1Overtime || 0) : "--",
+            stats.hasDeclaredHk2 ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI",
+            stats.hasDeclaredHk2 ? (stats.hk2Actual || 0) : "--",
+            stats.hasDeclaredHk2 ? (stats.hk2Overtime || 0) : "--",
+            stats.hasDeclaredBoth ? (stats.yearOvertime || 0) : "--",
+            progressText,
+            "Giáo viên"
           ];
         };
         excelSummaryRow = new Array(excelHeaders.length).fill("");
@@ -12566,7 +12604,7 @@ function handleGetAllGdtcData() {
         excelSummaryRow[9] = `${hk2Done}/${listToExport.length} ĐÃ KHAI`;
         excelSummaryRow[10] = sumHk2Act;
         excelSummaryRow[11] = sumHk2Ov;
-        excelSummaryRow[12] = sumYearOv;
+        excelSummaryRow[12] = hasAnyBothDeclared ? sumYearOv : "--";
         excelSummaryRow[13] = `${bothDone}/${listToExport.length} xong cả năm`;
         excelSummaryRow[14] = "";
         excelCols = [
@@ -12814,6 +12852,7 @@ function handleGetAllGdtcData() {
 
       let sumHk1Quota = 0, sumHk2Quota = 0;
       let sumHk1Act = 0, sumHk1Ov = 0, sumHk2Act = 0, sumHk2Ov = 0, sumYearOv = 0;
+      let hasAnyBothDeclared = false;
       listToExport.forEach(teacher => {
         const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
         sumHk1Quota += stats.hk1Quota;
@@ -12822,7 +12861,10 @@ function handleGetAllGdtcData() {
         sumHk1Ov += stats.hk1Overtime || 0;
         sumHk2Act += stats.hk2Actual || 0;
         sumHk2Ov += stats.hk2Overtime || 0;
-        sumYearOv += stats.yearOvertime || 0;
+        if (stats.hasDeclaredBoth) {
+          hasAnyBothDeclared = true;
+          sumYearOv += stats.yearOvertime || 0;
+        }
       });
 
       // Xác định tiêu đề, cấu trúc cột động theo bộ lọc (Thiết kế chuẩn Khổ Dọc A4)
@@ -13122,8 +13164,8 @@ function handleGetAllGdtcData() {
               progressClass = "color: #d97706; font-weight: bold;";
             }
 
-            const yearOvFormatted = stats.yearOvertime > 0 ? `+${stats.yearOvertime}` : `${stats.yearOvertime}`;
-            const yearOvColor = stats.yearOvertime > 0 ? 'color: #047857; font-weight: 800;' : (stats.yearOvertime < 0 ? 'color: #dc2626;' : 'color: #334155;');
+            const yearOvFormatted = stats.hasDeclaredBoth ? (stats.yearOvertime > 0 ? `+${stats.yearOvertime}` : `${stats.yearOvertime}`) : '--';
+            const yearOvColor = !stats.hasDeclaredBoth ? 'color: #94a3b8; font-weight: normal;' : (stats.yearOvertime > 0 ? 'color: #047857; font-weight: 800;' : (stats.yearOvertime < 0 ? 'color: #dc2626;' : 'color: #334155;'));
 
             rowsHtml += `
               <tr style="border-bottom: 1px solid #cbd5e1; text-align: center; font-size: 8.5px; background-color: ${bgCol};">
@@ -13146,7 +13188,7 @@ function handleGetAllGdtcData() {
                   ${stats.hasDeclaredHk2 ? (stats.hk2Overtime > 0 ? '+' + stats.hk2Overtime : stats.hk2Overtime) : '<span style="color:#94a3b8; font-style:italic;">--</span>'}
                 </td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; background-color: #f0fdf4; ${yearOvColor}">
-                  ${stats.hasDeclared ? yearOvFormatted : '<span style="color:#94a3b8; font-style:italic;">--</span>'}
+                  ${stats.hasDeclaredBoth ? yearOvFormatted : '<span style="color:#94a3b8; font-style:italic;">--</span>'}
                 </td>
                 <td style="padding: 3px 3px; border: 1px solid #cbd5e1; font-size: 8px; ${progressClass}">${progressText}</td>
               </tr>
@@ -13258,7 +13300,7 @@ function handleGetAllGdtcData() {
                   <td style="padding: 4px 2px; border: 1px solid #94a3b8; font-weight: 800; color: #1e3a8a;">${sumHk2Act}</td>
                   <td style="padding: 4px 2px; border: 1px solid #94a3b8; font-weight: 800; color: #047857;">${sumHk2Ov > 0 ? '+' + sumHk2Ov : sumHk2Ov}</td>
                   <td style="padding: 4px 2px; border: 1px solid #94a3b8; font-weight: 900; background-color: #d1fae5; color: #065f46; font-size: 9.5px;">
-                    ${sumYearOv > 0 ? '+' + sumYearOv : sumYearOv}
+                    ${hasAnyBothDeclared ? (sumYearOv > 0 ? '+' + sumYearOv : sumYearOv) : '--'}
                   </td>
                   <td style="padding: 4px 2px; border: 1px solid #94a3b8; font-size: 8px; color: #065f46; font-weight: bold;">
                     ${bothDone}/${listToExport.length} xong
@@ -14077,9 +14119,9 @@ function handleGetAllGdtcData() {
     function getTeacherOvertimeBySemester(teacher, semester) {
       if (!teacher) return 0;
       const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
-      if (semester === 'hk1') return stats.hk1Overtime || 0;
-      if (semester === 'hk2') return stats.hk2Overtime || 0;
-      return stats.yearOvertime || 0;
+      if (semester === 'hk1') return stats.hasDeclaredHk1 ? (stats.hk1Overtime || 0) : 0;
+      if (semester === 'hk2') return stats.hasDeclaredHk2 ? (stats.hk2Overtime || 0) : 0;
+      return stats.hasDeclaredBoth ? (stats.yearOvertime || 0) : 0;
     }
 
     function updateAdminSummaryFilterButtons() {
@@ -14191,6 +14233,7 @@ function handleGetAllGdtcData() {
       let sumHk1Actual = 0, sumHk1Overtime = 0;
       let sumHk2Actual = 0, sumHk2Overtime = 0;
       let sumYearOvertime = 0;
+      let hasAnyBothDeclared = false;
 
       filteredTeachers.forEach(t => {
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
@@ -14204,7 +14247,10 @@ function handleGetAllGdtcData() {
         sumHk1Overtime += stats.hk1Overtime;
         sumHk2Actual += stats.hk2Actual;
         sumHk2Overtime += stats.hk2Overtime;
-        sumYearOvertime += stats.yearOvertime;
+        if (stats.hasDeclaredBoth) {
+          hasAnyBothDeclared = true;
+          sumYearOvertime += stats.yearOvertime;
+        }
       });
 
       // Cập nhật Header & Tiêu đề bảng
@@ -14459,7 +14505,7 @@ function handleGetAllGdtcData() {
         if (statCard3Label) statCard3Label.textContent = "Vượt Tiết HK1";
         if (statCard3Val) statCard3Val.textContent = (sumHk1Overtime > 0 ? '+' : '') + formatNumber(sumHk1Overtime) + " tiết";
         if (statCard4Label) statCard4Label.textContent = "Tổng Vượt Cả Năm";
-        if (statCard4Val) statCard4Val.textContent = (sumYearOvertime > 0 ? '+' : '') + formatNumber(sumYearOvertime) + " tiết";
+        if (statCard4Val) statCard4Val.textContent = hasAnyBothDeclared ? ((sumYearOvertime > 0 ? '+' : '') + formatNumber(sumYearOvertime) + " tiết") : "-- (Chưa đủ 2 HK)";
 
         // Thead Cả Năm
         if (thead) {
@@ -14525,16 +14571,16 @@ function handleGetAllGdtcData() {
             <td class="py-3 px-2 text-center text-xs font-semibold text-slate-700">${stats.subject}</td>
             <td class="py-3 px-2 text-center font-mono text-xs text-slate-500">${normalizeUsername(t.taiKhoan)}</td>
             <td class="py-3 px-2 text-center font-bold text-xs text-slate-700" title="Tuần 1-12 HK1: 19t/tuần | Từ Tuần 13 HK1 & HK2: 20t/tuần">${getQuotaShortLabel(stats.quota, 'all')}</td>
-            <td class="py-3 px-2 text-center ${missHk1.isMissing ? 'text-rose-950 bg-rose-100/60 font-bold' : 'text-slate-800'}">${formatNumber(stats.hk1Actual)}</td>
-            <td class="py-3 px-2 text-center font-bold ${missHk1.isMissing ? 'text-rose-900 bg-rose-200/60 font-black' : (stats.hk1Overtime >= 0 ? 'text-teal-800 bg-teal-50/40' : 'text-rose-500')}">
-              ${stats.hk1Overtime > 0 ? '+' + formatNumber(stats.hk1Overtime) : formatNumber(stats.hk1Overtime)}
+            <td class="py-3 px-2 text-center ${missHk1.isMissing ? 'text-rose-950 bg-rose-100/60 font-bold' : (stats.hasDeclaredHk1 ? 'text-slate-800' : 'text-slate-400 italic')}">${stats.hasDeclaredHk1 ? formatNumber(stats.hk1Actual) : '--'}</td>
+            <td class="py-3 px-2 text-center font-bold ${!stats.hasDeclaredHk1 ? 'text-slate-400 font-normal italic' : (missHk1.isMissing ? 'text-rose-900 bg-rose-200/60 font-black' : (stats.hk1Overtime >= 0 ? 'text-teal-800 bg-teal-50/40' : 'text-rose-500'))}">
+              ${stats.hasDeclaredHk1 ? (stats.hk1Overtime > 0 ? '+' + formatNumber(stats.hk1Overtime) : formatNumber(stats.hk1Overtime)) : '--'}
             </td>
-            <td class="py-3 px-2 text-center ${missHk2.isMissing ? 'text-rose-950 bg-rose-100/60 font-bold' : 'text-slate-800'}">${formatNumber(stats.hk2Actual)}</td>
-            <td class="py-3 px-2 text-center font-bold ${missHk2.isMissing ? 'text-rose-900 bg-rose-200/60 font-black' : (stats.hk2Overtime >= 0 ? 'text-teal-800 bg-teal-50/40' : 'text-rose-500')}">
-              ${stats.hk2Overtime > 0 ? '+' + formatNumber(stats.hk2Overtime) : formatNumber(stats.hk2Overtime)}
+            <td class="py-3 px-2 text-center ${missHk2.isMissing ? 'text-rose-950 bg-rose-100/60 font-bold' : (stats.hasDeclaredHk2 ? 'text-slate-800' : 'text-slate-400 italic')}">${stats.hasDeclaredHk2 ? formatNumber(stats.hk2Actual) : '--'}</td>
+            <td class="py-3 px-2 text-center font-bold ${!stats.hasDeclaredHk2 ? 'text-slate-400 font-normal italic' : (missHk2.isMissing ? 'text-rose-900 bg-rose-200/60 font-black' : (stats.hk2Overtime >= 0 ? 'text-teal-800 bg-teal-50/40' : 'text-rose-500'))}">
+              ${stats.hasDeclaredHk2 ? (stats.hk2Overtime > 0 ? '+' + formatNumber(stats.hk2Overtime) : formatNumber(stats.hk2Overtime)) : '--'}
             </td>
-            <td class="py-3 px-2 text-center font-black text-xs sm:text-sm ${isMissing ? 'text-rose-950 bg-rose-200/70 font-black' : (stats.yearOvertime >= 0 ? 'text-emerald-950 bg-emerald-100/60' : 'text-rose-600')}">
-              ${stats.yearOvertime > 0 ? '+' + formatNumber(stats.yearOvertime) : formatNumber(stats.yearOvertime)}
+            <td class="py-3 px-2 text-center font-black text-xs sm:text-sm ${!stats.hasDeclaredBoth ? 'text-slate-400 font-normal italic bg-slate-50/60' : (isMissing ? 'text-rose-950 bg-rose-200/70 font-black' : (stats.yearOvertime >= 0 ? 'text-emerald-950 bg-emerald-100/60' : 'text-rose-600'))}">
+              ${stats.hasDeclaredBoth ? (stats.yearOvertime > 0 ? '+' + formatNumber(stats.yearOvertime) : formatNumber(stats.yearOvertime)) : '--'}
             </td>
             <td class="py-3 px-2 text-center whitespace-nowrap">
               <div class="flex items-center justify-center gap-1.5">
@@ -14566,7 +14612,7 @@ function handleGetAllGdtcData() {
               <td class="py-3 px-2 text-slate-800">${formatNumber(sumHk2Actual)}</td>
               <td class="py-3 px-2 text-teal-800">${(sumHk2Overtime > 0 ? '+' : '') + formatNumber(sumHk2Overtime)}</td>
               <td class="py-3 px-2 text-sm sm:text-base text-emerald-950 bg-emerald-200/80 font-black">
-                ${(sumYearOvertime > 0 ? '+' : '') + formatNumber(sumYearOvertime)} tiết
+                ${hasAnyBothDeclared ? ((sumYearOvertime > 0 ? '+' : '') + formatNumber(sumYearOvertime) + ' tiết') : '--'}
               </td>
               <td class="py-3 px-2"></td>
             </tr>
@@ -14582,7 +14628,7 @@ function handleGetAllGdtcData() {
         } else if (adminSummarySemester === 'hk2') {
           badgeOvertime.textContent = (sumHk2Overtime > 0 ? '+' : '') + formatNumber(sumHk2Overtime) + ' tiết (HK2)';
         } else {
-          badgeOvertime.textContent = (sumYearOvertime > 0 ? '+' : '') + formatNumber(sumYearOvertime) + ' tiết (Cả năm)';
+          badgeOvertime.textContent = hasAnyBothDeclared ? ((sumYearOvertime > 0 ? '+' : '') + formatNumber(sumYearOvertime) + ' tiết (Cả năm)') : '-- (Cả năm)';
         }
       }
     }
@@ -15287,6 +15333,7 @@ function handleGetAllGdtcData() {
       let sumHk1Act = 0, sumHk1Ov = 0;
       let sumHk2Act = 0, sumHk2Ov = 0;
       let sumYearOv = 0;
+      let hasAnyBothDeclared = false;
 
       filteredTeachers.forEach(t => {
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
@@ -15296,7 +15343,10 @@ function handleGetAllGdtcData() {
         sumHk1Ov += stats.hk1Overtime;
         sumHk2Act += stats.hk2Actual;
         sumHk2Ov += stats.hk2Overtime;
-        sumYearOv += stats.yearOvertime;
+        if (stats.hasDeclaredBoth) {
+          hasAnyBothDeclared = true;
+          sumYearOv += stats.yearOvertime;
+        }
       });
 
       const now = new Date();
@@ -15427,7 +15477,7 @@ function handleGetAllGdtcData() {
           <span>•</span>
           <span>Dạy HK2: <b>${formatNumber(sumHk2Act)}t</b> (Vượt: <b>${(sumHk2Ov > 0 ? '+' : '') + formatNumber(sumHk2Ov)}t</b>)</span>
           <span>•</span>
-          <span>Vượt cả năm: <b>${(sumYearOv > 0 ? '+' : '') + formatNumber(sumYearOv)} tiết</b></span>
+          <span>Vượt cả năm: <b>${hasAnyBothDeclared ? ((sumYearOv > 0 ? '+' : '') + formatNumber(sumYearOv) + ' tiết') : '--'}</b></span>
         `;
         theadHtml = `
           <thead>
@@ -15457,7 +15507,7 @@ function handleGetAllGdtcData() {
               <td style="padding: 4px 2px; border: 1px solid #94a3b8; font-weight: bold; color: #1e3a8a;">${formatNumber(sumHk2Act)}</td>
               <td style="padding: 4px 2px; border: 1px solid #94a3b8; font-weight: 800; color: #047857;">${(sumHk2Ov > 0 ? '+' : '') + formatNumber(sumHk2Ov)}</td>
               <td style="padding: 4px 2px; border: 1px solid #94a3b8; font-weight: 900; color: #064e3b; background-color: #dcfce7;">
-                ${(sumYearOv > 0 ? '+' : '') + formatNumber(sumYearOv)} tiết
+                ${hasAnyBothDeclared ? ((sumYearOv > 0 ? '+' : '') + formatNumber(sumYearOv) + ' tiết') : '--'}
               </td>
             </tr>
           </tfoot>
@@ -15524,12 +15574,12 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3px 3px; border: 1px solid #cbd5e1;">${stats.subject}</td>
                 <td style="padding: 3px 3px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 9px;">${normalizeUsername(teacher.taiKhoan)}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: bold;">${getQuotaShortLabel(stats.quota, 'all')}</td>
-                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #1e3a8a; font-weight: 600;">${formatNumber(stats.hk1Actual)}</td>
-                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #047857; font-weight: bold;">${(stats.hk1Overtime > 0 ? '+' : '') + formatNumber(stats.hk1Overtime)}</td>
-                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #1e3a8a; font-weight: 600;">${formatNumber(stats.hk2Actual)}</td>
-                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: #047857; font-weight: bold;">${(stats.hk2Overtime > 0 ? '+' : '') + formatNumber(stats.hk2Overtime)}</td>
-                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 900; background-color: #ecfdf5; color: ${stats.yearOvertime >= 0 ? '#065f46' : '#e11d48'};">
-                  ${stats.yearOvertime > 0 ? '+' + formatNumber(stats.yearOvertime) : formatNumber(stats.yearOvertime)}
+                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${stats.hasDeclaredHk1 ? '#1e3a8a' : '#94a3b8'}; font-weight: 600;">${stats.hasDeclaredHk1 ? formatNumber(stats.hk1Actual) : '--'}</td>
+                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${stats.hasDeclaredHk1 ? '#047857' : '#94a3b8'}; font-weight: bold;">${stats.hasDeclaredHk1 ? ((stats.hk1Overtime > 0 ? '+' : '') + formatNumber(stats.hk1Overtime)) : '--'}</td>
+                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${stats.hasDeclaredHk2 ? '#1e3a8a' : '#94a3b8'}; font-weight: 600;">${stats.hasDeclaredHk2 ? formatNumber(stats.hk2Actual) : '--'}</td>
+                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; color: ${stats.hasDeclaredHk2 ? '#047857' : '#94a3b8'}; font-weight: bold;">${stats.hasDeclaredHk2 ? ((stats.hk2Overtime > 0 ? '+' : '') + formatNumber(stats.hk2Overtime)) : '--'}</td>
+                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 900; background-color: #ecfdf5; color: ${!stats.hasDeclaredBoth ? '#94a3b8' : (stats.yearOvertime >= 0 ? '#065f46' : '#e11d48')};">
+                  ${stats.hasDeclaredBoth ? (stats.yearOvertime > 0 ? '+' + formatNumber(stats.yearOvertime) : formatNumber(stats.yearOvertime)) : '--'}
                 </td>
               </tr>
             `;
@@ -15752,6 +15802,7 @@ function handleGetAllGdtcData() {
       let sumHk1Act = 0, sumHk1Ov = 0;
       let sumHk2Act = 0, sumHk2Ov = 0;
       let sumYearOv = 0;
+      let hasAnyBothDeclared = false;
 
       filteredTeachers.forEach(t => {
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
@@ -15761,7 +15812,10 @@ function handleGetAllGdtcData() {
         sumHk1Ov += stats.hk1Overtime;
         sumHk2Act += stats.hk2Actual;
         sumHk2Ov += stats.hk2Overtime;
-        sumYearOv += stats.yearOvertime;
+        if (stats.hasDeclaredBoth) {
+          hasAnyBothDeclared = true;
+          sumYearOv += stats.yearOvertime;
+        }
       });
 
       let excelTitle = "";
@@ -15848,11 +15902,11 @@ function handleGetAllGdtcData() {
           t.ngaySinh || "",
           stats.subject || "Chưa chọn",
           getQuotaShortLabel(stats.quota, 'all'),
-          stats.hk1Actual || 0,
-          stats.hk1Overtime || 0,
-          stats.hk2Actual || 0,
-          stats.hk2Overtime || 0,
-          stats.yearOvertime || 0
+          stats.hasDeclaredHk1 ? (stats.hk1Actual || 0) : "--",
+          stats.hasDeclaredHk1 ? (stats.hk1Overtime || 0) : "--",
+          stats.hasDeclaredHk2 ? (stats.hk2Actual || 0) : "--",
+          stats.hasDeclaredHk2 ? (stats.hk2Overtime || 0) : "--",
+          stats.hasDeclaredBoth ? (stats.yearOvertime || 0) : "--"
         ];
         excelSummaryRow = new Array(excelHeaders.length).fill("");
         excelSummaryRow[0] = `TỔNG CỘNG (${filteredTeachers.length} GIÁO VIÊN${filterFootTag})`;
@@ -15860,7 +15914,7 @@ function handleGetAllGdtcData() {
         excelSummaryRow[7] = sumHk1Ov;
         excelSummaryRow[8] = sumHk2Act;
         excelSummaryRow[9] = sumHk2Ov;
-        excelSummaryRow[10] = sumYearOv;
+        excelSummaryRow[10] = hasAnyBothDeclared ? sumYearOv : "--";
         excelCols = [
           { wch: 6 }, { wch: 16 }, { wch: 28 }, { wch: 14 }, { wch: 22 }, { wch: 16 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 22 }
         ];
@@ -17780,6 +17834,7 @@ function handleGetAllGdtcData() {
     let currentHoaNhapViewingTeacher = null; // GV đang xem chi tiết bởi Admin/BGH
     let hoaNhapAdminSearchQuery = "";
     let hoaNhapAdminStatusFilter = "not_declared_classes"; // 'not_declared_classes' | 'all_teachers' | 'hn_declared' | 'hn_not_declared' | 'declared_no_hn'
+    let hoaNhapAdminHkFilter = ""; // '' | 'hk1_done' | 'hk1_none' | 'hk2_done' | 'hk2_none' | 'both_done' | 'both_none'
     let isHoaNhapAdminView = false; // Đang ở view Admin hay Teacher của Phân hệ 2
 
     // Chuẩn hóa tên lớp để so sánh linh hoạt (ví dụ: "6A1" <-> "6A1", "6/1" <-> "61")
@@ -19568,6 +19623,9 @@ function handleGetAllGdtcData() {
       const semTitle = sem === 'hk1' ? 'HỌC KỲ 1 (18 TUẦN THỰC HỌC)' : (sem === 'hk2' ? 'HỌC KỲ 2 (17 TUẦN THỰC HỌC)' : 'CẢ NĂM HỌC');
       if (titleEl) titleEl.textContent = `Phiếu Kê Khai Tiết Dạy Học Sinh Hòa Nhập - ${semTitle}`;
 
+      const hasHk1InStore = (store.hk1 || []).some(r => (parseFloat(r.tietTuan) || 0) > 0 || (parseFloat(r.tongTiet) || 0) > 0);
+      const hasHk2InStore = (store.hk2 || []).some(r => (parseFloat(r.tietTuan) || 0) > 0 || (parseFloat(r.tongTiet) || 0) > 0);
+      const isIncompleteYear = (sem === 'all') && !(hasHk1InStore && hasHk2InStore);
       let rows = [];
       if (sem === 'all') {
         const classMap = {};
@@ -19597,7 +19655,8 @@ function handleGetAllGdtcData() {
       rows.forEach((r, idx) => {
         const tietTuan = parseFloat(r.tietTuan) || (r.hk1TietTuan || 0);
         const soTuan = parseFloat(r.soTuan) || (r.hk1Tuan || 18);
-        const tongTiet = sem === 'all' ? ((r.hk1Tiet || 0) + (r.hk2Tiet || 0)) : ((parseFloat(r.tongTiet) || (tietTuan * soTuan)));
+        const rawTongTiet = sem === 'all' ? ((r.hk1Tiet || 0) + (r.hk2Tiet || 0)) : ((parseFloat(r.tongTiet) || (tietTuan * soTuan)));
+        const tongTiet = isIncompleteYear ? 0 : rawTongTiet;
 
         totalTietTuan += tietTuan;
         totalTongTiet += tongTiet;
@@ -19623,7 +19682,7 @@ function handleGetAllGdtcData() {
             <td class="py-1.5 px-0.5 border border-slate-300 font-semibold align-middle whitespace-nowrap">${escapeHtml(r.monDay || 'Tin học')}</td>
             <td class="py-1.5 px-0.5 border border-slate-300 font-bold text-slate-800 align-middle">${formatNumber(tietTuan)}</td>
             <td class="py-1.5 px-0.5 border border-slate-300 align-middle">${sem === 'all' ? `HK1:${r.hk1Tuan || 18}<br>HK2:${r.hk2Tuan || 17}` : formatNumber(soTuan)}</td>
-            <td class="py-1.5 px-0.5 border border-slate-300 font-black text-slate-900 bg-slate-100 align-middle">${formatNumber(tongTiet)}</td>
+            <td class="py-1.5 px-0.5 border border-slate-300 font-black ${isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50' : 'text-slate-900 bg-slate-100'} align-middle">${isIncompleteYear ? '--' : formatNumber(tongTiet)}</td>
           </tr>
         `;
       });
@@ -19728,7 +19787,7 @@ function handleGetAllGdtcData() {
               <td colspan="7" class="py-1.5 px-3 text-center uppercase">TỔNG CỘNG</td>
               <td class="py-1.5 px-0.5 border border-slate-300">${formatNumber(totalTietTuan)}</td>
               <td class="py-1.5 px-0.5 border border-slate-300 text-slate-400 font-normal italic">--</td>
-              <td class="py-1.5 px-0.5 border border-slate-300 font-black bg-slate-200 text-xs">${formatNumber(totalTongTiet)}</td>
+              <td class="py-1.5 px-0.5 border border-slate-300 font-black bg-slate-200 text-xs">${isIncompleteYear ? '--' : formatNumber(totalTongTiet)}</td>
             </tr>
           </tfoot>
         </table>
@@ -19906,6 +19965,17 @@ function handleGetAllGdtcData() {
       renderHoaNhapAdminTeachersTable();
     }
 
+    function handleHoaNhapAdminHkFilterChange(val) {
+      hoaNhapAdminHkFilter = val || "";
+      // Nếu đang ở mặc định "1. GV chưa kê khai" mà người dùng lọc theo HK đã khai -> tự chuyển sang "2. GV toàn trường" để tránh bảng trống 0 dòng
+      if (hoaNhapAdminStatusFilter === 'not_declared_classes' && (hoaNhapAdminHkFilter === 'hk1_done' || hoaNhapAdminHkFilter === 'hk2_done' || hoaNhapAdminHkFilter === 'both_done')) {
+        hoaNhapAdminStatusFilter = 'all_teachers';
+        const statusSel = document.getElementById('hn-admin-status-filter');
+        if (statusSel) statusSel.value = 'all_teachers';
+      }
+      renderHoaNhapAdminTeachersTable();
+    }
+
     let hoaNhapSummarySearchQuery = "";
     let hoaNhapSummaryStatusFilter = "declared";
 
@@ -20033,11 +20103,12 @@ function handleGetAllGdtcData() {
         if (tTuan > 0 || tTiet > 0) hasHk2Declared = true;
       });
 
-      const yearTotal = hk1Total + hk2Total;
+      const hasBothDeclared = !!(hasHk1Declared && hasHk2Declared);
+      const yearTotal = hasBothDeclared ? (hk1Total + hk2Total) : 0;
 
       // Giáo viên được tính là ĐÃ KÊ KHAI Phân hệ 2 khi và chỉ khi:
       // Có dữ liệu hợp lệ trên sheet dulieu_hoanhap VÀ (có dòng kê khai tiết > 0 HOẶC có cờ đã lưu _isSaved)
-      const isDeclared = hasActualData && (hasHk1Declared || hasHk2Declared || yearTotal > 0 || store._isSaved === true);
+      const isDeclared = hasActualData && (hasHk1Declared || hasHk2Declared || hk1Total > 0 || hk2Total > 0 || store._isSaved === true);
 
       return {
         hasHnClasses,
@@ -20047,6 +20118,7 @@ function handleGetAllGdtcData() {
         yearTotal,
         hasHk1Declared,
         hasHk2Declared,
+        hasBothDeclared,
         isDeclared,
         store
       };
@@ -20092,6 +20164,28 @@ function handleGetAllGdtcData() {
       return !stats.isDeclared;
     }
 
+    function matchesHoaNhapAdminHkFilter(t, hkFilter) {
+      if (!hkFilter) return true;
+      const stats = getTeacherHoaNhapStats(t);
+      if (hkFilter === 'hk1_done') return stats.hasHk1Declared;
+      if (hkFilter === 'hk1_none') return !stats.hasHk1Declared;
+      if (hkFilter === 'hk2_done') return stats.hasHk2Declared;
+      if (hkFilter === 'hk2_none') return !stats.hasHk2Declared;
+      if (hkFilter === 'both_done') return stats.hasBothDeclared;
+      if (hkFilter === 'both_none') return !stats.hasHk1Declared && !stats.hasHk2Declared;
+      return true;
+    }
+
+    function getHoaNhapHkFilterNote(hkFilter) {
+      if (hkFilter === 'hk1_done') return ' • HK1: Đã kê khai';
+      if (hkFilter === 'hk1_none') return ' • HK1: Chưa kê khai';
+      if (hkFilter === 'hk2_done') return ' • HK2: Đã kê khai';
+      if (hkFilter === 'hk2_none') return ' • HK2: Chưa kê khai';
+      if (hkFilter === 'both_done') return ' • Đã kê khai cả 2 HK';
+      if (hkFilter === 'both_none') return ' • Chưa kê khai cả 2 HK';
+      return '';
+    }
+
     // Render Tab 1: Quản Lý Giáo Viên (Dạy Hòa Nhập)
     function renderHoaNhapAdminTeachersTable() {
       const tbody = document.getElementById('hn-admin-teachers-tbody');
@@ -20111,8 +20205,8 @@ function handleGetAllGdtcData() {
         });
       }
 
-      // Áp dụng bộ lọc 5 trạng thái của Quản Lý Giáo Viên
-      list = list.filter(t => matchesHoaNhapAdminStatusFilter(t, hoaNhapAdminStatusFilter));
+      // Áp dụng bộ lọc 5 trạng thái & bộ lọc HK1/HK2 của Quản Lý Giáo Viên
+      list = list.filter(t => matchesHoaNhapAdminStatusFilter(t, hoaNhapAdminStatusFilter) && matchesHoaNhapAdminHkFilter(t, hoaNhapAdminHkFilter));
 
       // Cập nhật badge số lượng giáo viên ở Tab 1
       const badgeCount = document.getElementById('hn-badge-admin-teachers-count');
@@ -20122,6 +20216,8 @@ function handleGetAllGdtcData() {
       const statsInfoEl = document.getElementById('hn-admin-teachers-stats-info');
       if (statsInfoEl) {
         const baseList = getHoaNhapTeachersList();
+        const hk1DoneCount = baseList.filter(t => getTeacherHoaNhapStats(t).hasHk1Declared).length;
+        const hk2DoneCount = baseList.filter(t => getTeacherHoaNhapStats(t).hasHk2Declared).length;
         const hnGvTotal = baseList.filter(t => {
           const s = getTeacherHoaNhapStats(t);
           return s.hasHnClasses || s.isDeclared;
@@ -20131,19 +20227,22 @@ function handleGetAllGdtcData() {
           return (s.hasHnClasses || s.isDeclared) && s.isDeclared;
         }).length;
         const notDeclaredHnGv = hnGvTotal - declaredHnGv;
+        const hkNote = ` • HK1: ${hk1DoneCount}/${baseList.length} • HK2: ${hk2DoneCount}/${baseList.length} đã kê khai`;
 
-        if (hoaNhapAdminStatusFilter === 'not_declared_classes') {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV chưa kê khai môn, lớp dạy (trên tổng số ${baseList.length} GV toàn trường)`;
+        if (hoaNhapAdminHkFilter) {
+          statsInfoEl.textContent = `Hiển thị ${list.length} / ${baseList.length} GV${getHoaNhapHkFilterNote(hoaNhapAdminHkFilter)}${hkNote}`;
+        } else if (hoaNhapAdminStatusFilter === 'not_declared_classes') {
+          statsInfoEl.textContent = `Hiển thị ${list.length} GV chưa kê khai môn, lớp dạy (trên tổng số ${baseList.length} GV toàn trường)${hkNote}`;
         } else if (hoaNhapAdminStatusFilter === 'all_teachers') {
-          statsInfoEl.textContent = `Hiển thị toàn bộ ${list.length} GV toàn trường (${declaredHnGv} GV dạy HN đã khai, ${notDeclaredHnGv} GV dạy HN chưa khai)`;
+          statsInfoEl.textContent = `Hiển thị ${list.length} / ${baseList.length} GV toàn trường (${declaredHnGv} GV dạy HN đã khai, ${notDeclaredHnGv} GV dạy HN chưa khai)${hkNote}`;
         } else if (hoaNhapAdminStatusFilter === 'hn_declared') {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV có HS hòa nhập đã kê khai (trên tổng số ${hnGvTotal} GV có HS hòa nhập)`;
+          statsInfoEl.textContent = `Hiển thị ${list.length} GV có HS hòa nhập đã kê khai (trên tổng số ${hnGvTotal} GV có HS hòa nhập)${hkNote}`;
         } else if (hoaNhapAdminStatusFilter === 'hn_not_declared') {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV có HS hòa nhập chưa kê khai (trên tổng số ${hnGvTotal} GV có HS hòa nhập)`;
+          statsInfoEl.textContent = `Hiển thị ${list.length} GV có HS hòa nhập chưa kê khai (trên tổng số ${hnGvTotal} GV có HS hòa nhập)${hkNote}`;
         } else if (hoaNhapAdminStatusFilter === 'declared_no_hn') {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV đã kê khai môn lớp dạy nhưng các lớp không có HS hòa nhập`;
+          statsInfoEl.textContent = `Hiển thị ${list.length} GV đã kê khai môn lớp dạy nhưng các lớp không có HS hòa nhập${hkNote}`;
         } else {
-          statsInfoEl.textContent = `Hiển thị ${list.length} GV (trên tổng số ${baseList.length} GV toàn trường)`;
+          statsInfoEl.textContent = `Hiển thị ${list.length} GV (trên tổng số ${baseList.length} GV toàn trường)${hkNote}`;
         }
       }
 
@@ -20408,6 +20507,7 @@ function handleGetAllGdtcData() {
               const soTuan = expectedWeeks;
               const tongTiet = tietTuan * soTuan;
 
+              const isIncompleteYear = (sem === 'all' && !stats.hasBothDeclared);
               rows.push({
                 teacherTk: t.taiKhoan,
                 teacherName: t.tenGv,
@@ -20419,8 +20519,9 @@ function handleGetAllGdtcData() {
                 students: sourceStudents,
                 tietTuan: tietTuan,
                 soTuan: soTuan,
-                tongTiet: tongTiet,
-                isDeclared: true
+                tongTiet: isIncompleteYear ? 0 : tongTiet,
+                isDeclared: true,
+                isIncompleteYear
               });
             });
           } else if (!stats.isDeclared) {
@@ -20510,6 +20611,7 @@ function handleGetAllGdtcData() {
                 const soTuan = expectedWeeks;
                 const tongTiet = tietTuan * soTuan;
 
+                const isIncompleteYear = (sem === 'all' && !stats.hasBothDeclared);
                 declaredRows.push({
                   teacherTk: t.taiKhoan,
                   teacherName: t.tenGv,
@@ -20518,8 +20620,9 @@ function handleGetAllGdtcData() {
                   students: clsItem.students,
                   tietTuan: tietTuan,
                   soTuan: soTuan,
-                  tongTiet: tongTiet,
-                  isDeclared: true
+                  tongTiet: isIncompleteYear ? 0 : tongTiet,
+                  isDeclared: true,
+                  isIncompleteYear
                 });
               }
             });
@@ -20679,9 +20782,10 @@ function handleGetAllGdtcData() {
       // Tính tổng số tiết thực dạy/tuần và tổng tiết toàn trường trực tiếp từ danh sách các dòng hiển thị
       let totalPeriodsAllSchool = 0;
       let totalPeriodsPerWeekSchool = 0;
+      const isSummaryYearBlocked = (hoaNhapAdminActiveSem === 'all') && summaryRows.length > 0 && summaryRows.every(r => r.isIncompleteYear || !r.isDeclared);
       summaryRows.forEach(r => {
         totalPeriodsPerWeekSchool += (parseFloat(r.tietTuan) || 0);
-        totalPeriodsAllSchool += (parseFloat(r.tongTiet) || 0);
+        if (!r.isIncompleteYear) totalPeriodsAllSchool += (parseFloat(r.tongTiet) || 0);
       });
 
       // Cập nhật 4 thẻ chỉ số động theo Khối đã chọn
@@ -20724,10 +20828,10 @@ function handleGetAllGdtcData() {
       }
 
       const statTotalPeriods = document.getElementById('hn-sum-stat-total-periods');
-      if (statTotalPeriods) statTotalPeriods.textContent = `${formatNumber(totalPeriodsAllSchool)} tiết`;
+      if (statTotalPeriods) statTotalPeriods.textContent = isSummaryYearBlocked ? '--' : `${formatNumber(totalPeriodsAllSchool)} tiết`;
 
       const badgeSummaryPeriods = document.getElementById('hn-badge-admin-total-periods');
-      if (badgeSummaryPeriods) badgeSummaryPeriods.textContent = `${formatNumber(totalPeriodsAllSchool)} tiết`;
+      if (badgeSummaryPeriods) badgeSummaryPeriods.textContent = isSummaryYearBlocked ? '--' : `${formatNumber(totalPeriodsAllSchool)} tiết`;
 
       if (summaryRows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400 italic">Không có dữ liệu phù hợp với bộ lọc</td></tr>`;
@@ -20815,7 +20919,7 @@ function handleGetAllGdtcData() {
           </td>
           <td class="py-3 px-3 text-center font-black text-indigo-950 bg-indigo-50/30 border-r border-slate-200">${formatNumber(r.tietTuan)}</td>
           <td class="py-3 px-3 text-center text-slate-700 border-r border-slate-200">${formatNumber(r.soTuan)}</td>
-          <td class="py-3 px-3 text-center font-black text-purple-950 bg-purple-100/40 text-sm border-r border-slate-200">${formatNumber(r.tongTiet)}</td>
+          <td class="py-3 px-3 text-center font-black ${r.isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50/50' : 'text-purple-950 bg-purple-100/40'} text-sm border-r border-slate-200">${r.isIncompleteYear ? '--' : formatNumber(r.tongTiet)}</td>
           <td class="py-3 px-2 text-center">
             ${r.teacherTk ? `
               <button type="button" onclick="openAdminViewTeacherHoaNhapModal('${safeTk}')"
@@ -20834,7 +20938,7 @@ function handleGetAllGdtcData() {
       if (footPeriodsPerWeek) footPeriodsPerWeek.textContent = formatNumber(totalPeriodsPerWeekSchool);
 
       const footTotalPeriods = document.getElementById('hn-admin-foot-total-periods');
-      if (footTotalPeriods) footTotalPeriods.textContent = `${formatNumber(totalPeriodsAllSchool)} tiết`;
+      if (footTotalPeriods) footTotalPeriods.textContent = isSummaryYearBlocked ? '--' : `${formatNumber(totalPeriodsAllSchool)} tiết`;
 
       if (tfoot) {
         tfoot.innerHTML = `
@@ -20844,7 +20948,7 @@ function handleGetAllGdtcData() {
             </td>
             <td id="hn-admin-foot-periods-per-week" class="py-3 px-3 font-black text-indigo-950 bg-indigo-100/60 text-xs sm:text-sm text-center border-r border-slate-200">${formatNumber(totalPeriodsPerWeekSchool)}</td>
             <td class="py-3 px-3 text-slate-400 font-normal text-xs italic text-center border-r border-slate-200">--</td>
-            <td id="hn-admin-foot-total-periods" class="py-3 px-3 font-black text-purple-950 bg-purple-200/60 text-sm sm:text-base text-center border-r border-slate-200">${formatNumber(totalPeriodsAllSchool)} tiết</td>
+            <td id="hn-admin-foot-total-periods" class="py-3 px-3 font-black text-purple-950 bg-purple-200/60 text-sm sm:text-base text-center border-r border-slate-200">${isSummaryYearBlocked ? '--' : (formatNumber(totalPeriodsAllSchool) + ' tiết')}</td>
             <td class="py-3 px-2"></td>
           </tr>
         `;
@@ -21730,9 +21834,10 @@ function handleGetAllGdtcData() {
 
       let totalPeriodsPerWeekSchool = 0;
       let totalPeriodsAllSchool = 0;
+      const isSummaryYearBlocked = (sem === 'all') && summaryRows.length > 0 && summaryRows.every(r => r.isIncompleteYear || !r.isDeclared);
       summaryRows.forEach(r => {
         totalPeriodsPerWeekSchool += r.tietTuan;
-        totalPeriodsAllSchool += r.tongTiet;
+        if (!r.isIncompleteYear) totalPeriodsAllSchool += r.tongTiet;
       });
 
       const filterTitleNote = hoaNhapSummaryStatusFilter === 'declared'
@@ -21773,7 +21878,7 @@ function handleGetAllGdtcData() {
             </td>
             <td class="py-1 px-0.5 border border-slate-300 font-black text-center">${formatNumber(totalPeriodsPerWeekSchool)}</td>
             <td class="py-1 px-0.5 border border-slate-300 text-slate-400 font-normal italic text-center">--</td>
-            <td class="py-1 px-0.5 border border-slate-300 font-black bg-slate-200 text-center">${formatNumber(totalPeriodsAllSchool)}</td>
+            <td class="py-1 px-0.5 border border-slate-300 font-black bg-slate-200 text-center">${isSummaryYearBlocked ? '--' : formatNumber(totalPeriodsAllSchool)}</td>
           </tr>
         </tfoot>
       `;
@@ -21845,7 +21950,7 @@ function handleGetAllGdtcData() {
               <td class="py-0.5 px-0.5 border border-slate-300 align-middle leading-tight">${hsLevels}</td>
               <td class="py-0.5 px-0.5 border border-slate-300 font-bold align-middle">${formatNumber(r.tietTuan)}</td>
               <td class="py-0.5 px-0.5 border border-slate-300 align-middle">${formatNumber(r.soTuan)}</td>
-              <td class="py-0.5 px-0.5 border border-slate-300 font-black bg-slate-50 align-middle">${formatNumber(r.tongTiet)}</td>
+              <td class="py-0.5 px-0.5 border border-slate-300 font-black ${r.isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50' : 'bg-slate-50'} align-middle">${r.isIncompleteYear ? '--' : formatNumber(r.tongTiet)}</td>
             </tr>
           `;
         });
@@ -21921,7 +22026,7 @@ function handleGetAllGdtcData() {
         });
       }
 
-      list = list.filter(t => matchesHoaNhapAdminStatusFilter(t, hoaNhapAdminStatusFilter));
+      list = list.filter(t => matchesHoaNhapAdminStatusFilter(t, hoaNhapAdminStatusFilter) && matchesHoaNhapAdminHkFilter(t, hoaNhapAdminHkFilter));
 
       if (list.length === 0) {
         showToast("Không có dữ liệu giáo viên để xuất PDF!", "warning");
@@ -21945,12 +22050,16 @@ function handleGetAllGdtcData() {
       const declaredCount = list.filter(t => getTeacherHoaNhapStats(t).isDeclared).length;
 
       let sumHk1 = 0, sumHk2 = 0, sumYear = 0, totalHnClassesCount = 0;
+      let hasAnyBothDeclared = false;
       list.forEach(t => {
         const stats = getTeacherHoaNhapStats(t);
         totalHnClassesCount += stats.hnClassesList.length || 0;
         sumHk1 += stats.hk1Total || 0;
         sumHk2 += stats.hk2Total || 0;
-        sumYear += stats.yearTotal || 0;
+        if (stats.hasBothDeclared) {
+          hasAnyBothDeclared = true;
+          sumYear += stats.yearTotal || 0;
+        }
       });
 
       let filterTitleNote = "";
@@ -22005,7 +22114,7 @@ function handleGetAllGdtcData() {
             <td class="py-1 px-0.5 border border-slate-300 text-center text-emerald-800">${declaredCount}/${totalGv}</td>
             <td class="py-1 px-0.5 border border-slate-300 text-center">${formatNumber(sumHk1)}</td>
             <td class="py-1 px-0.5 border border-slate-300 text-center">${formatNumber(sumHk2)}</td>
-            <td class="py-1 px-0.5 border border-slate-300 text-center bg-slate-200">${formatNumber(sumYear)}</td>
+            <td class="py-1 px-0.5 border border-slate-300 text-center bg-slate-200">${hasAnyBothDeclared ? formatNumber(sumYear) : '--'}</td>
           </tr>
         </tfoot>
       `;
@@ -22055,7 +22164,7 @@ function handleGetAllGdtcData() {
               <td class="py-1 px-0.5 border border-slate-300 ${stats.isDeclared ? 'font-bold text-emerald-800' : 'text-slate-400'}">${statusText}</td>
               <td class="py-1 px-0.5 border border-slate-300 font-bold text-slate-800">${stats.hk1Total > 0 ? formatNumber(stats.hk1Total) : '--'}</td>
               <td class="py-1 px-0.5 border border-slate-300 font-bold text-slate-800">${stats.hk2Total > 0 ? formatNumber(stats.hk2Total) : '--'}</td>
-              <td class="py-1 px-0.5 border border-slate-300 font-black text-purple-950 bg-purple-50/50">${stats.yearTotal > 0 ? formatNumber(stats.yearTotal) : '--'}</td>
+              <td class="py-1 px-0.5 border border-slate-300 font-black ${stats.hasBothDeclared ? 'text-purple-950 bg-purple-50/50' : 'text-slate-400 font-normal italic bg-slate-50/50'}">${stats.hasBothDeclared ? formatNumber(stats.yearTotal) : '--'}</td>
             </tr>
           `;
         });
@@ -22146,7 +22255,7 @@ function handleGetAllGdtcData() {
         });
       }
 
-      list = list.filter(t => matchesHoaNhapAdminStatusFilter(t, hoaNhapAdminStatusFilter));
+      list = list.filter(t => matchesHoaNhapAdminStatusFilter(t, hoaNhapAdminStatusFilter) && matchesHoaNhapAdminHkFilter(t, hoaNhapAdminHkFilter));
 
       if (list.length === 0) {
         showToast("Không có dữ liệu giáo viên để xuất Excel!", "warning");
@@ -22225,6 +22334,7 @@ function handleGetAllGdtcData() {
       ];
 
       let sumHk1 = 0, sumHk2 = 0, sumYear = 0;
+      let hasAnyBothDeclared = false;
       let totalHnClassesCount = 0;
       let declaredCount = 0;
 
@@ -22236,11 +22346,14 @@ function handleGetAllGdtcData() {
         const hnCount = stats.hnClassesList.length || 0;
         const hk1 = stats.hk1Total || 0;
         const hk2 = stats.hk2Total || 0;
-        const year = stats.yearTotal || 0;
+        const year = stats.hasBothDeclared ? (stats.yearTotal || 0) : "--";
 
         sumHk1 += hk1;
         sumHk2 += hk2;
-        sumYear += year;
+        if (stats.hasBothDeclared) {
+          hasAnyBothDeclared = true;
+          sumYear += stats.yearTotal || 0;
+        }
         totalHnClassesCount += hnCount;
         if (stats.isDeclared) declaredCount++;
 
@@ -22266,7 +22379,7 @@ function handleGetAllGdtcData() {
       sumRow[7] = `${declaredCount}/${list.length} đã kê khai`;
       sumRow[8] = sumHk1;
       sumRow[9] = sumHk2;
-      sumRow[10] = sumYear;
+      sumRow[10] = hasAnyBothDeclared ? sumYear : "--";
       aoa.push(sumRow);
 
       // Khối ký tên giống hệt file PDF
@@ -22421,14 +22534,15 @@ function handleGetAllGdtcData() {
 
       let totalTietTuan = 0;
       let totalTongTiet = 0;
+      const isSummaryYearBlocked = (sem === 'all') && summaryRows.length > 0 && summaryRows.every(r => r.isIncompleteYear || !r.isDeclared);
 
       summaryRows.forEach((r, idx) => {
         const tietTuan = parseFloat(r.tietTuan) || 0;
         const soTuan = parseFloat(r.soTuan) || 0;
-        const tongTiet = parseFloat(r.tongTiet) || (tietTuan * soTuan);
+        const tongTiet = r.isIncompleteYear ? "--" : (parseFloat(r.tongTiet) || (tietTuan * soTuan));
 
         totalTietTuan += tietTuan;
-        totalTongTiet += tongTiet;
+        if (!r.isIncompleteYear) totalTongTiet += tongTiet;
 
         let hsText = "";
         let birthText = "";
@@ -22476,7 +22590,7 @@ function handleGetAllGdtcData() {
       sumRow[0] = "TỔNG CỘNG TOÀN TRƯỜNG";
       sumRow[8] = totalTietTuan;
       sumRow[9] = "--";
-      sumRow[10] = totalTongTiet;
+      sumRow[10] = isSummaryYearBlocked ? "--" : totalTongTiet;
       aoa.push(sumRow);
 
       // Khối ký tên giống hệt file PDF
@@ -23765,6 +23879,7 @@ function handleGetAllGdtcData() {
       let sumColDayTuan = 0;
       let sumColThucHanhTuan = 0;
       let sumColPhucap = 0;
+      let hasAnyCompleteYearGdtc = false;
 
       if (declaredTeachers.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400 italic">Chưa có giáo viên nào kê khai dữ liệu cho ${semName}</td></tr>`;
@@ -23779,6 +23894,7 @@ function handleGetAllGdtcData() {
 
       declaredTeachers.forEach((t, idx) => {
         const store = getTeacherGdtcStore(t);
+        const isIncompleteYear = (sem === 'all') && !(isTeacherGdtcDeclared(t, 'hk1') && isTeacherGdtcDeclared(t, 'hk2'));
         let weeks = [];
         if (sem === 'hk1') {
           weeks = store.hk1 || [];
@@ -23807,31 +23923,35 @@ function handleGetAllGdtcData() {
         const tietThucHanhTuan = totalThucHanh > 0 ? Math.round((totalThucHanh / divisor) * 10) / 10 : 0;
         const tietPhucap = totalThucHanh; // Số tiết được hưởng phụ cấp = tổng tiết thực hành
 
-        sumColDayTuan += tietDayTuan;
-        sumColThucHanhTuan += tietThucHanhTuan;
-        sumColPhucap += tietPhucap;
+        if (!isIncompleteYear) {
+          hasAnyCompleteYearGdtc = true;
+          sumColDayTuan += tietDayTuan;
+          sumColThucHanhTuan += tietThucHanhTuan;
+          sumColPhucap += tietPhucap;
+        }
 
         const tr = document.createElement('tr');
         tr.className = "hover:bg-amber-50/20 transition text-center text-xs sm:text-sm";
         tr.innerHTML = `
       <td class="border border-slate-300 py-2.5 px-3 font-semibold text-slate-700">${idx + 1}</td>
       <td class="border border-slate-300 py-2.5 px-4 text-left font-bold text-slate-900">${t.tenGv || t.taiKhoan}</td>
-      <td class="border border-slate-300 py-2.5 px-3 font-medium text-slate-800">${tietDayTuan}</td>
-      <td class="border border-slate-300 py-2.5 px-3 font-medium text-slate-800">${tietThucHanhTuan}</td>
-      <td class="border border-slate-300 py-2.5 px-4 font-black text-amber-900 bg-amber-50/40">${tietPhucap}</td>
+      <td class="border border-slate-300 py-2.5 px-3 font-medium ${isIncompleteYear ? 'text-slate-400 italic' : 'text-slate-800'}">${isIncompleteYear ? '--' : tietDayTuan}</td>
+      <td class="border border-slate-300 py-2.5 px-3 font-medium ${isIncompleteYear ? 'text-slate-400 italic' : 'text-slate-800'}">${isIncompleteYear ? '--' : tietThucHanhTuan}</td>
+      <td class="border border-slate-300 py-2.5 px-4 font-black ${isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50/50' : 'text-amber-900 bg-amber-50/40'}">${isIncompleteYear ? '--' : tietPhucap}</td>
     `;
         tbody.appendChild(tr);
       });
 
+      const showGdtcTotals = (sem !== 'all') || hasAnyCompleteYearGdtc;
       // Cập nhật hàng Tổng cộng ở footer
       const sumDayEl = document.getElementById('gdtc-summary-sum-day-tuan');
-      if (sumDayEl) sumDayEl.textContent = Math.round(sumColDayTuan * 10) / 10;
+      if (sumDayEl) sumDayEl.textContent = showGdtcTotals ? (Math.round(sumColDayTuan * 10) / 10) : '--';
 
       const sumThucHanhEl = document.getElementById('gdtc-summary-sum-thuchanh-tuan');
-      if (sumThucHanhEl) sumThucHanhEl.textContent = Math.round(sumColThucHanhTuan * 10) / 10;
+      if (sumThucHanhEl) sumThucHanhEl.textContent = showGdtcTotals ? (Math.round(sumColThucHanhTuan * 10) / 10) : '--';
 
       const sumPhucapEl = document.getElementById('gdtc-summary-sum-phucap');
-      if (sumPhucapEl) sumPhucapEl.textContent = sumColPhucap;
+      if (sumPhucapEl) sumPhucapEl.textContent = showGdtcTotals ? sumColPhucap : '--';
     }
 
     /**
@@ -24000,9 +24120,11 @@ function handleGetAllGdtcData() {
       let sumDayTuan = 0;
       let sumThucHanhTuan = 0;
       let sumPhucap = 0;
+      let hasAnyCompleteYearGdtc = false;
 
       const teacherDataList = declaredTeachers.map((t, idx) => {
         const store = getTeacherGdtcStore(t);
+        const isIncompleteYear = (sem === 'all') && !(isTeacherGdtcDeclared(t, 'hk1') && isTeacherGdtcDeclared(t, 'hk2'));
         let weeks = sem === 'hk1' ? (store.hk1 || []) : (sem === 'hk2' ? (store.hk2 || []) : [...(store.hk1 || []), ...(store.hk2 || [])]);
 
         let totalDay = 0;
@@ -24024,18 +24146,22 @@ function handleGetAllGdtcData() {
         const tietThucHanhTuan = totalThucHanh > 0 ? Math.round((totalThucHanh / divisor) * 10) / 10 : 0;
         const tietPhucap = totalThucHanh;
 
-        sumDayTuan += tietDayTuan;
-        sumThucHanhTuan += tietThucHanhTuan;
-        sumPhucap += tietPhucap;
+        if (!isIncompleteYear) {
+          hasAnyCompleteYearGdtc = true;
+          sumDayTuan += tietDayTuan;
+          sumThucHanhTuan += tietThucHanhTuan;
+          sumPhucap += tietPhucap;
+        }
 
         return {
           stt: idx + 1,
           name: t.tenGv || t.taiKhoan,
-          tietDayTuan,
-          tietThucHanhTuan,
-          tietPhucap
+          tietDayTuan: isIncompleteYear ? '--' : tietDayTuan,
+          tietThucHanhTuan: isIncompleteYear ? '--' : tietThucHanhTuan,
+          tietPhucap: isIncompleteYear ? '--' : tietPhucap
         };
       });
+      const showGdtcTotals = (sem !== 'all') || hasAnyCompleteYearGdtc;
 
       const pages = paginateGdtcSummaryPdf(teacherDataList.length);
       const totalPages = pages.length;
@@ -24056,9 +24182,9 @@ function handleGetAllGdtcData() {
     <tfoot>
       <tr style="text-align: center; font-weight: bold; background-color: #f8fafc;">
         <td colspan="2" style="border: 1px solid #000; padding: 6px 8px; font-weight: bold; text-align: center; text-transform: uppercase;">Tổng cộng</td>
-        <td style="border: 1px solid #000; padding: 6px 4px;">${Math.round(sumDayTuan * 10) / 10}</td>
-        <td style="border: 1px solid #000; padding: 6px 4px;">${Math.round(sumThucHanhTuan * 10) / 10}</td>
-        <td style="border: 1px solid #000; padding: 6px 4px; font-weight: bold;">${sumPhucap}</td>
+        <td style="border: 1px solid #000; padding: 6px 4px;">${showGdtcTotals ? (Math.round(sumDayTuan * 10) / 10) : '--'}</td>
+        <td style="border: 1px solid #000; padding: 6px 4px;">${showGdtcTotals ? (Math.round(sumThucHanhTuan * 10) / 10) : '--'}</td>
+        <td style="border: 1px solid #000; padding: 6px 4px; font-weight: bold;">${showGdtcTotals ? sumPhucap : '--'}</td>
       </tr>
     </tfoot>
   `;
@@ -24226,9 +24352,11 @@ function handleGetAllGdtcData() {
       let sumDayTuan = 0;
       let sumThucHanhTuan = 0;
       let sumPhucap = 0;
+      let hasAnyCompleteYearGdtc = false;
 
       declaredTeachers.forEach((t, idx) => {
         const store = getTeacherGdtcStore(t);
+        const isIncompleteYear = (sem === 'all') && !(isTeacherGdtcDeclared(t, 'hk1') && isTeacherGdtcDeclared(t, 'hk2'));
         let weeks = sem === 'hk1' ? (store.hk1 || []) : (sem === 'hk2' ? (store.hk2 || []) : [...(store.hk1 || []), ...(store.hk2 || [])]);
 
         let totalDay = 0;
@@ -24250,21 +24378,31 @@ function handleGetAllGdtcData() {
         const tietThucHanhTuan = totalThucHanh > 0 ? Math.round((totalThucHanh / divisor) * 10) / 10 : 0;
         const tietPhucap = totalThucHanh;
 
-        sumDayTuan += tietDayTuan;
-        sumThucHanhTuan += tietThucHanhTuan;
-        sumPhucap += tietPhucap;
+        if (!isIncompleteYear) {
+          hasAnyCompleteYearGdtc = true;
+          sumDayTuan += tietDayTuan;
+          sumThucHanhTuan += tietThucHanhTuan;
+          sumPhucap += tietPhucap;
+        }
 
         aoa.push([
           idx + 1,
           t.tenGv || t.taiKhoan,
-          tietDayTuan,
-          tietThucHanhTuan,
-          tietPhucap
+          isIncompleteYear ? '--' : tietDayTuan,
+          isIncompleteYear ? '--' : tietThucHanhTuan,
+          isIncompleteYear ? '--' : tietPhucap
         ]);
       });
 
+      const showGdtcTotals = (sem !== 'all') || hasAnyCompleteYearGdtc;
       // Hàng Tổng cộng
-      const sumRow = ["TỔNG CỘNG", "", Math.round(sumDayTuan * 10) / 10, Math.round(sumThucHanhTuan * 10) / 10, sumPhucap];
+      const sumRow = [
+        "TỔNG CỘNG",
+        "",
+        showGdtcTotals ? (Math.round(sumDayTuan * 10) / 10) : '--',
+        showGdtcTotals ? (Math.round(sumThucHanhTuan * 10) / 10) : '--',
+        showGdtcTotals ? sumPhucap : '--'
+      ];
       aoa.push(sumRow);
 
       // 2 hàng trống ngăn cách
