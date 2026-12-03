@@ -18942,7 +18942,7 @@ function handleGetAllGdtcData() {
     }
 
     // Helper chuẩn hóa chuỗi môn giảng dạy của Phân hệ 2 (ưu tiên store.subjects hiện tại)
-    function getHoaNhapDisplaySubjectText(store, teacher, fallback = 'Tin học') {
+    function getHoaNhapDisplaySubjectText(store, teacher, fallback = '--') {
       if (store && Array.isArray(store.subjects) && store.subjects.length > 0) {
         return store.subjects.join(", ");
       }
@@ -20193,7 +20193,7 @@ function handleGetAllGdtcData() {
           <div class="grid grid-cols-2 gap-x-4 gap-y-1">
             <p><strong>Họ và tên giáo viên:</strong> ${escapeHtml(teacher.tenGv || 'Giáo viên')}</p>
             <p><strong>Ngày sinh:</strong> ${escapeHtml(teacher.ngaySinh || 'Chưa cập nhật')}</p>
-            <p><strong>Môn giảng dạy:</strong> ${escapeHtml(getHoaNhapDisplaySubjectText(store, teacher, 'Tin học'))}</p>
+            <p><strong>Môn giảng dạy:</strong> ${escapeHtml(getHoaNhapDisplaySubjectText(store, teacher, 'Chưa chọn'))}</p>
             <p><strong>Lớp giảng dạy:</strong> ${escapeHtml(displayClasses)}</p>
           </div>
         </div>
@@ -21977,7 +21977,7 @@ function handleGetAllGdtcData() {
         : parseTeacherLopDay(t.lopDay || '');
       const displayClasses = formatTeacherClassesSummary(tClasses) || tClasses.join(", ") || "--";
       document.getElementById('modal-hn-admin-teacher-classes').textContent = displayClasses;
-      document.getElementById('modal-hn-admin-teacher-subject').textContent = getHoaNhapDisplaySubjectText(store, t, "Tin học");
+      document.getElementById('modal-hn-admin-teacher-subject').textContent = getHoaNhapDisplaySubjectText(store, t, "Chưa chọn");
 
       renderAdminModalHoaNhapTable();
       modal.classList.remove('hidden');
@@ -22541,8 +22541,8 @@ function handleGetAllGdtcData() {
         pageTeachers.forEach((t, localIdx) => {
           const globalIdx = pageInfo.start + localIdx + 1;
           const stats = getTeacherHoaNhapStats(t);
-          const tClasses = parseTeacherLopDay(t.lopDay || '');
-          const displayClasses = formatTeacherClassesSummary(tClasses) || tClasses.join(", ") || "--";
+          const hnClasses = (stats.store && Array.isArray(stats.store.classes) && stats.store.classes.length > 0) ? stats.store.classes : [];
+          const displayClasses = hnClasses.length > 0 ? (formatTeacherClassesSummary(hnClasses) || hnClasses.join(", ")) : "--";
           const hnClassesText = stats.hnClassesList.join(", ") || "--";
           const rowDeclared = isDeclaredForFilter(stats);
           const statusText = rowDeclared ? "Đã kê khai" : "Chưa kê khai";
@@ -22553,7 +22553,7 @@ function handleGetAllGdtcData() {
               <td class="py-1 px-0.5 border border-slate-300 font-bold">${globalIdx}</td>
               <td class="py-1 px-1 border border-slate-300 text-left font-mono text-[8.5px]">${escapeHtml(normalizeUsername(t.taiKhoan || '--'))}</td>
               <td class="py-1 px-1 border border-slate-300 text-left font-bold text-slate-800">${escapeHtml(t.tenGv || '--')}</td>
-              <td class="py-1 px-0.5 border border-slate-300">${escapeHtml(getHoaNhapDisplaySubjectText(stats.store, t, 'Tin học'))}</td>
+              <td class="py-1 px-0.5 border border-slate-300">${escapeHtml(getHoaNhapDisplaySubjectText(stats.store, t, '--'))}</td>
               <td class="py-1 px-1 border border-slate-300 text-left text-[8px]">${escapeHtml(displayClasses)}</td>
               <td class="py-1 px-1 border border-slate-300 text-center text-[8px] font-bold text-indigo-900">${escapeHtml(hnClassesText)}</td>
               <td class="py-1 px-0.5 border border-slate-300 font-bold">${stats.hnClassesList.length || 0}</td>
@@ -22729,8 +22729,8 @@ function handleGetAllGdtcData() {
 
       list.forEach((t, idx) => {
         const stats = getTeacherHoaNhapStats(t);
-        const tClasses = parseTeacherLopDay(t.lopDay || '');
-        const displayClasses = formatTeacherClassesSummary(tClasses) || tClasses.join(", ") || "--";
+        const hnClasses = (stats.store && Array.isArray(stats.store.classes) && stats.store.classes.length > 0) ? stats.store.classes : [];
+        const displayClasses = hnClasses.length > 0 ? (formatTeacherClassesSummary(hnClasses) || hnClasses.join(", ")) : "--";
         const hnClassesText = stats.hnClassesList.join(", ") || "--";
         const hnCount = stats.hnClassesList.length || 0;
         const hk1 = stats.hk1Total || 0;
@@ -22751,7 +22751,7 @@ function handleGetAllGdtcData() {
           idx + 1,
           normalizeUsername(t.taiKhoan),
           t.tenGv || "",
-          getHoaNhapDisplaySubjectText(stats.store, t, "Tin học"),
+          getHoaNhapDisplaySubjectText(stats.store, t, "--"),
           displayClasses,
           hnClassesText,
           hnCount,
