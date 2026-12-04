@@ -259,8 +259,13 @@
     }
 
     @keyframes bgMusicSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     .bg-music-disc-spin {
@@ -268,8 +273,15 @@
     }
 
     @keyframes bgMusicEq {
-      0%, 100% { height: 4px; }
-      50% { height: 13px; }
+
+      0%,
+      100% {
+        height: 4px;
+      }
+
+      50% {
+        height: 13px;
+      }
     }
 
     .bg-music-eq-bar {
@@ -280,6 +292,7 @@
     }
 
     @media print {
+
       .no-print,
       #bg-music-popover {
         display: none !important;
@@ -424,7 +437,8 @@
         </button>
 
         <div class="pt-2 text-center text-[11px] text-slate-600">
-          <i class="fa-solid fa-shield-halved text-sky-600 mr-1"></i>Hệ thống sổ quản lý - tính tiết vượt • Tác giả: Nguyễn Phi Hùng • Zalo: 0938750424
+          <i class="fa-solid fa-shield-halved text-sky-600 mr-1"></i>Hệ thống sổ quản lý - tính tiết vượt • Tác giả:
+          Nguyễn Phi Hùng • Zalo: 0938750424
         </div>
       </form>
     </div>
@@ -554,7 +568,8 @@
   <!-- ========================================================
        HUB CHỌN PHÂN HỆ LÀM VIỆC (DÀNH CHO CẢ GV VÀ ADMIN)
        ======================================================== -->
-  <div id="module-selection-portal" class="flex-grow flex flex-col justify-between min-h-screen bg-gradient-to-br from-sky-50 via-cyan-50 to-sky-100 hidden">
+  <div id="module-selection-portal"
+    class="flex-grow flex flex-col justify-between min-h-screen bg-gradient-to-br from-sky-50 via-cyan-50 to-sky-100 hidden">
     <!-- Header Hub -->
     <header class="bg-white/90 backdrop-blur-md border-b border-sky-200/80 sticky top-0 z-30 shadow-2xs">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
@@ -598,7 +613,8 @@
           <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
             class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 shadow-2xs">
             <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
-            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+            <span
+              class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
           </button>
 
           <button type="button" onclick="handleLogout()" title="Đăng xuất khỏi tài khoản"
@@ -780,7 +796,8 @@
     </main>
 
     <!-- Footer -->
-    <footer class="max-w-7xl mx-auto px-4 py-4 text-center text-xs sm:text-sm font-bold text-slate-700" id="teacher-footer-school-name">
+    <footer class="max-w-7xl mx-auto px-4 py-4 text-center text-xs sm:text-sm font-bold text-slate-700"
+      id="teacher-footer-school-name">
       Tác giả: Nguyễn Phi Hùng (Zalo: 0938750424)
     </footer>
   </div>
@@ -860,7 +877,8 @@
           <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
             class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-white/10 hover:bg-white/20 text-sky-200 border border-white/15">
             <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
-            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900"></span>
+            <span
+              class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900"></span>
           </button>
 
           <!-- Nút Thoát -->
@@ -1678,7 +1696,8 @@
           <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
             class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 shadow-2xs">
             <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
-            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900"></span>
+            <span
+              class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900"></span>
           </button>
 
           <!-- Nút Thoát / Đăng xuất -->
@@ -2228,7 +2247,8 @@
           <div
             class="px-2.5 py-1.5 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-200">
             <i class="fa-solid fa-school text-amber-600 hidden md:inline"></i>
-            <span id="teacher-header-chip-school-name" class="hidden md:inline font-semibold text-emerald-700">THCS AN NHƠN</span>
+            <span id="teacher-header-chip-school-name" class="hidden md:inline font-semibold text-emerald-700">THCS AN
+              NHƠN</span>
             <span class="hidden md:inline text-emerald-300">•</span>
             <span id="display-teacher-name" class="max-w-[120px] sm:max-w-xs truncate">Giáo viên</span>
             <span id="display-teacher-dob" class="hidden sm:inline font-medium text-emerald-700 text-[11px]"></span>
@@ -2254,7 +2274,8 @@
           <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
             class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 shadow-2xs">
             <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
-            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+            <span
+              class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
           </button>
 
           <!-- Nút Đăng xuất -->
@@ -2658,7 +2679,8 @@
           <button type="button" onclick="toggleBgMusicPopover(this, event)" title="Nhạc nền thư giãn"
             class="bg-music-toggle-btn relative w-9 h-9 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">
             <i class="bg-music-btn-icon fa-solid fa-volume-high text-xs"></i>
-            <span class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900"></span>
+            <span
+              class="bg-music-btn-dot hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900"></span>
           </button>
 
           <!-- Nút Đăng xuất -->
@@ -8408,7 +8430,8 @@ function handleGetAllGdtcData() {
 
       <div id="global-lock-modal-desc"
         class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 text-xs text-rose-900 leading-relaxed mb-5">
-        Sau khi khóa, toàn bộ giáo viên chỉ có thể xem số liệu và xuất phiếu PDF, không thể chỉnh sửa hay lưu dữ liệu mới cho đến khi được mở khóa lại.
+        Sau khi khóa, toàn bộ giáo viên chỉ có thể xem số liệu và xuất phiếu PDF, không thể chỉnh sửa hay lưu dữ liệu
+        mới cho đến khi được mở khóa lại.
       </div>
 
       <div class="flex items-center justify-end gap-2.5">
@@ -8439,7 +8462,8 @@ function handleGetAllGdtcData() {
         </div>
         <div class="min-w-0">
           <p id="bg-music-title" class="text-xs font-black text-slate-800 truncate">♫ Woman In Love</p>
-          <p id="bg-music-subtitle" class="text-[11px] font-medium text-slate-500 truncate">Barbra Streisand (Du dương) • 50%</p>
+          <p id="bg-music-subtitle" class="text-[11px] font-medium text-slate-500 truncate">Barbra Streisand (Du dương)
+            • 50%</p>
         </div>
       </div>
 
@@ -8482,13 +8506,17 @@ function handleGetAllGdtcData() {
         class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
       <div class="grid grid-cols-4 gap-1.5 mt-2.5">
         <button type="button" data-vol="15" onclick="setBgMusicVolume(15)"
-          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">15% Nhẹ</button>
+          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">15%
+          Nhẹ</button>
         <button type="button" data-vol="30" onclick="setBgMusicVolume(30)"
-          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">30% Chuẩn</button>
+          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">30%
+          Chuẩn</button>
         <button type="button" data-vol="50" onclick="setBgMusicVolume(50)"
-          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-blue-600 text-white border-blue-600">50% Vừa</button>
+          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-blue-600 text-white border-blue-600">50%
+          Vừa</button>
         <button type="button" data-vol="80" onclick="setBgMusicVolume(80)"
-          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">80% To</button>
+          class="bg-music-preset-btn py-1 rounded-lg text-[10px] font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">80%
+          To</button>
       </div>
     </div>
 
@@ -8584,11 +8612,11 @@ function handleGetAllGdtcData() {
     function setCurrentSchoolYear(raw, isAuthoritativeMaster = false) {
       const cleaned = normalizeSchoolYearText(raw);
       if (cleaned) {
-        try { localStorage.setItem(SCHOOL_YEAR_STORAGE_KEY, cleaned); } catch (e) {}
+        try { localStorage.setItem(SCHOOL_YEAR_STORAGE_KEY, cleaned); } catch (e) { }
         return cleaned;
       }
       if (isAuthoritativeMaster) {
-        try { localStorage.removeItem(SCHOOL_YEAR_STORAGE_KEY); } catch (e) {}
+        try { localStorage.removeItem(SCHOOL_YEAR_STORAGE_KEY); } catch (e) { }
       }
       return '';
     }
@@ -8598,7 +8626,7 @@ function handleGetAllGdtcData() {
         const stored = localStorage.getItem(SCHOOL_YEAR_STORAGE_KEY);
         const cleaned = normalizeSchoolYearText(stored);
         if (cleaned) return cleaned;
-      } catch (e) {}
+      } catch (e) { }
       return DEFAULT_SCHOOL_YEAR;
     }
 
@@ -8836,6 +8864,9 @@ function handleGetAllGdtcData() {
             localStorage.setItem(HUB_SCHOOLS_CACHE_KEY, JSON.stringify(res.schools));
             renderLoginSchoolDropdown(hubSchoolsList);
             renderAdminHubSchoolsTable(hubSchoolsList);
+            if (typeof updateHoaNhapSummaryClassButtonLabel === 'function') {
+              updateHoaNhapSummaryClassButtonLabel();
+            }
           }
         }
       } catch (err) {
@@ -9153,13 +9184,19 @@ function handleGetAllGdtcData() {
       return [`${grade}/1`, `${grade}/2`, `${grade}/3`, `${grade}/4`];
     }
 
+    function getCurrentHubSchool() {
+      if (!Array.isArray(hubSchoolsList) || hubSchoolsList.length === 0) return null;
+      const currentSchoolUrl = typeof getActiveBackendUrl === 'function' ? getActiveBackendUrl() : '';
+      let school = currentSchoolUrl ? hubSchoolsList.find(s => s.url === currentSchoolUrl) : null;
+      if (!school && currentUser && currentUser.taiKhoan) {
+        school = hubSchoolsList.find(s => isUsernameEqual(s.taiKhoan, currentUser.taiKhoan));
+      }
+      return school || null;
+    }
+
     function getSchoolGradeClasses(grade) {
       const gStr = String(grade);
-      const currentSchoolUrl = getActiveBackendUrl();
-      let school = (hubSchoolsList || []).find(s => s.url === currentSchoolUrl);
-      if (!school && currentUser && currentUser.taiKhoan) {
-        school = (hubSchoolsList || []).find(s => isUsernameEqual(s.taiKhoan, currentUser.taiKhoan));
-      }
+      const school = getCurrentHubSchool();
       let raw = school ? school.khoiLop : null;
       if (!raw && currentUser && currentUser.taiKhoan) {
         raw = localStorage.getItem('school_classes_' + (currentUser.taiKhoan || '').toLowerCase());
@@ -9784,11 +9821,7 @@ function handleGetAllGdtcData() {
 
       if (title) title.textContent = `Chọn Lớp Dạy - Khối ${grade}`;
 
-      const currentSchoolUrl = getActiveBackendUrl();
-      let school = (hubSchoolsList || []).find(s => s.url === currentSchoolUrl);
-      if (!school && currentUser && currentUser.taiKhoan) {
-        school = (hubSchoolsList || []).find(s => isUsernameEqual(s.taiKhoan, currentUser.taiKhoan));
-      }
+      const school = getCurrentHubSchool();
       const schoolName = school ? school.tenTruong : (localStorage.getItem(SELECTED_SCHOOL_NAME_KEY) || "Trường");
       if (schoolInfo) schoolInfo.textContent = `Danh sách lớp khối ${grade} của "${schoolName}" (từ HUB_SERVER)`;
 
@@ -11381,16 +11414,16 @@ function handleGetAllGdtcData() {
                   ĐM: <b>${getQuotaShortLabel(stats.quota, 'all')}t</b>/tuần
                 </span>
                 ${stats.hasDeclaredHk1
-                  ? `<span class="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 font-black text-[10.5px] border border-emerald-300 shadow-2xs" title="Dạy thực tế theo phân công HK1 (Trung bình tuần)">
+              ? `<span class="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 font-black text-[10.5px] border border-emerald-300 shadow-2xs" title="Dạy thực tế theo phân công HK1 (Trung bình tuần)">
                        Dạy: ${(stats.hk1Actual / 18).toFixed(1).replace('.0', '')}t/t (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)
                      </span>`
-                  : (stats.hasDeclaredHk2
-                    ? `<span class="px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 font-black text-[10.5px] border border-teal-300 shadow-2xs" title="Dạy thực tế theo phân công HK2 (Trung bình tuần)">
+              : (stats.hasDeclaredHk2
+                ? `<span class="px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 font-black text-[10.5px] border border-teal-300 shadow-2xs" title="Dạy thực tế theo phân công HK2 (Trung bình tuần)">
                          Dạy: ${(stats.hk2Actual / 17).toFixed(1).replace('.0', '')}t/t (${stats.hk2Overtime > 0 ? '+' : ''}${stats.hk2Overtime}t)
                        </span>`
-                    : '<span class="text-[10px] text-slate-400 italic">Chưa kê khai</span>'
-                  )
-                }
+                : '<span class="text-[10px] text-slate-400 italic">Chưa kê khai</span>'
+              )
+            }
               </div>`
           }
           </td>
@@ -11399,19 +11432,19 @@ function handleGetAllGdtcData() {
             ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isAdminRoleBadge ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'}"><i class="fa-solid fa-user-shield text-[9px]"></i>Tài khoản ${isAdminRoleBadge ? 'Admin' : 'BGH'}</span>`
             : `<div class="inline-flex flex-col gap-0.5 items-center justify-center">
                 ${missHk1.isMissing
-                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t</span>`
-                  : (stats.hasDeclaredHk1
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-950 border border-emerald-300 shadow-2xs" title="Tổng thực dạy HK1: ${stats.hk1Actual} tiết | Vượt định mức: ${stats.hk1Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-emerald-600"></i>HK1: Đã khai (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)</span>`
-                    : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK1: Chưa kê khai</span>'
-                  )
-                }
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t</span>`
+              : (stats.hasDeclaredHk1
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-950 border border-emerald-300 shadow-2xs" title="Tổng thực dạy HK1: ${stats.hk1Actual} tiết | Vượt định mức: ${stats.hk1Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-emerald-600"></i>HK1: Đã khai (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)</span>`
+                : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK1: Chưa kê khai</span>'
+              )
+            }
                 ${missHk2.isMissing
-                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK2 thiếu cột (1) Tiết dạy tại: ${missHk2.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK2: Thiếu ${missHk2.missingWeeks.length}t</span>`
-                  : (stats.hasDeclaredHk2
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-teal-100 text-teal-950 border border-teal-300 shadow-2xs" title="Tổng thực dạy HK2: ${stats.hk2Actual} tiết | Vượt định mức: ${stats.hk2Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-teal-600"></i>HK2: Đã khai (${stats.hk2Overtime > 0 ? '+' : ''}${stats.hk2Overtime}t)</span>`
-                    : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK2: Chưa kê khai</span>'
-                  )
-                }
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK2 thiếu cột (1) Tiết dạy tại: ${missHk2.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK2: Thiếu ${missHk2.missingWeeks.length}t</span>`
+              : (stats.hasDeclaredHk2
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-teal-100 text-teal-950 border border-teal-300 shadow-2xs" title="Tổng thực dạy HK2: ${stats.hk2Actual} tiết | Vượt định mức: ${stats.hk2Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-teal-600"></i>HK2: Đã khai (${stats.hk2Overtime > 0 ? '+' : ''}${stats.hk2Overtime}t)</span>`
+                : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK2: Chưa kê khai</span>'
+              )
+            }
               </div>`
           }
           </td>
@@ -11978,7 +12011,7 @@ function handleGetAllGdtcData() {
 
       // Điền sẵn danh sách khối lớp nếu đã có
       const currentAdminTk = (currentUser && currentUser.taiKhoan) ? currentUser.taiKhoan : "admin";
-      const school = (hubSchoolsList || []).find(s => isUsernameEqual(s.taiKhoan, currentAdminTk));
+      const school = getCurrentHubSchool();
       let currentKhoiLop = school ? school.khoiLop : localStorage.getItem('school_classes_' + currentAdminTk.toLowerCase());
       if (!currentKhoiLop) currentKhoiLop = localStorage.getItem('school_classes_active');
       ['6', '7', '8', '9'].forEach(g => {
@@ -19242,7 +19275,7 @@ function handleGetAllGdtcData() {
       if (typeof currentUser !== 'undefined' && currentUser && currentUser.taiKhoan) {
         try {
           localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
-        } catch (e) {}
+        } catch (e) { }
       }
     }
 
@@ -19994,7 +20027,7 @@ function handleGetAllGdtcData() {
                 hoaNhapDataStore.monGv = parsed.subjects.join(", ");
                 try {
                   localStorage.setItem(`hoanhap_subjects_${currentUser.taiKhoan}`, JSON.stringify(parsed.subjects));
-                } catch (e) {}
+                } catch (e) { }
               } else if (Array.isArray(hoaNhapDataStore.subjects) && hoaNhapDataStore.subjects.length > 0) {
                 hoaNhapDataStore.monGv = hoaNhapDataStore.subjects.join(", ");
               } else if (parsed.monGv) {
@@ -20009,7 +20042,7 @@ function handleGetAllGdtcData() {
                 hoaNhapDataStore.classes = parsed.classes;
                 try {
                   localStorage.setItem(`hoanhap_classes_${currentUser.taiKhoan}`, JSON.stringify(parsed.classes));
-                } catch (e) {}
+                } catch (e) { }
               }
               if (parsed._isSaved !== undefined) hoaNhapDataStore._isSaved = !!parsed._isSaved;
               if (parsed.updatedAt) hoaNhapDataStore.updatedAt = parsed.updatedAt;
@@ -20727,55 +20760,47 @@ function handleGetAllGdtcData() {
     let hoaNhapSummaryViewMode = 'by_class';
 
     // Lấy nhãn dải lớp thực tế của đơn vị/trường đang đăng nhập (VD: 6/1 → 9/4 hoặc 6A1 → 9A14)
+    // Ưu tiên lấy từ HUB_SERVER trước, sau đó mới fallback về localStorage / DATA / Hoa Nhập / mặc định
     function getCurrentSchoolClassRangeLabel() {
       const classesSet = new Set();
       const currentAdminTk = (currentUser && currentUser.taiKhoan) ? currentUser.taiKhoan.toLowerCase() : "admin";
+      const school = typeof getCurrentHubSchool === 'function' ? getCurrentHubSchool() : null;
 
-      // 1. Lấy từ tài khoản admin của trường trong adminTeachersList (được nạp từ cột Lớp Dạy của Sheet DATA)
-      if (Array.isArray(adminTeachersList)) {
+      // 1. Ưu tiên lấy từ HUB_SERVER hoặc cache localStorage cho trường hiện tại
+      let rawKhoiLop = (school && school.khoiLop) ? String(school.khoiLop).trim() : "";
+      if (!rawKhoiLop) {
+        rawKhoiLop = localStorage.getItem('school_classes_' + currentAdminTk) || localStorage.getItem('school_classes_active') || "";
+      }
+
+      if (rawKhoiLop) {
+        ['6', '7', '8', '9'].forEach(g => {
+          const gClasses = parseClassesForGrade(rawKhoiLop, g);
+          (gClasses || []).forEach(c => { if (c) classesSet.add(c); });
+        });
+      }
+
+      // 2. Dự phòng: Lấy từ tài khoản admin của trường trong adminTeachersList (cột Lớp Dạy của Sheet DATA)
+      if (classesSet.size === 0 && Array.isArray(adminTeachersList)) {
+        const hubAdminTk = (school && school.taiKhoan) ? school.taiKhoan.toLowerCase() : "";
+        const isCurrentAdmin = !!(currentUser && (String(currentUser.quyen || "").toLowerCase() === "admin" || currentAdminTk === "admin"));
         const adminUser = adminTeachersList.find(t => {
           const tk = (t.taiKhoan || "").toLowerCase();
-          return tk === currentAdminTk || tk === "admin" || (t.quyen || "").toLowerCase() === "admin";
+          return tk === "admin"
+            || (t.quyen || "").toLowerCase() === "admin"
+            || (hubAdminTk && tk === hubAdminTk)
+            || (isCurrentAdmin && tk === currentAdminTk);
         });
         if (adminUser && adminUser.lopDay) {
           parseTeacherLopDay(adminUser.lopDay).forEach(c => { if (c) classesSet.add(c); });
         }
       }
 
-      // 2. Lấy từ currentUser.lopDay nếu có
-      if (classesSet.size === 0 && currentUser && currentUser.lopDay) {
+      // 3. Dự phòng: Lấy từ currentUser.lopDay nếu là tài khoản admin
+      if (classesSet.size === 0 && currentUser && currentUser.lopDay && (String(currentUser.quyen || "").toLowerCase() === "admin" || currentAdminTk === "admin")) {
         parseTeacherLopDay(currentUser.lopDay).forEach(c => { if (c) classesSet.add(c); });
       }
 
-      // 3. Lấy từ HUB_SERVER hoặc localStorage cho trường hiện tại
-      if (classesSet.size === 0) {
-        const currentSchoolUrl = typeof getActiveBackendUrl === 'function' ? getActiveBackendUrl() : '';
-        let school = (typeof hubSchoolsList !== 'undefined' && Array.isArray(hubSchoolsList))
-          ? hubSchoolsList.find(s => s.url === currentSchoolUrl || isUsernameEqual(s.taiKhoan, currentAdminTk))
-          : null;
-
-        let rawKhoiLop = school ? school.khoiLop : null;
-        if (!rawKhoiLop) {
-          rawKhoiLop = localStorage.getItem('school_classes_' + currentAdminTk) || localStorage.getItem('school_classes_active');
-        }
-
-        if (rawKhoiLop) {
-          ['6', '7', '8', '9'].forEach(g => {
-            const gClasses = parseClassesForGrade(rawKhoiLop, g);
-            (gClasses || []).forEach(c => { if (c) classesSet.add(c); });
-          });
-        }
-      }
-
-      // 4. Lấy từ getSchoolGradeClasses
-      if (classesSet.size === 0 && typeof getSchoolGradeClasses === 'function') {
-        ['6', '7', '8', '9'].forEach(g => {
-          const gClasses = getSchoolGradeClasses(g);
-          (gClasses || []).forEach(c => { if (c) classesSet.add(c); });
-        });
-      }
-
-      // 5. Gom từ tất cả giáo viên trong adminTeachersList nếu có
+      // 4. Dự phòng: Gom từ tất cả giáo viên trong adminTeachersList nếu có
       if (classesSet.size === 0 && Array.isArray(adminTeachersList) && adminTeachersList.length > 0) {
         adminTeachersList.forEach(t => {
           const tCls = parseTeacherLopDay(t.lopDay || '');
@@ -20783,11 +20808,19 @@ function handleGetAllGdtcData() {
         });
       }
 
-      // 6. Gom từ học sinh hòa nhập nếu có
+      // 5. Dự phòng: Gom từ học sinh hòa nhập nếu có
       if (classesSet.size === 0 && Array.isArray(hoaNhapStudentsList) && hoaNhapStudentsList.length > 0) {
         hoaNhapStudentsList.forEach(s => {
           const c = (s.lop || '').trim();
           if (c) classesSet.add(c);
+        });
+      }
+
+      // 6. Dự phòng cuối: Lấy từ getSchoolGradeClasses (mẫu mặc định nếu mọi nguồn đều trống)
+      if (classesSet.size === 0 && typeof getSchoolGradeClasses === 'function') {
+        ['6', '7', '8', '9'].forEach(g => {
+          const gClasses = getSchoolGradeClasses(g);
+          (gClasses || []).forEach(c => { if (c) classesSet.add(c); });
         });
       }
 
@@ -25927,7 +25960,7 @@ function handleGetAllGdtcData() {
         try {
           audio.pause();
           audio.currentTime = 0;
-        } catch (e) {}
+        } catch (e) { }
       }
       bgMusicCurrentIndex = -1;
       bgMusicPendingAutoplay = false;
