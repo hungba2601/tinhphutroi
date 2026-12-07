@@ -140,7 +140,19 @@ function doGet(e) {
     }
 
     if (action === "getLockStatus") {
-      return jsonResponse({ success: true, isLocked: isSystemLocked() });
+      const locked = isSystemLocked();
+      return jsonResponse({ success: true, isLocked: locked, isSystemLocked: locked });
+    }
+
+    if (action === "setLock" || action === "toggleLock" || action === "setLockStatus") {
+      const lockVal = params.isLocked === true || params.isLocked === "true";
+      setSystemLocked(lockVal);
+      return jsonResponse({
+        success: true,
+        isLocked: lockVal,
+        isSystemLocked: lockVal,
+        message: lockVal ? "Đã khóa sổ kê khai toàn trường thành công!" : "Đã mở khóa kê khai cho toàn bộ giáo viên thành công!"
+      });
     }
 
     if (action === "syncDuLieu" || action === "syncData") {

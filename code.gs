@@ -246,6 +246,10 @@ function doGet(e) {
       return handleGetHubServers();
     }
 
+    if (action === "saveHubSchoolLevel" || action === "saveSchoolLevel") {
+      return handleSaveHubSchoolLevel(params);
+    }
+
     if (action === "ping") {
       let sheetName = "";
       let sheetsCount = 0;
@@ -302,7 +306,19 @@ function doGet(e) {
     }
 
     if (action === "getLockStatus") {
-      return jsonResponse({ success: true, isLocked: isSystemLocked(), schoolYear: getSchoolYearFromSheet() });
+      const locked = isSystemLocked();
+      return jsonResponse({ success: true, isLocked: locked, isSystemLocked: locked, schoolYear: getSchoolYearFromSheet() });
+    }
+
+    if (action === "setLock" || action === "toggleLock" || action === "setLockStatus") {
+      const lockVal = params.isLocked === true || params.isLocked === "true";
+      setSystemLocked(lockVal);
+      return jsonResponse({
+        success: true,
+        isLocked: lockVal,
+        isSystemLocked: lockVal,
+        message: lockVal ? "Đã khóa sổ kê khai toàn trường thành công!" : "Đã mở khóa kê khai cho toàn bộ giáo viên thành công!"
+      });
     }
 
     if (action === "syncDuLieu" || action === "syncData") {
@@ -383,6 +399,10 @@ function doPost(e) {
       case "getHubSchools":
       case "listSchools":
         return handleGetHubServers();
+
+      case "saveHubSchoolLevel":
+      case "saveSchoolLevel":
+        return handleSaveHubSchoolLevel(payload);
 
       case "registerHubServer":
       case "saveHubServer":
@@ -2606,6 +2626,17 @@ function jsonResponse(data) {
  * ÁNH XẠ CHỈ MỤC CÁC CỘT CỦA SHEET HUB_SERVER THEO ĐÚNG TIÊU ĐỀ HÀNG 1
  * Trả về chỉ mục 1-based để dùng cho sheet.getRange(row, col)
  */
+function normalizeCapHocServer(rawCapHoc, fallbackSchoolName) {
+  const s = String(rawCapHoc || "").trim().toLowerCase();
+  if (s === "tieu_hoc" || s.includes("tiểu") || s.includes("tieu hoc")) return "Tiểu học";
+  if (s === "thpt" || s.includes("thpt") || s.includes("trung học phổ thông")) return "THPT";
+  if (s === "thcs" || s.includes("thcs") || s.includes("trung học cơ sở")) return "THCS";
+  const name = String(fallbackSchoolName || "").trim().toLowerCase();
+  if (name.includes("tiểu học") || name.includes("tieu hoc")) return "Tiểu học";
+  if (name.includes("thpt") || name.includes("trung học phổ thông")) return "THPT";
+  return "THCS";
+}
+
 function getHubServerCols(sheetHub) {
   const lastCol = Math.max(sheetHub.getLastColumn(), 6);
   const header = sheetHub.getRange(1, 1, 1, lastCol).getValues()[0];
@@ -2614,11 +2645,13 @@ function getHubServerCols(sheetHub) {
   let colKhoiLop = 3;
   let colUrl = 4;
   let colPhuong = -1;
+  let colCapHoc = -1;
   let colTime = -1;
 
   for (let c = 0; c < header.length; c++) {
     const h = String(header[c] || "").trim().toLowerCase();
     if (h.includes("phường") || h.includes("phuong") || h.includes("ubnd")) colPhuong = c + 1;
+    else if (h.includes("cấp học") || h.includes("cap hoc") || h === "cấp") colCapHoc = c + 1;
     else if (h.includes("tài khoản") || h === "tk") colTk = c + 1;
     else if (h.includes("tên trường") || h.includes("đơn vị") || h.includes("tên")) colTenTruong = c + 1;
     else if (h.includes("khối lớp") || h.includes("khoi") || h.includes("lớp")) colKhoiLop = c + 1;
@@ -2634,11 +2667,19 @@ function getHubServerCols(sheetHub) {
     sheetHub.setColumnWidth(colPhuong, 260);
     sheetHub.getRange(1, colPhuong, Math.max(sheetHub.getMaxRows(), 2), 1).setNumberFormat("@");
   }
+  // Nếu trong sheet chưa có cột Cấp Học thì tự động tạo cột mới ở cuối
+  if (colCapHoc === -1) {
+    colCapHoc = sheetHub.getLastColumn() + 1;
+    sheetHub.getRange(1, colCapHoc).setValue("Cấp Học")
+      .setFontWeight("bold").setBackground("#4338ca").setFontColor("#ffffff").setHorizontalAlignment("center");
+    sheetHub.setColumnWidth(colCapHoc, 130);
+    sheetHub.getRange(1, colCapHoc, Math.max(sheetHub.getMaxRows(), 2), 1).setNumberFormat("@");
+  }
   if (colTime === -1) {
     colTime = 5;
   }
 
-  return { colTk, colTenTruong, colKhoiLop, colUrl, colPhuong, colTime };
+  return { colTk, colTenTruong, colKhoiLop, colUrl, colPhuong, colCapHoc, colTime };
 }
 
 /**
@@ -2685,8 +2726,8 @@ function getOrCreateHubServerSheet(ss) {
   let sheet = ss.getSheetByName(SHEET_HUB_SERVER);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_HUB_SERVER);
-    sheet.appendRow(["Tài khoản", "Tên Trường / Đơn Vị", "Khối Lớp", "Địa chỉ URL Web App", "Phường / Đơn Vị Cấp Trên", "Ngày cập nhật"]);
-    const header = sheet.getRange(1, 1, 1, 6);
+    sheet.appendRow(["Tài khoản", "Tên Trường / Đơn Vị", "Khối Lớp", "Địa chỉ URL Web App", "Phường / Đơn Vị Cấp Trên", "Ngày cập nhật", "Cấp Học"]);
+    const header = sheet.getRange(1, 1, 1, 7);
     header.setFontWeight("bold").setBackground("#4338ca").setFontColor("#ffffff").setHorizontalAlignment("center");
     sheet.setColumnWidth(1, 150);
     sheet.setColumnWidth(2, 280);
@@ -2694,7 +2735,8 @@ function getOrCreateHubServerSheet(ss) {
     sheet.setColumnWidth(4, 380);
     sheet.setColumnWidth(5, 260);
     sheet.setColumnWidth(6, 160);
-    sheet.getRange("A:F").setNumberFormat("@");
+    sheet.setColumnWidth(7, 130);
+    sheet.getRange("A:G").setNumberFormat("@");
 
     let activeUrl = "";
     try {
@@ -2706,26 +2748,11 @@ function getOrCreateHubServerSheet(ss) {
       '{"6":["6/1","6/2","6/3","6/4"],"7":["7/1","7/2","7/3","7/4"],"8":["8/1","8/2","8/3","8/4"],"9":["9/1","9/2","9/3","9/4"]}',
       activeUrl || "https://script.google.com/macros/s/AKfycbyq_9IIe8b6BmqBJWz58XfkiPBoeDXZo5K5iBGLyicByK0Xww_0I5osFP_9CumCQio5xw/exec",
       "ỦY BAN NHÂN DÂN PHƯỜNG AN NHƠN",
-      Utilities.formatDate(new Date(), "GMT+7", "dd/MM/yyyy HH:mm:ss")
+      Utilities.formatDate(new Date(), "GMT+7", "dd/MM/yyyy HH:mm:ss"),
+      "THCS"
     ]);
   } else {
-    // Nếu sheet đã tồn tại, kiểm tra xem có cột Phường chưa
-    const lastCol = sheet.getLastColumn();
-    if (lastCol > 0) {
-      const headerRow = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
-      let hasPhuong = false;
-      for (let c = 0; c < headerRow.length; c++) {
-        const h = String(headerRow[c] || "").toLowerCase();
-        if (h.includes("phường") || h.includes("phuong") || h.includes("ubnd")) hasPhuong = true;
-      }
-      if (!hasPhuong) {
-        const newCol = lastCol + 1;
-        sheet.getRange(1, newCol).setValue("Phường / Đơn Vị Cấp Trên")
-          .setFontWeight("bold").setBackground("#4338ca").setFontColor("#ffffff").setHorizontalAlignment("center");
-        sheet.setColumnWidth(newCol, 260);
-        sheet.getRange(1, newCol, Math.max(sheet.getMaxRows(), 2), 1).setNumberFormat("@");
-      }
-    }
+    getHubServerCols(sheet);
   }
   return sheet;
 }
@@ -2748,6 +2775,8 @@ function handleGetHubServers() {
         const khoiLop = (cols.colKhoiLop > 0) ? String(displayValues[i][cols.colKhoiLop - 1] || values[i][cols.colKhoiLop - 1] || "").trim() : "";
         const url = (cols.colUrl > 0) ? String(displayValues[i][cols.colUrl - 1] || values[i][cols.colUrl - 1] || "").trim() : "";
         let tenPhuong = (cols.colPhuong > 0) ? String(displayValues[i][cols.colPhuong - 1] || values[i][cols.colPhuong - 1] || "").trim() : "";
+        const rawCapHoc = (cols.colCapHoc > 0) ? String(displayValues[i][cols.colCapHoc - 1] || values[i][cols.colCapHoc - 1] || "").trim() : "";
+        const capHoc = normalizeCapHocServer(rawCapHoc, tenTruong);
         const updatedAt = (cols.colTime > 0) ? String(displayValues[i][cols.colTime - 1] || values[i][cols.colTime - 1] || "").trim() : "";
 
         if (!tenPhuong) {
@@ -2763,6 +2792,7 @@ function handleGetHubServers() {
             taiKhoan: tk || "admin",
             tenTruong: tenTruong || ("Trường " + i),
             tenPhuong: tenPhuong,
+            capHoc: capHoc,
             khoiLop: khoiLop,
             url: url,
             updatedAt: updatedAt
@@ -2780,6 +2810,7 @@ function handleGetHubServers() {
         taiKhoan: "admin",
         tenTruong: "Trường THCS An Nhơn (Hệ Thống Trung Tâm)",
         tenPhuong: "ỦY BAN NHÂN DÂN PHƯỜNG AN NHƠN",
+        capHoc: "THCS",
         khoiLop: '{"6":["6/1","6/2","6/3","6/4"],"7":["7/1","7/2","7/3","7/4"],"8":["8/1","8/2","8/3","8/4"],"9":["9/1","9/2","9/3","9/4"]}',
         url: activeUrl || "https://script.google.com/macros/s/AKfycbyq_9IIe8b6BmqBJWz58XfkiPBoeDXZo5K5iBGLyicByK0Xww_0I5osFP_9CumCQio5xw/exec",
         updatedAt: Utilities.formatDate(new Date(), "GMT+7", "dd/MM/yyyy HH:mm:ss")
@@ -2796,6 +2827,64 @@ function handleGetHubServers() {
     return jsonResponse({
       success: false,
       message: "Lỗi lấy danh sách máy chủ: " + err.message
+    });
+  }
+}
+
+function handleSaveHubSchoolLevel(payload) {
+  try {
+    const taiKhoan = String(payload.taiKhoan || payload.tai_khoan || "admin").trim();
+    const tenTruong = String(payload.tenTruong || payload.ten_truong || "").trim();
+    const url = String(payload.url || payload.backendUrl || "").trim();
+    const capHoc = normalizeCapHocServer(payload.capHoc || payload.cap_hoc, tenTruong);
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = getOrCreateHubServerSheet(ss);
+    const cols = getHubServerCols(sheet);
+    const lastRow = sheet.getLastRow();
+    const timestamp = Utilities.formatDate(new Date(), "GMT+7", "dd/MM/yyyy HH:mm:ss");
+
+    let foundRow = -1;
+    if (lastRow >= 2) {
+      const numCols = Math.max(sheet.getLastColumn(), cols.colCapHoc, cols.colTime, 6);
+      const values = sheet.getRange(2, 1, lastRow - 1, numCols).getValues();
+      const displayValues = sheet.getRange(2, 1, lastRow - 1, numCols).getDisplayValues();
+
+      for (let i = 0; i < values.length; i++) {
+        const rowTk = String(displayValues[i][cols.colTk - 1] || values[i][cols.colTk - 1] || "").trim().toLowerCase();
+        const rowUrl = (cols.colUrl > 0) ? String(displayValues[i][cols.colUrl - 1] || values[i][cols.colUrl - 1] || "").trim() : "";
+        const rowName = String(displayValues[i][cols.colTenTruong - 1] || values[i][cols.colTenTruong - 1] || "").trim().toLowerCase();
+
+        if (isUsernameMatch(rowTk, taiKhoan) || (url && rowUrl === url) || (tenTruong && rowName === tenTruong.toLowerCase())) {
+          foundRow = i + 2;
+          break;
+        }
+      }
+    }
+
+    const targetRow = (foundRow !== -1) ? foundRow : (sheet.getLastRow() + 1);
+    if (foundRow === -1) {
+      sheet.getRange(targetRow, cols.colTk).setNumberFormat("@").setValue(taiKhoan);
+      if (tenTruong) sheet.getRange(targetRow, cols.colTenTruong).setNumberFormat("@").setValue(tenTruong);
+      if (url && cols.colUrl > 0) sheet.getRange(targetRow, cols.colUrl).setNumberFormat("@").setValue(url);
+    }
+    if (cols.colCapHoc > 0) {
+      sheet.getRange(targetRow, cols.colCapHoc).setNumberFormat("@").setValue(capHoc);
+    }
+    if (cols.colTime > 0) {
+      sheet.getRange(targetRow, cols.colTime).setNumberFormat("@").setValue(timestamp);
+    }
+
+    return jsonResponse({
+      success: true,
+      capHoc: capHoc,
+      taiKhoan: taiKhoan,
+      message: 'Đã lưu Cấp học "' + capHoc + '" cho tài khoản "' + taiKhoan + '" vào HUB_SERVER thành công!'
+    });
+  } catch (err) {
+    return jsonResponse({
+      success: false,
+      message: "Lỗi lưu Cấp học lên HUB_SERVER: " + err.message
     });
   }
 }
@@ -2851,6 +2940,10 @@ function handleRegisterHubServer(payload) {
     if (cols.colKhoiLop > 0) sheet.getRange(targetRow, cols.colKhoiLop).setNumberFormat("@").setValue(khoiLop);
     if (cols.colUrl > 0) sheet.getRange(targetRow, cols.colUrl).setNumberFormat("@").setValue(url);
     if (cols.colPhuong > 0) sheet.getRange(targetRow, cols.colPhuong).setNumberFormat("@").setValue(tenPhuong || "ỦY BAN NHÂN DÂN PHƯỜNG AN NHƠN");
+    if (cols.colCapHoc > 0 && (payload.capHoc || payload.cap_hoc || foundIndex === -1)) {
+      const capHocVal = normalizeCapHocServer(payload.capHoc || payload.cap_hoc, tenTruong);
+      sheet.getRange(targetRow, cols.colCapHoc).setNumberFormat("@").setValue(capHocVal);
+    }
     if (cols.colTime > 0) sheet.getRange(targetRow, cols.colTime).setNumberFormat("@").setValue(timestamp);
 
     // ⭐️ GHI ĐỒNG BỘ VÀO SHEET DATA TRÊN MÁY CHỦ TRUNG TÂM (Cột B: Tên Trường & Cột Lớp Dạy)
