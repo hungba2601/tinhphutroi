@@ -2537,7 +2537,20 @@
                 <th class="py-2.5 px-1.5 min-w-[58px] text-rose-700">Tiết giảm</th>
                 <th class="py-2.5 px-1.5 min-w-[66px] text-emerald-800 border-r border-slate-200">ĐM sau giảm</th>
 
-                <th class="py-2.5 px-1.5 min-w-[78px] bg-sky-50/40">(1) Dạy chính khóa</th>
+                <th class="py-2 px-1.5 min-w-[104px] bg-sky-50/40">
+                  <div>(1) Dạy chính khóa</div>
+                  <div class="mt-1 flex items-center justify-center gap-1">
+                    <input type="number" id="quick-fill-assigned-input" min="0" step="0.5" placeholder="20"
+                      onkeydown="if(event.key==='Enter'){event.preventDefault(); quickFillAssignedWeeks(this.value);}"
+                      class="w-11 text-center py-0.5 px-1 bg-white border border-sky-200 rounded-md text-[11px] font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="button" id="btn-quick-fill-assigned-all"
+                      onclick="quickFillAssignedWeeks(document.getElementById('quick-fill-assigned-input').value)"
+                      title="Điền nhanh số tiết dạy chính khóa cho toàn bộ các tuần trong học kỳ"
+                      class="px-1.5 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-extrabold shadow-2xs transition whitespace-nowrap">
+                      Điền All
+                    </button>
+                  </div>
+                </th>
                 <th class="py-2.5 px-1.5 min-w-[105px] bg-sky-50/40">
                   <div>(2) Tiết tính đủ</div>
                   <div class="text-[9.5px] text-sky-700 font-medium">Thai sản/Khám/Liên trường</div>
@@ -2548,16 +2561,16 @@
                 </th>
 
                 <th id="th-col-dayts10" class="col-day-ts10 py-2.5 px-1.5 min-w-[78px] bg-amber-50/30">
-                  <div>(4) Ôn thi TS10</div>
-                  <div class="text-[9.5px] text-slate-400 font-normal">Hệ số ×1,0</div>
-                </th>
-                <th class="py-2.5 px-1.5 min-w-[88px] bg-amber-50/30">
-                  <div>(5) Phụ đạo / Tăng cường</div>
+                  <div>(4) TS10/B2</div>
                   <div class="text-[9.5px] text-slate-400 font-normal">Hệ số ×1,0</div>
                 </th>
                 <th id="th-col-bdhsg" class="col-bd-hsg py-2.5 px-1.5 min-w-[90px] bg-amber-50/30">
-                  <div>(6) BD HSG / Cuộc thi</div>
+                  <div>(5) BD HSG / Cuộc thi</div>
                   <div class="text-[9.5px] text-slate-400 font-normal">Đã QĐ (tối đa ×2,0)</div>
+                </th>
+                <th class="py-2.5 px-1.5 min-w-[88px] bg-amber-50/30">
+                  <div>(6) Phụ đạo / Tăng cường</div>
+                  <div class="text-[9.5px] text-slate-400 font-normal">Hệ số ×1,0</div>
                 </th>
                 <th class="py-2.5 px-1.5 min-w-[90px] bg-amber-50/30">
                   <div>(7) SHCM / BCV / HĐTN</div>
@@ -2590,8 +2603,8 @@
                 <td id="foot-tinhdu" class="py-3 px-1.5 text-sky-800 font-bold">0</td>
                 <td id="foot-t2" class="py-3 px-1.5 text-rose-600 font-bold border-r border-slate-200">0</td>
                 <td id="foot-t4" class="col-day-ts10 py-3 px-1.5 text-slate-800 font-bold">0</td>
-                <td id="foot-phudao" class="py-3 px-1.5 text-slate-800 font-bold">0</td>
                 <td id="foot-t3" class="col-bd-hsg py-3 px-1.5 text-slate-800 font-bold">0</td>
+                <td id="foot-phudao" class="py-3 px-1.5 text-slate-800 font-bold">0</td>
                 <td id="foot-shcm" class="py-3 px-1.5 text-slate-800 font-bold">0</td>
                 <td id="foot-khac" class="py-3 px-1.5 text-slate-800 font-bold border-r border-slate-200">0</td>
                 <td id="foot-duty" class="py-3 px-1.5 text-amber-800 font-black">0</td>
@@ -7294,9 +7307,9 @@ function handleGetAllGdtcData() {
                   <th class="py-2 px-1.5 min-w-[68px] text-center font-bold text-slate-800">(1) Dạy CK</th>
                   <th class="py-2 px-1.5 min-w-[68px] text-center font-bold text-sky-900">(2) Tính đủ</th>
                   <th class="py-2 px-1.5 min-w-[68px] text-center font-bold text-rose-700">(3) Nghỉ trừ</th>
-                  <th class="col-admin-day-ts10 py-2 px-1.5 min-w-[64px]" id="admin-modal-th-dayts10">(4) TS10</th>
-                  <th class="py-2 px-1.5 min-w-[64px]" id="admin-modal-th-phudao">(5) PĐ/TC</th>
-                  <th class="col-admin-bd-hsg py-2 px-1.5 min-w-[68px]" id="admin-modal-th-bdhsg">(6) BD HSG</th>
+                  <th class="col-admin-day-ts10 py-2 px-1.5 min-w-[64px]" id="admin-modal-th-dayts10">(4) TS10/B2</th>
+                  <th class="col-admin-bd-hsg py-2 px-1.5 min-w-[68px]" id="admin-modal-th-bdhsg">(5) BD HSG</th>
+                  <th class="py-2 px-1.5 min-w-[64px]" id="admin-modal-th-phudao">(6) PĐ/TC</th>
                   <th class="py-2 px-1.5 min-w-[68px]" id="admin-modal-th-shcm">(7) SHCM</th>
                   <th class="py-2 px-1.5 min-w-[68px]" id="admin-modal-th-khac">(8) NN/Khác</th>
                   <th class="py-2 px-1.5 min-w-[68px] text-amber-800">(9) Tổng QĐ</th>
@@ -7319,8 +7332,8 @@ function handleGetAllGdtcData() {
                   <td id="admin-modal-foot-tinhdu" class="py-3 px-1.5 text-sky-800 font-bold">0</td>
                   <td id="admin-modal-foot-t2" class="py-3 px-1.5 text-rose-600 font-bold">0</td>
                   <td id="admin-modal-foot-t4" class="col-admin-day-ts10 py-3 px-1.5 text-slate-800 font-bold">0</td>
-                  <td id="admin-modal-foot-phudao" class="py-3 px-1.5 text-slate-800 font-bold">0</td>
                   <td id="admin-modal-foot-t3" class="col-admin-bd-hsg py-3 px-1.5 text-slate-800 font-bold">0</td>
+                  <td id="admin-modal-foot-phudao" class="py-3 px-1.5 text-slate-800 font-bold">0</td>
                   <td id="admin-modal-foot-shcm" class="py-3 px-1.5 text-slate-800 font-bold">0</td>
                   <td id="admin-modal-foot-khac" class="py-3 px-1.5 text-slate-800 font-bold">0</td>
                   <td id="admin-modal-foot-duty" class="py-3 px-1.5 text-amber-800 font-bold">0</td>
@@ -8654,12 +8667,12 @@ function handleGetAllGdtcData() {
           <p class="font-black text-amber-900 uppercase text-[11px]">Quy đổi hoạt động chuyên môn (Điều 13 TT 99)</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block font-bold text-slate-700 mb-1" for="cs-ts10">(4) Ôn thi TS10 (Hệ số ×1,0)</label>
+              <label class="block font-bold text-slate-700 mb-1" for="cs-ts10">(4) TS10/B2 (Hệ số ×1,0)</label>
               <input type="number" id="cs-ts10" min="0" step="0.5" placeholder="0"
                 class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold outline-none">
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1" for="cs-phudao">(5) Phụ đạo / Tăng cường (×1,0)</label>
+              <label class="block font-bold text-slate-700 mb-1" for="cs-phudao">(6) Phụ đạo / Tăng cường (×1,0)</label>
               <input type="number" id="cs-phudao" min="0" step="0.5" placeholder="0"
                 class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold outline-none">
             </div>
@@ -8667,7 +8680,7 @@ function handleGetAllGdtcData() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
             <div>
-              <label class="block font-bold text-slate-700 mb-1" for="cs-bdhsg-raw">(6) BD HSG / Cuộc thi — Số tiết dạy thực:</label>
+              <label class="block font-bold text-slate-700 mb-1" for="cs-bdhsg-raw">(5) BD HSG / Cuộc thi — Số tiết dạy thực:</label>
               <input type="number" id="cs-bdhsg-raw" min="0" step="0.5" placeholder="0" oninput="recalcConversionSamplePreview()"
                 class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold outline-none">
             </div>
@@ -16272,8 +16285,8 @@ function handleGetAllGdtcData() {
           <td class="py-2 px-1 text-center text-sky-800 font-bold">${formatNumber(tinhDuVal)}</td>
           <td class="py-2 px-1 text-center ${leaveVal > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${formatNumber(leaveVal)}</td>
           <td class="col-admin-day-ts10 py-2 px-1 text-center ${columnConfig.showDayTs10 ? '' : 'hidden'}">${formatNumber(ts10Val)}</td>
-          <td class="py-2 px-1 text-center">${formatNumber(phuDaoVal)}</td>
           <td class="col-admin-bd-hsg py-2 px-1 text-center text-emerald-800 font-bold ${columnConfig.showBdHsg ? '' : 'hidden'}">${formatNumber(bdhsgVal)}</td>
+          <td class="py-2 px-1 text-center">${formatNumber(phuDaoVal)}</td>
           <td class="py-2 px-1 text-center">${formatNumber(shcmVal)}</td>
           <td class="py-2 px-1 text-center">${formatNumber(khacVal)}</td>
           <td class="py-2 px-1.5 text-center font-bold text-amber-800">${formatNumber(qdVal)}</td>
@@ -17359,7 +17372,7 @@ function handleGetAllGdtcData() {
 
       if (!noticeBox) return;
 
-      const currentSemName = isCurrentHk1 ? 'Học Kỳ 1 (17 thực dạy + 1 dự phòng)' : 'Học Kỳ 2 (18 thực dạy + 1 dự phòng)';
+      const currentSemName = isCurrentHk1 ? 'Học Kỳ 1 (18 tuần)' : 'Học Kỳ 2 (17 tuần)';
 
       // TRƯỜNG HỢP 1: TOÀN TRƯỜNG ĐANG BỊ KHÓA BỞI ADMIN
       if (isSystemLocked) {
@@ -18058,6 +18071,20 @@ function handleGetAllGdtcData() {
       const btnP1Subject = document.getElementById('btn-p1-subject-dropdown');
       if (btnP1Subject) btnP1Subject.disabled = isLocked;
 
+      const quickFillAssignedInp = document.getElementById('quick-fill-assigned-input');
+      const btnQuickFillAssigned = document.getElementById('btn-quick-fill-assigned-all');
+      if (quickFillAssignedInp) {
+        if (!quickFillAssignedInp.value) {
+          quickFillAssignedInp.placeholder = String(weekActualQuota);
+        }
+        quickFillAssignedInp.disabled = isLocked;
+      }
+      if (btnQuickFillAssigned) {
+        btnQuickFillAssigned.disabled = isLocked;
+        btnQuickFillAssigned.classList.toggle('opacity-50', isLocked);
+        btnQuickFillAssigned.classList.toggle('cursor-not-allowed', isLocked);
+      }
+
       const btnOpenSample = document.getElementById('btn-open-conversion-sample');
       if (btnOpenSample) {
         btnOpenSample.disabled = isLocked;
@@ -18220,17 +18247,17 @@ function handleGetAllGdtcData() {
               class="${inputCls}"
               onchange="commitInputChange(this)" onkeydown="handleInputKeydown(event, this)">
           </td>
-          <td class="py-2 px-1 text-center">
-            <input type="number" min="0" step="0.5" value="${phuDaoVal || ''}" placeholder="0"
-              ${disabledAttr}
-              data-field="phuDao" data-sem="${semObj.id}" data-week="${w.id}"
-              class="${inputCls}"
-              onchange="commitInputChange(this)" onkeydown="handleInputKeydown(event, this)">
-          </td>
           <td class="col-bd-hsg py-2 px-1 text-center ${columnConfig.showBdHsg ? '' : 'hidden'}">
             <input type="number" min="0" step="0.5" value="${bdhsgVal || ''}" placeholder="0"
               ${disabledAttr}
               data-field="bdhsg" data-sem="${semObj.id}" data-week="${w.id}"
+              class="${inputCls}"
+              onchange="commitInputChange(this)" onkeydown="handleInputKeydown(event, this)">
+          </td>
+          <td class="py-2 px-1 text-center">
+            <input type="number" min="0" step="0.5" value="${phuDaoVal || ''}" placeholder="0"
+              ${disabledAttr}
+              data-field="phuDao" data-sem="${semObj.id}" data-week="${w.id}"
               class="${inputCls}"
               onchange="commitInputChange(this)" onkeydown="handleInputKeydown(event, this)">
           </td>
@@ -18900,8 +18927,8 @@ function handleGetAllGdtcData() {
               ${hasTinhDuData ? '<td class="py-1 px-1 border border-slate-300 text-sky-800 font-semibold">' + formatNumber(tinhDuVal) + '</td>' : ''}
               ${hasCol5Data ? '<td class="py-1 px-1 border border-slate-300 text-rose-600 font-semibold">' + formatNumber(leaveVal) + '</td>' : ''}
               ${hasCol3Data ? '<td class="py-1 px-1 border border-slate-300 font-semibold">' + formatNumber(ts10Val) + '</td>' : ''}
-              ${hasPhuDaoData ? '<td class="py-1 px-1 border border-slate-300 font-semibold">' + formatNumber(phuDaoVal) + '</td>' : ''}
               ${hasCol4Data ? '<td class="py-1 px-1 border border-slate-300 text-emerald-800 font-bold">' + formatNumber(bdhsgVal) + '</td>' : ''}
+              ${hasPhuDaoData ? '<td class="py-1 px-1 border border-slate-300 font-semibold">' + formatNumber(phuDaoVal) + '</td>' : ''}
               ${hasShcmData ? '<td class="py-1 px-1 border border-slate-300 font-semibold">' + formatNumber(shcmVal) + '</td>' : ''}
               ${hasKhacData ? '<td class="py-1 px-1 border border-slate-300 font-semibold">' + formatNumber(khacVal) + '</td>' : ''}
               <td class="py-1 px-1 border border-slate-300 text-amber-800 font-bold">${formatNumber(qdVal)}</td>
@@ -18951,9 +18978,9 @@ function handleGetAllGdtcData() {
                 <th class="py-1 px-1 border border-slate-300 w-12">(1) Chính khóa</th>
                 ${hasTinhDuData ? '<th class="py-1 px-1 border border-slate-300 w-12">(2) Tính đủ</th>' : ''}
                 ${hasCol5Data ? '<th class="py-1 px-1 border border-slate-300 w-12">(3) Nghỉ trừ</th>' : ''}
-                ${hasCol3Data ? '<th class="py-1 px-1 border border-slate-300 w-12">(4) TS10</th>' : ''}
-                ${hasPhuDaoData ? '<th class="py-1 px-1 border border-slate-300 w-12">(5) PĐ/TC</th>' : ''}
-                ${hasCol4Data ? '<th class="py-1 px-1 border border-slate-300 w-12">(6) BD HSG</th>' : ''}
+                ${hasCol3Data ? '<th class="py-1 px-1 border border-slate-300 w-12">(4) TS10/B2</th>' : ''}
+                ${hasCol4Data ? '<th class="py-1 px-1 border border-slate-300 w-12">(5) BD HSG</th>' : ''}
+                ${hasPhuDaoData ? '<th class="py-1 px-1 border border-slate-300 w-12">(6) PĐ/TC</th>' : ''}
                 ${hasShcmData ? '<th class="py-1 px-1 border border-slate-300 w-12">(7) SHCM</th>' : ''}
                 ${hasKhacData ? '<th class="py-1 px-1 border border-slate-300 w-12">(8) NN/Khác</th>' : ''}
                 <th class="py-1 px-1 border border-slate-300 w-12">(9) Tổng QĐ</th>
@@ -18972,8 +18999,8 @@ function handleGetAllGdtcData() {
                 ${hasTinhDuData ? '<td class="py-1.5 px-1 border border-slate-300 text-sky-800">' + formatNumber(totalTinhDuPdf) + '</td>' : ''}
                 ${hasCol5Data ? '<td class="py-1.5 px-1 border border-slate-300 text-rose-600 font-black">' + formatNumber(total2) + '</td>' : ''}
                 ${hasCol3Data ? '<td class="py-1.5 px-1 border border-slate-300 font-black">' + formatNumber(total4) + '</td>' : ''}
-                ${hasPhuDaoData ? '<td class="py-1.5 px-1 border border-slate-300 font-black">' + formatNumber(totalPhuDaoPdf) + '</td>' : ''}
                 ${hasCol4Data ? '<td class="py-1.5 px-1 border border-slate-300 font-black">' + formatNumber(total3) + '</td>' : ''}
+                ${hasPhuDaoData ? '<td class="py-1.5 px-1 border border-slate-300 font-black">' + formatNumber(totalPhuDaoPdf) + '</td>' : ''}
                 ${hasShcmData ? '<td class="py-1.5 px-1 border border-slate-300 font-black">' + formatNumber(totalShcmPdf) + '</td>' : ''}
                 ${hasKhacData ? '<td class="py-1.5 px-1 border border-slate-300 font-black">' + formatNumber(totalKhacPdf) + '</td>' : ''}
                 <td class="py-1.5 px-1 border border-slate-300 text-amber-800 font-black">${formatNumber(totalQdPdf)}</td>
