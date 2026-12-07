@@ -2302,13 +2302,13 @@
             <div class="flex flex-col sm:flex-row flex-wrap gap-2" id="semester-tabs">
               <button type="button" onclick="selectSemester('hk1')" id="tab-hk1"
                 class="px-4 py-2 rounded-full text-xs sm:text-sm font-black transition-all bg-emerald-600 text-white shadow-md shadow-emerald-600/25 flex items-center gap-2">
-                <span>Học Kỳ 1 (18 tuần: 17 thực dạy + 1 dự phòng)</span>
+                <span>Học Kỳ 1 (18 tuần)</span>
                 <span id="badge-tab-hk1-status" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black"></span>
               </button>
 
               <button type="button" onclick="selectSemester('hk2')" id="tab-hk2"
                 class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-2">
-                <span>Học Kỳ 2 (19 tuần: 18 thực dạy + 1 dự phòng)</span>
+                <span>Học Kỳ 2 (17 tuần)</span>
                 <span id="badge-tab-hk2-status" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black"></span>
               </button>
             </div>
@@ -2982,7 +2982,7 @@
                 <button type="button" onclick="switchAdminSummarySemester('hk2')" id="btn-sum-sem-hk2"
                   class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap text-slate-600 hover:text-slate-900">
                   <i class="fa-solid fa-calendar-days"></i>
-                  <span>Học Kỳ 2 (19 tuần)</span>
+                  <span>Học Kỳ 2 (17 tuần)</span>
                 </button>
                 <button type="button" onclick="switchAdminSummarySemester('all')" id="btn-sum-sem-all"
                   class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap text-slate-600 hover:text-slate-900">
@@ -7235,11 +7235,11 @@ function handleGetAllGdtcData() {
             <div class="flex gap-1.5" id="admin-modal-sem-tabs">
               <button type="button" onclick="switchAdminModalSemester('hk1')" id="btn-admin-modal-hk1"
                 class="px-3 py-1.5 rounded-xl text-xs font-black transition bg-emerald-600 text-white shadow-sm">
-                Học Kỳ 1 (18 tuần: 17+1 DP)
+                Học Kỳ 1 (18 tuần)
               </button>
               <button type="button" onclick="switchAdminModalSemester('hk2')" id="btn-admin-modal-hk2"
                 class="px-3 py-1.5 rounded-xl text-xs font-black transition bg-white hover:bg-slate-200 text-slate-700 border border-slate-200">
-                Học Kỳ 2 (19 tuần: 18+1 DP)
+                Học Kỳ 2 (17 tuần)
               </button>
             </div>
           </div>
@@ -7574,7 +7574,7 @@ function handleGetAllGdtcData() {
               class="mt-1 text-rose-600 focus:ring-rose-500" />
             <div class="text-xs">
               <span class="font-extrabold text-slate-800 block">Chỉ xóa dữ liệu Học Kỳ 2</span>
-              <span class="text-slate-500">Đưa 19 tuần HK2 về 0, chuyển trạng thái HK2 thành Chưa kê khai (giữ nguyên
+              <span class="text-slate-500">Đưa 17 tuần HK2 về 0, chuyển trạng thái HK2 thành Chưa kê khai (giữ nguyên
                 HK1)</span>
             </div>
           </label>
@@ -7584,8 +7584,8 @@ function handleGetAllGdtcData() {
             <input type="radio" name="reset-scope" value="all" id="reset-scope-all"
               class="mt-1 text-rose-600 focus:ring-rose-500" />
             <div class="text-xs">
-              <span class="font-extrabold text-rose-950 block">Xóa TOÀN BỘ Cả Năm (Cả HK1 & HK2)</span>
-              <span class="text-rose-700">Đưa toàn bộ 37 tuần về 0, xóa sạch toàn bộ trạng thái kê khai của cả
+              <span class="font-extrabold text-rose-950 block">Xóa TOÀN BỘ Cả Năm (Cả HK1 &amp; HK2)</span>
+              <span class="text-rose-700">Đưa toàn bộ 35 tuần về 0, xóa sạch toàn bộ trạng thái kê khai của cả
                 năm</span>
             </div>
           </label>
@@ -9351,9 +9351,9 @@ function handleGetAllGdtcData() {
     // CẤP HỌC & QUY ĐỊNH THÔNG TƯ 99/2026/TT-BGDĐT (THAY THẾ TT 05/2025)
     // =========================================================================
     const SCHOOL_LEVEL_CONFIG = {
-      "Tiểu học": { key: "Tiểu học", label: "Tiểu học", baseQuota: 24, childCareReduction: 4, maxOvertimePerWeek: 12 },
-      "THCS": { key: "THCS", label: "THCS", baseQuota: 20, childCareReduction: 3, maxOvertimePerWeek: 10 },
-      "THPT": { key: "THPT", label: "THPT", baseQuota: 18, childCareReduction: 3, maxOvertimePerWeek: 9 }
+      "Tiểu học": { key: "Tiểu học", label: "Tiểu học", oldBaseQuota: 23, baseQuota: 24, childCareReduction: 4, maxOvertimePerWeek: 12 },
+      "THCS": { key: "THCS", label: "THCS", oldBaseQuota: 19, baseQuota: 20, childCareReduction: 3, maxOvertimePerWeek: 10 },
+      "THPT": { key: "THPT", label: "THPT", oldBaseQuota: 17, baseQuota: 18, childCareReduction: 3, maxOvertimePerWeek: 9 }
     };
 
     const KIEM_NHIEM_OPTIONS = [
@@ -9546,35 +9546,32 @@ function handleGetAllGdtcData() {
     // Phân hệ đăng nhập hiện tại: 'gv' (Giáo viên) hoặc 'admin' (Quản trị)
     let currentLoginRole = 'gv';
 
-    // Cấu trúc 2 Học kỳ chuẩn Điều 5 TT 99/2026:
-    // HK1: 18 tuần (17 tuần thực dạy + 1 tuần dự phòng = Tuần 18)
-    // HK2: 19 tuần (18 tuần thực dạy + 1 tuần dự phòng = Tuần 19)
-    // Tổng cả năm: 37 tuần (35 tuần thực dạy + 2 tuần dự phòng)
+    // Cấu trúc 2 Học kỳ: HK1 18 tuần, HK2 17 tuần (Tổng cả năm: 35 tuần thực dạy)
     const SEMESTER_CONFIG = {
       hk1: {
         id: "hk1",
         name: "Học Kỳ 1",
         totalWeeks: 18,
-        teachingWeeks: 17,
+        teachingWeeks: 18,
         weeks: Array.from({ length: 18 }, (_, i) => ({
           id: `w_hk1_${i + 1}`,
           label: `Tuần ${i + 1}`,
           weekNum: i + 1,
-          isBackup: (i + 1 === 18),
-          desc: (i + 1 === 18) ? `Tuần 18 HK1 • Dự phòng` : `Tuần ${i + 1} HK1`
+          isBackup: false,
+          desc: `Tuần ${i + 1} HK1`
         }))
       },
       hk2: {
         id: "hk2",
         name: "Học Kỳ 2",
-        totalWeeks: 19,
-        teachingWeeks: 18,
-        weeks: Array.from({ length: 19 }, (_, i) => ({
+        totalWeeks: 17,
+        teachingWeeks: 17,
+        weeks: Array.from({ length: 17 }, (_, i) => ({
           id: `w_hk2_${i + 1}`,
           label: `Tuần ${i + 1}`,
           weekNum: i + 19,
-          isBackup: (i + 1 === 19),
-          desc: (i + 1 === 19) ? `Tuần 19 HK2 • Dự phòng` : `Tuần ${i + 1} HK2`
+          isBackup: false,
+          desc: `Tuần ${i + 1} HK2`
         }))
       }
     };
@@ -9639,35 +9636,73 @@ function handleGetAllGdtcData() {
       return { hasAny, hasTeachingOrFull, qdTotal, tinhDu };
     }
 
-    // Lấy định mức chuẩn tuần (theo Cấp học trên HUB_SERVER)
-    function getWeekQuota(semId, weekObjOrId, baseQuota) {
-      return getEffectiveSchoolBaseQuota(baseQuota);
+    // Lấy định mức chuẩn tuần (Năm học chuyển tiếp: Tuần 1-12 HK1 giữ mức cũ 19t (THCS), từ Tuần 13 HK1 & HK2 áp dụng mức mới 20t theo Cấp học trên HUB_SERVER)
+    function resolveWeekNumberInSemester(semId, weekObjOrId) {
+      if (weekObjOrId && typeof weekObjOrId === 'object' && weekObjOrId.weekNum) {
+        return Number(weekObjOrId.weekNum);
+      }
+      const m = String(weekObjOrId || '').match(/_(\d+)$/);
+      if (m) {
+        const localIdx = Number(m[1]);
+        return semId === 'hk2' ? (localIdx + 18) : localIdx;
+      }
+      const num = Number(weekObjOrId);
+      return isNaN(num) ? 99 : num;
     }
 
-    // Tính tổng số tiết định mức chuẩn của học kỳ (HK1: 17 tuần thực dạy; HK2: 18 tuần thực dạy; Cả năm: 35 tuần)
+    function getWeekQuota(semId, weekObjOrId, baseQuota) {
+      const spec = getSchoolLevelSpec();
+      const newQuota = getEffectiveSchoolBaseQuota(baseQuota);
+      const weekNum = resolveWeekNumberInSemester(semId, weekObjOrId);
+      if (semId === 'hk1' && weekNum >= 1 && weekNum <= 12 && isStandardQuota(baseQuota)) {
+        return spec.oldBaseQuota || Math.max(0, newQuota - 1);
+      }
+      return newQuota;
+    }
+
+    // Tính tổng số tiết định mức chuẩn của học kỳ (HK1: 18 tuần — T1-12 mức cũ + T13-18 mức mới; HK2: 17 tuần mức mới)
     function getSemesterTotalQuota(semId, baseQuota, reductionPerWeek = 0) {
       if (semId === 'all' || semId === 'year') {
         return getSemesterTotalQuota('hk1', baseQuota, reductionPerWeek) + getSemesterTotalQuota('hk2', baseQuota, reductionPerWeek);
       }
       const sem = SEMESTER_CONFIG[semId];
       if (!sem || !Array.isArray(sem.weeks)) return 0;
-      const perWeek = Math.max(0, getEffectiveSchoolBaseQuota(baseQuota) - Number(reductionPerWeek || 0));
-      const teachWeeks = sem.teachingWeeks || sem.weeks.filter(w => !w.isBackup).length;
-      return teachWeeks * perWeek;
+      const red = Number(reductionPerWeek || 0);
+      return sem.weeks
+        .filter(w => !w.isBackup)
+        .reduce((sum, w) => sum + Math.max(0, getWeekQuota(semId, w, baseQuota) - red), 0);
     }
 
     function getQuotaShortLabel(baseQuota, semId = 'all', reductionPerWeek = 0) {
+      const spec = getSchoolLevelSpec();
       const base = getEffectiveSchoolBaseQuota(baseQuota);
-      const actual = Math.max(0, base - Number(reductionPerWeek || 0));
-      return reductionPerWeek > 0 ? `${formatNumber(actual)} (${formatNumber(base)}-${formatNumber(reductionPerWeek)})` : String(formatNumber(actual));
+      const red = Number(reductionPerWeek || 0);
+      const actualNew = Math.max(0, base - red);
+      if ((semId === 'hk1' || semId === 'all') && isStandardQuota(baseQuota)) {
+        const oldBase = spec.oldBaseQuota || Math.max(0, base - 1);
+        const actualOld = Math.max(0, oldBase - red);
+        if (actualOld !== actualNew) {
+          return `${formatNumber(actualOld)}→${formatNumber(actualNew)}`;
+        }
+      }
+      return red > 0 ? `${formatNumber(actualNew)} (${formatNumber(base)}-${formatNumber(red)})` : String(formatNumber(actualNew));
     }
 
     function formatQuotaSubtitleText(baseQuota, semId = 'hk1', reductionPerWeek = 0) {
       const spec = getSchoolLevelSpec();
       const base = getEffectiveSchoolBaseQuota(baseQuota);
-      const actual = Math.max(0, base - Number(reductionPerWeek || 0));
-      if (reductionPerWeek > 0) {
-        return `${spec.label}: ĐM chuẩn ${formatNumber(base)}t/tuần • Giảm -${formatNumber(reductionPerWeek)}t • Thực tế ${formatNumber(actual)}t/tuần`;
+      const red = Number(reductionPerWeek || 0);
+      const actualNew = Math.max(0, base - red);
+      const oldBase = spec.oldBaseQuota || Math.max(0, base - 1);
+      const actualOld = Math.max(0, oldBase - red);
+      const showTransition = (semId === 'hk1' || semId === 'all') && isStandardQuota(baseQuota) && actualOld !== actualNew;
+      if (showTransition) {
+        return red > 0
+          ? `${spec.label}: T1-12: ${formatNumber(actualOld)}t (${formatNumber(oldBase)}-${formatNumber(red)}) • Từ T13: ${formatNumber(actualNew)}t (${formatNumber(base)}-${formatNumber(red)})`
+          : `${spec.label}: T1-12: ${formatNumber(oldBase)}t/tuần • Từ T13: ${formatNumber(base)}t/tuần`;
+      }
+      if (red > 0) {
+        return `${spec.label}: ĐM chuẩn ${formatNumber(base)}t/tuần • Giảm -${formatNumber(red)}t • Thực tế ${formatNumber(actualNew)}t/tuần`;
       }
       return `${spec.label}: ${formatNumber(base)} tiết/tuần (TT 99/2026)`;
     }
@@ -11731,10 +11766,12 @@ function handleGetAllGdtcData() {
 
           sDeclared = true;
           sActiveWeeks++;
+          const weekBaseQ = getWeekQuota(semId, w, quota);
+          const weekActualQ = Math.max(0, weekBaseQ - reduction);
           const weekActual = assigned + tinhDu - leave + qdTotal + legacyDuty;
-          const weekOv = weekActual - actualWeekQuota;
+          const weekOv = weekActual - weekActualQ;
           sActual += weekActual;
-          sDeclQuota += actualWeekQuota;
+          sDeclQuota += weekActualQ;
           sNetOv += weekOv;
           if (weekOv > 0) sPosOv += weekOv;
         });
@@ -11770,11 +11807,11 @@ function handleGetAllGdtcData() {
       };
     }
 
-    // Kiểm tra giáo viên kê khai thiếu tuần (chỉ kiểm tra các tuần thực dạy: 17 tuần HK1, 18 tuần HK2; không bắt tuần dự phòng)
+    // Kiểm tra giáo viên kê khai thiếu tuần (18 tuần HK1, 17 tuần HK2)
     function checkTeacherMissingWeeks(dataJson, semesterId = 'hk1') {
       const semCfg = SEMESTER_CONFIG[semesterId];
       const teachingWeeksList = semCfg ? semCfg.weeks.filter(w => !w.isBackup) : [];
-      const totalWeeks = teachingWeeksList.length || (semesterId === 'hk2' ? 18 : 17);
+      const totalWeeks = teachingWeeksList.length || (semesterId === 'hk2' ? 17 : 18);
       const defaultRes = {
         hasStarted: false,
         isFullyDeclared: false,
@@ -15448,7 +15485,7 @@ function handleGetAllGdtcData() {
       const schoolSpec = getSchoolLevelSpec();
       if (adminSummarySemester === 'hk1') {
         if (titleEl) titleEl.textContent = "Bảng Kê Tổng Hợp Số Tiết Dạy Vượt Định Mức - Học Kỳ 1";
-        if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Học Kỳ 1 (18 tuần: 17 thực dạy + 1 dự phòng)` + filterSubtitleTag;
+        if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Học Kỳ 1 (18 tuần thực dạy)` + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (HK1)";
         if (statSubVal) statSubVal.textContent = `${submittedTeachersHk1} / ${filteredTeachers.length}`;
         if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy HK1";
@@ -15466,7 +15503,7 @@ function handleGetAllGdtcData() {
               <th class="py-3 px-2 text-center min-w-[110px]">Môn</th>
               <th class="py-3 px-2 text-center min-w-[90px]">Tài Khoản</th>
               <th class="py-3 px-2 text-center min-w-[85px]">ĐM/Tuần</th>
-              <th class="py-3 px-2 text-center min-w-[90px] bg-slate-50">ĐM HK1 (17t)</th>
+              <th class="py-3 px-2 text-center min-w-[90px] bg-slate-50">ĐM HK1 (18t)</th>
               <th class="py-3 px-2 text-center min-w-[100px] bg-blue-50/50 text-blue-900 font-black">Thực dạy HK1</th>
               <th class="py-3 px-2 text-center min-w-[110px] bg-emerald-100/70 text-emerald-950 font-black">Vượt HK1</th>
               <th class="py-3 px-2 text-center min-w-[85px] w-24">Thao Tác</th>
@@ -15555,7 +15592,7 @@ function handleGetAllGdtcData() {
 
       } else if (adminSummarySemester === 'hk2') {
         if (titleEl) titleEl.textContent = "Bảng Kê Tổng Hợp Số Tiết Dạy Vượt Định Mức - Học Kỳ 2";
-        if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Học Kỳ 2 (19 tuần: 18 thực dạy + 1 dự phòng)` + filterSubtitleTag;
+        if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Học Kỳ 2 (17 tuần thực dạy)` + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (HK2)";
         if (statSubVal) statSubVal.textContent = `${submittedTeachersHk2} / ${filteredTeachers.length}`;
         if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy HK2";
@@ -15663,7 +15700,7 @@ function handleGetAllGdtcData() {
       } else {
         // 'all' - Cả Năm
         if (titleEl) titleEl.textContent = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - CẢ NĂM HỌC";
-        if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Cả năm: 35 tuần thực dạy + 2 tuần dự phòng` + filterSubtitleTag;
+        if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Cả năm: 35 tuần thực dạy (HK1: 18t, HK2: 17t)` + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (Cả Năm)";
         if (statSubVal) statSubVal.textContent = `${submittedTeachersAll} / ${filteredTeachers.length}`;
         if (statCard3Label) statCard3Label.textContent = "Vượt Tiết HK1";
@@ -16154,11 +16191,13 @@ function handleGetAllGdtcData() {
 
       const modalQuotaInputEl = document.getElementById('admin-modal-quota-input');
       if (modalQuotaInputEl) {
-        modalQuotaInputEl.value = `${formatNumber(weekActualQuota)}t/tuần${redSummary.totalReduction > 0 ? ` (${baseQuota}-${redSummary.totalReduction})` : ''}`;
+        modalQuotaInputEl.value = `${getQuotaShortLabel(tStore.quota, semObj.id, redSummary.totalReduction)}t/tuần`;
       }
       const modalThSub = document.getElementById('admin-modal-th-quota-sub');
       if (modalThSub) {
-        modalThSub.textContent = `(${baseQuota}t - ${redSummary.totalReduction}t)`;
+        modalThSub.textContent = (semObj.id === 'hk1' && isStandardQuota(tStore.quota))
+          ? `(T1-12: ${getWeekQuota('hk1', 1, tStore.quota)}t | T13+: ${baseQuota}t${redSummary.totalReduction > 0 ? ` - ${redSummary.totalReduction}t` : ''})`
+          : `(${baseQuota}t - ${redSummary.totalReduction}t)`;
       }
 
       document.getElementById('admin-modal-foot-title').textContent = `TỔNG CỘNG ${semObj.name.toUpperCase()}`;
@@ -16185,8 +16224,10 @@ function handleGetAllGdtcData() {
         const qdVal = ts10Val + phuDaoVal + bdhsgVal + shcmVal + khacVal;
         const actual = assignedVal + tinhDuVal - leaveVal + qdVal;
 
-        const effectiveWeekQuota = (isBackupUnused || !flags.hasAny) ? 0 : weekActualQuota;
-        const overtime = flags.hasAny ? (actual - weekActualQuota) : 0;
+        const weekBaseQuota = getWeekQuota(semObj.id, w, baseQuota);
+        const rowWeekActualQuota = Math.max(0, weekBaseQuota - redSummary.totalReduction);
+        const effectiveWeekQuota = (isBackupUnused || !flags.hasAny) ? 0 : rowWeekActualQuota;
+        const overtime = flags.hasAny ? (actual - rowWeekActualQuota) : 0;
 
         totalQuotaSem += effectiveWeekQuota;
         total1 += assignedVal;
@@ -16221,7 +16262,7 @@ function handleGetAllGdtcData() {
             ${adminClassesCellHtml}
           </td>
           <td class="py-2 px-1.5 text-center font-bold text-slate-700 bg-slate-50/70 select-none">
-            ${isBackupUnused ? '<span class="text-[10px] text-slate-400">Dự phòng</span>' : weekActualQuota}
+            ${isBackupUnused ? '<span class="text-[10px] text-slate-400">Dự phòng</span>' : rowWeekActualQuota}
           </td>
           <td class="py-2 px-1 text-center font-bold text-slate-800">
             <span class="inline-block py-1 px-2 ${isAssignedMissing ? 'bg-amber-100 text-amber-950 font-black border border-amber-300' : 'bg-slate-100 text-slate-800 font-bold'} rounded-lg text-xs">
@@ -16543,7 +16584,7 @@ function handleGetAllGdtcData() {
         semName = "HK1";
         titleMain = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 1";
         shortTitle = "TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC - HỌC KỲ 1 (Tiếp theo)";
-        subtitleHocKy = `NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} (HỌC KỲ 1: 18 TUẦN = 17 THỰC DẠY + 1 DỰ PHÒNG)${filterSubNote}`;
+        subtitleHocKy = `NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} (HỌC KỲ 1: 18 TUẦN THỰC DẠY)${filterSubNote}`;
         formulaNote = `Tiết vượt HK1 = Thực dạy HK1 - Định mức HK1 (${schoolSpecPdf.label}: ĐM chuẩn ${schoolSpecPdf.baseQuota}t/tuần theo TT 99/2026)`;
         summaryBadgesHtml = `
           <span>Tổng số: <b>${filteredTeachers.length} GV</b></span>
@@ -16563,7 +16604,7 @@ function handleGetAllGdtcData() {
               <th style="padding: 4px 4px; border: 1px solid #94a3b8; width: 85px;">Môn Giảng Dạy</th>
               <th style="padding: 4px 4px; border: 1px solid #94a3b8; width: 82px;">Tài Khoản (SĐT)</th>
               <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 55px;">ĐM/Tuần</th>
-              <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 65px;">ĐM HK1 (17t)</th>
+              <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 65px;">ĐM HK1 (18t)</th>
               <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 65px; color: #1e3a8a;">Thực Dạy HK1</th>
               <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 75px; color: #047857; background-color: #ecfdf5;">Vượt Tiết HK1</th>
             </tr>
@@ -16587,8 +16628,8 @@ function handleGetAllGdtcData() {
         semName = "HK2";
         titleMain = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 2";
         shortTitle = "TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC - HỌC KỲ 2 (Tiếp theo)";
-        subtitleHocKy = `NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} (HỌC KỲ 2: 19 TUẦN = 18 THỰC DẠY + 1 DỰ PHÒNG)${filterSubNote}`;
-        formulaNote = `Tiết vượt HK2 = Thực dạy HK2 - Định mức HK2 (${schoolSpecPdf.label}: ĐM chuẩn ${schoolSpecPdf.baseQuota}t/tuần × 18 tuần thực dạy)`;
+        subtitleHocKy = `NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} (HỌC KỲ 2: 17 TUẦN THỰC DẠY)${filterSubNote}`;
+        formulaNote = `Tiết vượt HK2 = Thực dạy HK2 - Định mức HK2 (${schoolSpecPdf.label}: ĐM chuẩn ${schoolSpecPdf.baseQuota}t/tuần × 17 tuần thực dạy)`;
         summaryBadgesHtml = `
           <span>Tổng số: <b>${filteredTeachers.length} GV</b></span>
           <span>•</span>
@@ -16607,7 +16648,7 @@ function handleGetAllGdtcData() {
               <th style="padding: 4px 4px; border: 1px solid #94a3b8; width: 85px;">Môn Giảng Dạy</th>
               <th style="padding: 4px 4px; border: 1px solid #94a3b8; width: 82px;">Tài Khoản (SĐT)</th>
               <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 55px;">ĐM/Tuần</th>
-              <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 65px;">ĐM HK2 (18t)</th>
+              <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 65px;">ĐM HK2 (17t)</th>
               <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 65px; color: #1e3a8a;">Thực Dạy HK2</th>
               <th style="padding: 4px 2px; border: 1px solid #94a3b8; width: 75px; color: #047857; background-color: #ecfdf5;">Vượt Tiết HK2</th>
             </tr>
@@ -16631,7 +16672,7 @@ function handleGetAllGdtcData() {
         semName = "CaNam";
         titleMain = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - CẢ NĂM HỌC";
         shortTitle = "TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC - CẢ NĂM HỌC (Tiếp theo)";
-        subtitleHocKy = `NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} (35 TUẦN THỰC DẠY + 2 TUẦN DỰ PHÒNG • ${schoolSpecPdf.label}: ${schoolSpecPdf.baseQuota}t/tuần)${filterSubNote}`;
+        subtitleHocKy = `NĂM HỌC ${escapeHtml(getCurrentSchoolYear())} (35 TUẦN THỰC DẠY • HK1: 18 TUẦN, HK2: 17 TUẦN • ${schoolSpecPdf.label}: ${schoolSpecPdf.baseQuota}t/tuần)${filterSubNote}`;
         formulaNote = "Tiết vượt cả năm = Vượt HK1 + Vượt HK2";
         summaryBadgesHtml = `
           <span>Tổng số: <b>${filteredTeachers.length} GV</b></span>
@@ -16989,12 +17030,12 @@ function handleGetAllGdtcData() {
       if (adminSummarySemester === 'hk1') {
         semName = "HK1";
         excelTitle = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 1";
-        excelSubtitle = `NĂM HỌC ${getCurrentSchoolYear()} (HỌC KỲ 1: 18 TUẦN = 17 THỰC DẠY + 1 DỰ PHÒNG)${filterSubNote}`;
+        excelSubtitle = `NĂM HỌC ${getCurrentSchoolYear()} (HỌC KỲ 1: 18 TUẦN THỰC DẠY)${filterSubNote}`;
         formulaNote = `Tiết vượt HK1 = Thực dạy HK1 - Định mức HK1 (${schoolSpecXlsx.label}: ĐM chuẩn ${schoolSpecXlsx.baseQuota}t/tuần theo TT 99/2026)`;
         const schoolSlug = getSchoolFilenameSlug('_');
         excelFileName = `TongHop_TietVuot_${schoolSlug}_HK1${filterSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = [
-          "STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "ĐM/Tuần", "Định Mức HK1 (17t)", "Thực Dạy HK1 (Tiết)", "Vượt Tiết HK1 (Tiết)"
+          "STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "ĐM/Tuần", "Định Mức HK1 (18t)", "Thực Dạy HK1 (Tiết)", "Vượt Tiết HK1 (Tiết)"
         ];
         excelRowMapper = (t, idx, stats, phone) => [
           idx + 1,
@@ -17018,12 +17059,12 @@ function handleGetAllGdtcData() {
       } else if (adminSummarySemester === 'hk2') {
         semName = "HK2";
         excelTitle = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - HỌC KỲ 2";
-        excelSubtitle = `NĂM HỌC ${getCurrentSchoolYear()} (HỌC KỲ 2: 19 TUẦN = 18 THỰC DẠY + 1 DỰ PHÒNG)${filterSubNote}`;
+        excelSubtitle = `NĂM HỌC ${getCurrentSchoolYear()} (HỌC KỲ 2: 17 TUẦN THỰC DẠY)${filterSubNote}`;
         formulaNote = `Tiết vượt HK2 = Thực dạy HK2 - Định mức HK2 (${schoolSpecXlsx.label}: ĐM chuẩn ${schoolSpecXlsx.baseQuota}t/tuần theo TT 99/2026)`;
         const schoolSlug = getSchoolFilenameSlug('_');
         excelFileName = `TongHop_TietVuot_${schoolSlug}_HK2${filterSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = [
-          "STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "ĐM/Tuần", "Định Mức HK2 (18t)", "Thực Dạy HK2 (Tiết)", "Vượt Tiết HK2 (Tiết)"
+          "STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "ĐM/Tuần", "Định Mức HK2 (17t)", "Thực Dạy HK2 (Tiết)", "Vượt Tiết HK2 (Tiết)"
         ];
         excelRowMapper = (t, idx, stats, phone) => [
           idx + 1,
@@ -17047,7 +17088,7 @@ function handleGetAllGdtcData() {
       } else {
         semName = "CaNam";
         excelTitle = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - CẢ NĂM HỌC";
-        excelSubtitle = `NĂM HỌC ${getCurrentSchoolYear()} (35 TUẦN THỰC DẠY + 2 TUẦN DỰ PHÒNG • ${schoolSpecXlsx.label}: ${schoolSpecXlsx.baseQuota}t/tuần)${filterSubNote}`;
+        excelSubtitle = `NĂM HỌC ${getCurrentSchoolYear()} (35 TUẦN THỰC DẠY • HK1: 18 TUẦN, HK2: 17 TUẦN • ${schoolSpecXlsx.label}: ${schoolSpecXlsx.baseQuota}t/tuần)${filterSubNote}`;
         formulaNote = "Tiết vượt cả năm = Vượt HK1 + Vượt HK2";
         const schoolSlug = getSchoolFilenameSlug('_');
         excelFileName = `TongHop_TietVuot_${schoolSlug}_CaNam${filterSlug}_${fileTimestamp}.xlsx`;
@@ -17256,7 +17297,7 @@ function handleGetAllGdtcData() {
       const isCurrentHk1 = (activeSemesterId === 'hk1');
       const currentActual = isCurrentHk1 ? stats.hk1Actual : stats.hk2Actual;
       const currentOvertime = isCurrentHk1 ? stats.hk1Overtime : stats.hk2Overtime;
-      const semWeeks = isCurrentHk1 ? (SEMESTER_CONFIG.hk1.teachingWeeks || 17) : (SEMESTER_CONFIG.hk2.teachingWeeks || 18);
+      const semWeeks = isCurrentHk1 ? (SEMESTER_CONFIG.hk1.teachingWeeks || 18) : (SEMESTER_CONFIG.hk2.teachingWeeks || 17);
       const semQuotaTotal = isCurrentHk1 ? stats.hk1Quota : stats.hk2Quota;
 
       // ⭐️ KIỂM TRA ĐIỀU KIỆN ĐÃ LƯU LÊN GOOGLE SHEET THỰC SỰ:
@@ -18083,8 +18124,10 @@ function handleGetAllGdtcData() {
         const qdVal = ts10Val + phuDaoVal + bdhsgVal + shcmVal + khacVal;
         const actualTeach = assignedVal + tinhDuVal - leaveVal + qdVal;
 
-        const weekAppliedQuota = (isBackupUnused || !flags.hasAny) ? 0 : weekActualQuota;
-        const overtime = flags.hasAny ? (actualTeach - weekActualQuota) : 0;
+        const weekBaseQuota = getWeekQuota(semObj.id, w, baseQuota);
+        const rowWeekActualQuota = Math.max(0, weekBaseQuota - totalReduction);
+        const weekAppliedQuota = (isBackupUnused || !flags.hasAny) ? 0 : rowWeekActualQuota;
+        const overtime = flags.hasAny ? (actualTeach - rowWeekActualQuota) : 0;
         const isOverCap = flags.hasAny && overtime > maxOvertimeCap;
         if (isOverCap) overCapWeeksCount++;
 
@@ -18140,9 +18183,9 @@ function handleGetAllGdtcData() {
           <td class="py-2 px-2 text-center">
             ${classesCellHtml}
           </td>
-          <td class="py-2 px-1.5 text-center font-bold text-slate-700">${isBackupUnused ? '<span class="text-[10px] text-slate-400">--</span>' : baseQuota}</td>
+          <td class="py-2 px-1.5 text-center font-bold text-slate-700">${isBackupUnused ? '<span class="text-[10px] text-slate-400">--</span>' : weekBaseQuota}</td>
           <td class="py-2 px-1.5 text-center font-bold ${totalReduction > 0 ? 'text-rose-600' : 'text-slate-400'}">${isBackupUnused ? '--' : (totalReduction > 0 ? '-' + formatNumber(totalReduction) : '0')}</td>
-          <td class="py-2 px-1.5 text-center font-extrabold text-emerald-800 border-r border-slate-200">${isBackupUnused ? '<span class="text-[10px] text-slate-400">DP</span>' : weekActualQuota}</td>
+          <td class="py-2 px-1.5 text-center font-extrabold text-emerald-800 border-r border-slate-200">${isBackupUnused ? '<span class="text-[10px] text-slate-400">DP</span>' : rowWeekActualQuota}</td>
 
           <td class="py-2 px-1 text-center">
             <input type="number" min="0" step="0.5" value="${assignedVal || ''}" placeholder="0"
@@ -18228,11 +18271,14 @@ function handleGetAllGdtcData() {
       const kpiSemOv = document.getElementById('kpi-p1-sem-overtime');
       const kpiSemNetSub = document.getElementById('kpi-p1-sem-net-sub');
 
-      if (kpiBase) kpiBase.textContent = `${formatNumber(baseQuota)} tiết`;
-      if (kpiBaseSub) kpiBaseSub.textContent = `Điều 7, Điều 8 TT 99 (${spec.label})`;
+      const oldBaseQ = getWeekQuota(semObj.id, 1, baseQuota);
+      const oldActualQ = Math.max(0, oldBaseQ - totalReduction);
+      const isTransitionSem = (semObj.id === 'hk1' && oldBaseQ !== baseQuota);
+      if (kpiBase) kpiBase.textContent = isTransitionSem ? `${formatNumber(oldBaseQ)} → ${formatNumber(baseQuota)} tiết` : `${formatNumber(baseQuota)} tiết`;
+      if (kpiBaseSub) kpiBaseSub.textContent = isTransitionSem ? `T1-12: ${formatNumber(oldBaseQ)}t • Từ T13: ${formatNumber(baseQuota)}t (${spec.label})` : `Điều 7, Điều 8 TT 99 (${spec.label})`;
       if (kpiRed) kpiRed.textContent = totalReduction > 0 ? `-${formatNumber(totalReduction)} tiết` : '0 tiết';
       if (kpiRedSub) kpiRedSub.textContent = redSummary.summaryText;
-      if (kpiActualQ) kpiActualQ.textContent = `${formatNumber(weekActualQuota)} tiết`;
+      if (kpiActualQ) kpiActualQ.textContent = isTransitionSem ? `${formatNumber(oldActualQ)} → ${formatNumber(weekActualQuota)} tiết` : `${formatNumber(weekActualQuota)} tiết`;
       if (kpiCap) kpiCap.textContent = `≤ ${formatNumber(maxOvertimeCap)} tiết`;
       if (kpiSemAct) kpiSemAct.textContent = `${formatNumber(totalActual)} tiết`;
       if (kpiSemQuotaSub) kpiSemQuotaSub.textContent = `ĐM các tuần: ${formatNumber(totalQuotaSem)} tiết`;
@@ -18819,8 +18865,10 @@ function handleGetAllGdtcData() {
           const qdVal = ts10Val + phuDaoVal + bdhsgVal + shcmVal + khacVal;
           const actual = assignedVal + tinhDuVal - leaveVal + qdVal;
 
-          const effectiveQuotaPdf = (isBackupUnused || !flags.hasAny) ? 0 : weekActualQuotaPdf;
-          const overtime = flags.hasAny ? (actual - weekActualQuotaPdf) : 0;
+          const weekBaseQuotaPdf = getWeekQuota(semObj.id, w, currentQuota);
+          const rowWeekActualQuotaPdf = Math.max(0, weekBaseQuotaPdf - redPdf.totalReduction);
+          const effectiveQuotaPdf = (isBackupUnused || !flags.hasAny) ? 0 : rowWeekActualQuotaPdf;
+          const overtime = flags.hasAny ? (actual - rowWeekActualQuotaPdf) : 0;
 
           totalQuotaSem += effectiveQuotaPdf;
           total1 += assignedVal;
@@ -18847,7 +18895,7 @@ function handleGetAllGdtcData() {
               <td class="py-1 px-1.5 border border-slate-300 font-medium text-slate-800 text-[9.5px] leading-tight text-center break-words" title="${escapeHtml(weekClassesText)}">
                 ${escapeHtml(compactWeekClassesText)}
               </td>
-              <td class="py-1 px-1 border border-slate-300 font-bold text-slate-700 bg-slate-50/50">${isBackupUnused ? 'DP' : weekActualQuotaPdf}</td>
+              <td class="py-1 px-1 border border-slate-300 font-bold text-slate-700 bg-slate-50/50">${isBackupUnused ? 'DP' : rowWeekActualQuotaPdf}</td>
               <td class="py-1 px-1 border border-slate-300 font-semibold">${formatNumber(assignedVal)}</td>
               ${hasTinhDuData ? '<td class="py-1 px-1 border border-slate-300 text-sky-800 font-semibold">' + formatNumber(tinhDuVal) + '</td>' : ''}
               ${hasCol5Data ? '<td class="py-1 px-1 border border-slate-300 text-rose-600 font-semibold">' + formatNumber(leaveVal) + '</td>' : ''}
@@ -18865,7 +18913,7 @@ function handleGetAllGdtcData() {
           `;
         });
 
-        const teachCountPdf = semObj.teachingWeeks || (semObj.id === 'hk1' ? 17 : 18);
+        const teachCountPdf = semObj.teachingWeeks || (semObj.id === 'hk1' ? 18 : 17);
         const template = `
           <div class="mb-2">
             <!-- ĐƠN VỊ CHỦ QUẢN & TRƯỜNG Ở GÓC TRÁI -->
@@ -18880,7 +18928,7 @@ function handleGetAllGdtcData() {
             <!-- TIÊU ĐỀ PHIẾU CĂN GIỮA -->
             <div class="text-center mt-1">
               <h1 class="text-base sm:text-lg font-black uppercase text-slate-900 leading-tight">PHIẾU XÁC NHẬN SỐ TIẾT DẠY VƯỢT ĐỊNH MỨC</h1>
-              <p class="text-xs font-bold text-emerald-800 mt-0.5">BẢNG TỔNG HỢP ${semObj.name.toUpperCase()} (${teachCountPdf} TUẦN THỰC DẠY + 1 TUẦN DỰ PHÒNG) - NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}</p>
+              <p class="text-xs font-bold text-emerald-800 mt-0.5">BẢNG TỔNG HỢP ${semObj.name.toUpperCase()} (${teachCountPdf} TUẦN THỰC DẠY) - NĂM HỌC ${escapeHtml(getCurrentSchoolYear())}</p>
             </div>
           </div>
 
