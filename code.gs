@@ -272,6 +272,10 @@ function doGet(e) {
       return jsonResponse({ success: true, message: capNhatPhuongHubServer() });
     }
 
+    if (action === "capNhatCapHocHubServer" || action === "dongBoCapHocHubServer") {
+      return jsonResponse({ success: true, message: capNhatCapHocHubServer() });
+    }
+
     if (action === "xoaCotPhuong" || action === "xoaCotPhuongSheetData") {
       return jsonResponse({ success: true, message: xoaCotPhuong() });
     }
@@ -385,6 +389,10 @@ function doPost(e) {
       case "capNhatPhuongHubServer":
       case "dongBoPhuongHubServer":
         return jsonResponse({ success: true, message: capNhatPhuongHubServer() });
+
+      case "capNhatCapHocHubServer":
+      case "dongBoCapHocHubServer":
+        return jsonResponse({ success: true, message: capNhatCapHocHubServer() });
 
       case "xoaCotPhuong":
       case "xoaCotPhuongSheetData":
@@ -2720,6 +2728,42 @@ function capNhatPhuongHubServer() {
 }
 
 function dongBoPhuongHubServer() { return capNhatPhuongHubServer(); }
+
+/**
+ * HÀM TẠO CỘT & ĐIỀN CẤP HỌC CHO TẤT CẢ CÁC TRƯỜNG TRÊN SHEET HUB_SERVER
+ * Chọn hàm 'capNhatCapHocHubServer' từ danh sách hàm Apps Script và bấm Chạy (Run)
+ */
+function capNhatCapHocHubServer() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = getOrCreateHubServerSheet(ss);
+  if (!sheet) return "Không tìm thấy Sheet HUB_SERVER!";
+
+  const cols = getHubServerCols(sheet);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return "Đã tạo cột 'Cấp Học' trên Sheet HUB_SERVER (chưa có dòng trường nào)!";
+
+  const disp = sheet.getDataRange().getDisplayValues();
+  let count = 0;
+
+  for (let r = 1; r < disp.length; r++) {
+    const tenTruong = String(disp[r][cols.colTenTruong - 1] || "").trim();
+    const currentCapHoc = String(disp[r][cols.colCapHoc - 1] || "").trim();
+    const normalized = normalizeCapHocServer(currentCapHoc, tenTruong);
+
+    if (!currentCapHoc || currentCapHoc !== normalized) {
+      sheet.getRange(r + 1, cols.colCapHoc).setNumberFormat("@").setValue(normalized);
+      count++;
+    }
+  }
+
+  const colHeader = sheet.getRange(1, cols.colCapHoc).getValue();
+  const msg = "Đã tạo/cập nhật cột '" + colHeader + "' trên Sheet HUB_SERVER cho " + count + " trường thành công!";
+  Logger.log(msg);
+  try { ss.toast(msg, "Thành Công", 5); } catch (e) {}
+  return msg;
+}
+
+function dongBoCapHocHubServer() { return capNhatCapHocHubServer(); }
 
 function getOrCreateHubServerSheet(ss) {
   if (!ss) ss = SpreadsheetApp.getActiveSpreadsheet();
