@@ -3181,6 +3181,7 @@ function capNhatCotMoi() {
     sheetHub.getRange("A:E").setNumberFormat("@");
     Logger.log("✅ Đã chuẩn hóa tiêu đề và định dạng Sheet HUB_SERVER (5 cột)!");
   }
+  try { capNhatCapHocHubServer(); } catch (capHocErr) { Logger.log("Lỗi cập nhật Cấp Học HUB_SERVER: " + capHocErr); }
 
   // 3. Nâng cấp Sheet DULIEU: Bổ sung Cột D: LỚP DẠY
   let sheetDuLieu = ss.getSheetByName(SHEET_DULIEU);
