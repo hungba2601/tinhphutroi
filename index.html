@@ -2221,6 +2221,13 @@
         <!-- Right Controls -->
         <div class="flex items-center gap-2">
 
+          <!-- Nút Tra cứu TT 99/2026 -->
+          <button type="button" onclick="openTt99LookupModal()" title="Bảng tra cứu nhanh Thông tư 99/2026/TT-BGDĐT"
+            class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 active:scale-95 text-amber-300 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-slate-700 shadow-2xs transition">
+            <i class="fa-solid fa-book-open"></i>
+            <span class="hidden sm:inline">Tra cứu TT 99/2026</span>
+          </button>
+
           <!-- Trạng thái lưu Cloud -->
           <div id="sync-cloud-badge"
             class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -2324,7 +2331,8 @@
                 <button type="button" id="btn-p1-subject-dropdown" onclick="toggleSubjectDropdown('p1', event)"
                   class="w-full pl-3.5 pr-8 py-2 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition text-slate-900 font-bold text-xs sm:text-sm text-left flex items-center justify-between cursor-pointer shadow-2xs">
                   <span id="p1-selected-subjects-text" class="truncate">Toán</span>
-                  <span class="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-500 pointer-events-none text-xs">
+                  <span
+                    class="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-500 pointer-events-none text-xs">
                     <i class="fa-solid fa-chevron-down"></i>
                   </span>
                 </button>
@@ -2407,25 +2415,29 @@
                   class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 flex items-center gap-1.5 shadow-sm active:scale-95">
                   <i class="fa-solid fa-graduation-cap text-emerald-600"></i>
                   <span>Khối 6</span>
-                  <span id="badge-count-k6" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
+                  <span id="badge-count-k6"
+                    class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
                 </button>
                 <button type="button" onclick="openSelectGradeClassesModal('7')" id="btn-grade-7"
                   class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 flex items-center gap-1.5 shadow-sm active:scale-95">
                   <i class="fa-solid fa-graduation-cap text-emerald-600"></i>
                   <span>Khối 7</span>
-                  <span id="badge-count-k7" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
+                  <span id="badge-count-k7"
+                    class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
                 </button>
                 <button type="button" onclick="openSelectGradeClassesModal('8')" id="btn-grade-8"
                   class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 flex items-center gap-1.5 shadow-sm active:scale-95">
                   <i class="fa-solid fa-graduation-cap text-emerald-600"></i>
                   <span>Khối 8</span>
-                  <span id="badge-count-k8" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
+                  <span id="badge-count-k8"
+                    class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
                 </button>
                 <button type="button" onclick="openSelectGradeClassesModal('9')" id="btn-grade-9"
                   class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 flex items-center gap-1.5 shadow-sm active:scale-95">
                   <i class="fa-solid fa-graduation-cap text-emerald-600"></i>
                   <span>Khối 9</span>
-                  <span id="badge-count-k9" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
+                  <span id="badge-count-k9"
+                    class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-600 font-bold">0</span>
                 </button>
               </div>
 
@@ -2456,7 +2468,8 @@
         <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200 shadow-2xs">
           <p class="text-[10.5px] font-black uppercase tracking-wider text-amber-800">TỔNG GIẢM / TUẦN</p>
           <p id="kpi-p1-reduction" class="text-xl font-black text-amber-800 mt-1">0 tiết</p>
-          <p id="kpi-p1-reduction-sub" class="text-[11px] text-amber-700/80 font-medium mt-0.5 truncate">Chưa chọn giảm trừ</p>
+          <p id="kpi-p1-reduction-sub" class="text-[11px] text-amber-700/80 font-medium mt-0.5 truncate">Chưa chọn giảm
+            trừ</p>
         </div>
 
         <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200 shadow-2xs">
@@ -2530,14 +2543,17 @@
                   NHÓM 4: TỔNG HỢP &amp; KIỂM SOÁT TRẦN
                 </th>
               </tr>
-              <tr class="bg-slate-50 text-slate-700 font-bold text-center border-b border-slate-200 text-[11px] leading-tight">
-                <th class="py-2.5 px-2.5 text-left min-w-[100px] bg-slate-100">Tuần học</th>
-                <th class="py-2.5 px-2 min-w-[115px] max-w-[160px] bg-slate-100 border-r border-orange-400">Lớp dạy</th>
-                <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-500 text-white font-extrabold">ĐM chuẩn</th>
-                <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-500 text-amber-100 font-extrabold">Tiết giảm</th>
-                <th class="py-2.5 px-1.5 min-w-[66px] bg-orange-600 text-white font-black border-r border-orange-700">ĐM sau giảm</th>
+              <tr
+                class="bg-slate-50 text-slate-700 font-bold text-center border-b border-slate-200 text-[11px] leading-tight">
+                <th class="py-2.5 px-2.5 text-left min-w-[100px] bg-slate-100/80">Tuần học</th>
+                <th class="py-2.5 px-2 min-w-[115px] max-w-[160px] bg-slate-100/80 border-r border-orange-200/70">Lớp
+                  dạy</th>
+                <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-50/90 text-orange-950">ĐM chuẩn</th>
+                <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-50/90 text-rose-700">Tiết giảm</th>
+                <th class="py-2.5 px-1.5 min-w-[66px] bg-orange-50/90 text-orange-900 border-r border-orange-200">ĐM sau
+                  giảm</th>
 
-                <th class="py-2 px-1.5 min-w-[104px] bg-sky-100/80 text-sky-950">
+                <th class="py-2 px-1.5 min-w-[104px] bg-sky-50/80 text-sky-950">
                   <div>(1) Dạy chính khóa</div>
                   <div class="mt-1 flex items-center justify-center gap-1">
                     <input type="number" id="quick-fill-assigned-input" min="0" step="0.5" placeholder="20"
@@ -2551,40 +2567,41 @@
                     </button>
                   </div>
                 </th>
-                <th class="py-2.5 px-1.5 min-w-[105px] bg-sky-100/80 text-sky-950">
+                <th class="py-2.5 px-1.5 min-w-[105px] bg-sky-50/80 text-sky-950">
                   <div>(2) Tiết tính đủ</div>
                   <div class="text-[9.5px] text-sky-700 font-medium">Thai sản/Khám/Liên trường</div>
                 </th>
-                <th class="py-2.5 px-1.5 min-w-[82px] bg-sky-100/80 text-sky-950 border-r border-sky-200">
+                <th class="py-2.5 px-1.5 min-w-[82px] bg-sky-50/80 text-sky-950 border-r border-sky-200">
                   <div>(3) Nghỉ trừ tiết</div>
                   <div class="text-[9.5px] text-slate-500 font-normal">Vắng không tính</div>
                 </th>
 
-                <th id="th-col-dayts10" class="col-day-ts10 py-2.5 px-1.5 min-w-[78px] bg-amber-100/75 text-amber-950">
+                <th id="th-col-dayts10" class="col-day-ts10 py-2.5 px-1.5 min-w-[78px] bg-amber-50/80 text-amber-950">
                   <div>(4) TS10/B2</div>
-                  <div class="text-[9.5px] text-amber-800/80 font-normal">Hệ số ×1,0</div>
+                  <div class="text-[9.5px] text-amber-800/75 font-normal">Hệ số ×1,0</div>
                 </th>
-                <th id="th-col-bdhsg" class="col-bd-hsg py-2.5 px-1.5 min-w-[90px] bg-amber-100/75 text-amber-950">
+                <th id="th-col-bdhsg" class="col-bd-hsg py-2.5 px-1.5 min-w-[90px] bg-amber-50/80 text-amber-950">
                   <div>(5) BD HSG / Cuộc thi</div>
-                  <div class="text-[9.5px] text-amber-800/80 font-normal">Đã QĐ (tối đa ×2,0)</div>
+                  <div class="text-[9.5px] text-amber-800/75 font-normal">Đã QĐ (tối đa ×2,0)</div>
                 </th>
-                <th id="th-col-phudao" class="col-phudao py-2.5 px-1.5 min-w-[88px] bg-amber-100/75 text-amber-950">
+                <th id="th-col-phudao" class="col-phudao py-2.5 px-1.5 min-w-[88px] bg-amber-50/80 text-amber-950">
                   <div>(6) Phụ đạo / Tăng cường</div>
-                  <div class="text-[9.5px] text-amber-800/80 font-normal">Hệ số ×1,0</div>
+                  <div class="text-[9.5px] text-amber-800/75 font-normal">Hệ số ×1,0</div>
                 </th>
-                <th id="th-col-shcm" class="col-shcm py-2.5 px-1.5 min-w-[90px] bg-amber-100/75 text-amber-950">
+                <th id="th-col-shcm" class="col-shcm py-2.5 px-1.5 min-w-[90px] bg-amber-50/80 text-amber-950">
                   <div>(7) SHCM / BCV / HĐTN</div>
-                  <div class="text-[9.5px] text-amber-800/80 font-normal">×1,5 hoặc 5t/buổi</div>
+                  <div class="text-[9.5px] text-amber-800/75 font-normal">×1,5 hoặc 5t/buổi</div>
                 </th>
-                <th id="th-col-khac" class="col-khac py-2.5 px-1.5 min-w-[92px] bg-amber-100/75 text-amber-950 border-r border-amber-200">
+                <th id="th-col-khac"
+                  class="col-khac py-2.5 px-1.5 min-w-[92px] bg-amber-50/80 text-amber-950 border-r border-amber-200">
                   <div>(8) Tích hợp NN / Khác</div>
-                  <div class="text-[9.5px] text-amber-800/80 font-normal">Tối đa ×2,0 / QĐ HT</div>
+                  <div class="text-[9.5px] text-amber-800/75 font-normal">Tối đa ×2,0 / QĐ HT</div>
                 </th>
 
-                <th class="py-2.5 px-1.5 min-w-[66px] bg-emerald-100/80 text-amber-900">(9) Tổng QĐ</th>
-                <th class="py-2.5 px-1.5 min-w-[70px] bg-emerald-100/80 text-emerald-950">(10) Thực hiện</th>
-                <th class="py-2.5 px-1.5 min-w-[70px] bg-emerald-100/80 text-indigo-900">(11) Vượt tuần</th>
-                <th class="py-2.5 px-2 min-w-[92px] bg-emerald-100/80 text-emerald-950">Kiểm soát trần</th>
+                <th class="py-2.5 px-1.5 min-w-[66px] bg-emerald-50/80 text-amber-800">(9) Tổng QĐ</th>
+                <th class="py-2.5 px-1.5 min-w-[70px] bg-emerald-50/80 text-emerald-900">(10) Thực hiện</th>
+                <th class="py-2.5 px-1.5 min-w-[70px] bg-emerald-50/80 text-indigo-800">(11) Vượt tuần</th>
+                <th class="py-2.5 px-2 min-w-[92px] bg-emerald-50/80 text-emerald-950">Kiểm soát trần</th>
               </tr>
             </thead>
             <tbody id="weeks-table-body" class="divide-y divide-slate-100 font-medium">
@@ -2595,10 +2612,12 @@
                 <td class="py-3 px-2.5 text-left text-emerald-900 font-black uppercase" id="foot-sem-title">
                   TỔNG CỘNG HỌC KỲ 1
                 </td>
-                <td id="foot-classes" class="py-3 px-2 text-center text-emerald-900 font-bold border-r border-orange-300">--</td>
-                <td id="foot-base-quota" class="py-3 px-1.5 text-orange-950 font-extrabold bg-orange-200/80">--</td>
-                <td id="foot-reduction" class="py-3 px-1.5 text-rose-700 font-extrabold bg-orange-200/80">--</td>
-                <td id="foot-quota" class="py-3 px-1.5 text-orange-950 font-black bg-orange-300/70 border-r border-orange-400">0</td>
+                <td id="foot-classes"
+                  class="py-3 px-2 text-center text-emerald-900 font-bold border-r border-orange-200/70">--</td>
+                <td id="foot-base-quota" class="py-3 px-1.5 text-orange-950 font-bold bg-orange-50/80">--</td>
+                <td id="foot-reduction" class="py-3 px-1.5 text-rose-600 font-bold bg-orange-50/80">--</td>
+                <td id="foot-quota"
+                  class="py-3 px-1.5 text-orange-950 font-black bg-orange-50/80 border-r border-orange-200">0</td>
                 <td id="foot-t1" class="py-3 px-1.5 text-sky-950 font-bold bg-sky-50/70">0</td>
                 <td id="foot-tinhdu" class="py-3 px-1.5 text-sky-800 font-bold bg-sky-50/70">0</td>
                 <td id="foot-t2" class="py-3 px-1.5 text-rose-600 font-bold bg-sky-50/70 border-r border-sky-200">0</td>
@@ -2606,7 +2625,8 @@
                 <td id="foot-t3" class="col-bd-hsg py-3 px-1.5 text-amber-950 font-bold bg-amber-50/70">0</td>
                 <td id="foot-phudao" class="col-phudao py-3 px-1.5 text-amber-950 font-bold bg-amber-50/70">0</td>
                 <td id="foot-shcm" class="col-shcm py-3 px-1.5 text-amber-950 font-bold bg-amber-50/70">0</td>
-                <td id="foot-khac" class="col-khac py-3 px-1.5 text-amber-950 font-bold bg-amber-50/70 border-r border-amber-200">0</td>
+                <td id="foot-khac"
+                  class="col-khac py-3 px-1.5 text-amber-950 font-bold bg-amber-50/70 border-r border-amber-200">0</td>
                 <td id="foot-duty" class="py-3 px-1.5 text-amber-800 font-black">0</td>
                 <td id="foot-t5" class="py-3 px-1.5 text-emerald-800 font-black">0</td>
                 <td id="foot-t6" class="py-3 px-1.5 text-indigo-900 font-black bg-emerald-100/70">0</td>
@@ -2694,6 +2714,13 @@
             <span id="admin-header-user-badge"
               class="px-1.5 py-0.5 text-[10px] font-black rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 uppercase">Admin</span>
           </div>
+
+          <!-- Nút Tra cứu TT 99/2026 -->
+          <button type="button" onclick="openTt99LookupModal()" title="Bảng tra cứu nhanh Thông tư 99/2026/TT-BGDĐT"
+            class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-slate-700 transition">
+            <i class="fa-solid fa-book-open"></i>
+            <span class="hidden sm:inline">Tra cứu TT 99/2026</span>
+          </button>
 
           <!-- Nút Tải lại dữ liệu -->
           <button onclick="loadAdminAllData(true)" title="Tải lại từ Google Sheet"
@@ -2789,7 +2816,8 @@
           class="bg-gradient-to-r from-indigo-50 via-white to-emerald-50 p-4 rounded-2xl shadow-sm border border-indigo-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shadow-xs shrink-0">
+              <span
+                class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shadow-xs shrink-0">
                 <i class="fa-solid fa-graduation-cap"></i>
               </span>
               <div>
@@ -2797,7 +2825,8 @@
                   Cấp Học &amp; Định Mức Chuẩn Toàn Trường (TT 99/2026)
                 </h3>
                 <p id="admin-school-level-desc" class="text-[11px] text-slate-500 font-medium">
-                  Chọn cấp học để áp dụng định mức tuần đồng bộ cho toàn trường và lưu lên Sheet <b class="text-indigo-700">HUB_SERVER</b>.
+                  Chọn cấp học để áp dụng định mức tuần đồng bộ cho toàn trường và lưu lên Sheet <b
+                    class="text-indigo-700">HUB_SERVER</b>.
                 </p>
               </div>
             </div>
@@ -3143,7 +3172,9 @@
                     Trường</span>
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  Tùy chỉnh Ẩn hoặc Hiện 5 cột hoạt động chuyên môn: <strong>(4) TS10/B2</strong>, <strong>(5) BD HSG</strong>, <strong>(6) Phụ đạo / Tăng cường</strong>, <strong>(7) SHCM / BCV / HĐTN</strong> và <strong>(8) Tích hợp NN / Khác</strong> trên bảng kê khai và phiếu in PDF của giáo viên toàn trường.
+                  Tùy chỉnh Ẩn hoặc Hiện 5 cột hoạt động chuyên môn: <strong>(4) TS10/B2</strong>, <strong>(5) BD
+                    HSG</strong>, <strong>(6) Phụ đạo / Tăng cường</strong>, <strong>(7) SHCM / BCV / HĐTN</strong> và
+                  <strong>(8) Tích hợp NN / Khác</strong> trên bảng kê khai và phiếu in PDF của giáo viên toàn trường.
                 </p>
               </div>
             </div>
@@ -3175,7 +3206,8 @@
                   </div>
                   <div>
                     <h4 class="font-extrabold text-sm sm:text-base text-slate-800">Cột (4) Dạy TS10 / B2</h4>
-                    <span class="text-[11px] font-bold text-indigo-700 bg-indigo-100/70 px-2 py-0.5 rounded-md">Hệ số ×1,0</span>
+                    <span class="text-[11px] font-bold text-indigo-700 bg-indigo-100/70 px-2 py-0.5 rounded-md">Hệ số
+                      ×1,0</span>
                   </div>
                 </div>
 
@@ -3190,7 +3222,8 @@
               </div>
 
               <p class="text-xs text-slate-600 leading-relaxed">
-                Khi <strong>Bật</strong>: Giáo viên toàn trường thấy và kê khai số tiết dạy ôn thi tuyển sinh 10 / Buổi 2.
+                Khi <strong>Bật</strong>: Giáo viên toàn trường thấy và kê khai số tiết dạy ôn thi tuyển sinh 10 / Buổi
+                2.
               </p>
               <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                 Khi <strong>Tắt</strong>: Ẩn cột (4) trên bảng kê khai, không cộng vào tổng tiết và ẩn trên phiếu PDF.
@@ -3219,7 +3252,8 @@
                   </div>
                   <div>
                     <h4 class="font-extrabold text-sm sm:text-base text-slate-800">Cột (5) Bồi Dưỡng HSG</h4>
-                    <span class="text-[11px] font-bold text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded-md">BD HSG / Cuộc thi</span>
+                    <span class="text-[11px] font-bold text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded-md">BD HSG /
+                      Cuộc thi</span>
                   </div>
                 </div>
 
@@ -3234,7 +3268,8 @@
               </div>
 
               <p class="text-xs text-slate-600 leading-relaxed">
-                Khi <strong>Bật</strong>: Giáo viên toàn trường thấy và kê khai số tiết bồi dưỡng HSG / cuộc thi từng tuần.
+                Khi <strong>Bật</strong>: Giáo viên toàn trường thấy và kê khai số tiết bồi dưỡng HSG / cuộc thi từng
+                tuần.
               </p>
               <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                 Khi <strong>Tắt</strong>: Ẩn cột (5) trên bảng kê khai, không cộng vào tổng tiết và ẩn trên phiếu PDF.
@@ -3263,7 +3298,8 @@
                   </div>
                   <div>
                     <h4 class="font-extrabold text-sm sm:text-base text-slate-800">Cột (6) Phụ Đạo / Tăng Cường</h4>
-                    <span class="text-[11px] font-bold text-sky-700 bg-sky-100/70 px-2 py-0.5 rounded-md">Hệ số ×1,0</span>
+                    <span class="text-[11px] font-bold text-sky-700 bg-sky-100/70 px-2 py-0.5 rounded-md">Hệ số
+                      ×1,0</span>
                   </div>
                 </div>
 
@@ -3307,7 +3343,8 @@
                   </div>
                   <div>
                     <h4 class="font-extrabold text-sm sm:text-base text-slate-800">Cột (7) SHCM / BCV / HĐTN</h4>
-                    <span class="text-[11px] font-bold text-teal-700 bg-teal-100/70 px-2 py-0.5 rounded-md">×1,5 hoặc 5t/buổi</span>
+                    <span class="text-[11px] font-bold text-teal-700 bg-teal-100/70 px-2 py-0.5 rounded-md">×1,5 hoặc
+                      5t/buổi</span>
                   </div>
                 </div>
 
@@ -3351,7 +3388,8 @@
                   </div>
                   <div>
                     <h4 class="font-extrabold text-sm sm:text-base text-slate-800">Cột (8) Tích Hợp NN / Khác</h4>
-                    <span class="text-[11px] font-bold text-purple-700 bg-purple-100/70 px-2 py-0.5 rounded-md">Tối đa ×2,0 / QĐ HT</span>
+                    <span class="text-[11px] font-bold text-purple-700 bg-purple-100/70 px-2 py-0.5 rounded-md">Tối đa
+                      ×2,0 / QĐ HT</span>
                   </div>
                 </div>
 
@@ -3366,7 +3404,8 @@
               </div>
 
               <p class="text-xs text-slate-600 leading-relaxed">
-                Khi <strong>Bật</strong>: Giáo viên toàn trường thấy và kê khai số tiết dạy tích hợp ngoại ngữ / hoạt động khác.
+                Khi <strong>Bật</strong>: Giáo viên toàn trường thấy và kê khai số tiết dạy tích hợp ngoại ngữ / hoạt
+                động khác.
               </p>
               <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                 Khi <strong>Tắt</strong>: Ẩn cột (8) trên bảng kê khai, không cộng vào tổng tiết và ẩn trên phiếu PDF.
@@ -3406,15 +3445,20 @@
                     <th class="py-3 px-2">(1) Chính khóa</th>
                     <th class="py-3 px-2">(3) Nghỉ trừ</th>
                     <th id="preview-col-dayts10-th"
-                      class="col-preview-dayts10 py-3 px-2 bg-indigo-50/70 text-indigo-900 border-x border-indigo-200/50">(4) TS10/B2</th>
+                      class="col-preview-dayts10 py-3 px-2 bg-indigo-50/70 text-indigo-900 border-x border-indigo-200/50">
+                      (4) TS10/B2</th>
                     <th id="preview-col-bdhsg-th"
-                      class="col-preview-bdhsg py-3 px-2 bg-amber-50/70 text-amber-900 border-x border-amber-200/50">(5) BD HSG</th>
+                      class="col-preview-bdhsg py-3 px-2 bg-amber-50/70 text-amber-900 border-x border-amber-200/50">(5)
+                      BD HSG</th>
                     <th id="preview-col-phudao-th"
-                      class="col-preview-phudao py-3 px-2 bg-sky-50/70 text-sky-900 border-x border-sky-200/50">(6) PĐ/TC</th>
+                      class="col-preview-phudao py-3 px-2 bg-sky-50/70 text-sky-900 border-x border-sky-200/50">(6)
+                      PĐ/TC</th>
                     <th id="preview-col-shcm-th"
-                      class="col-preview-shcm py-3 px-2 bg-teal-50/70 text-teal-900 border-x border-teal-200/50">(7) SHCM</th>
+                      class="col-preview-shcm py-3 px-2 bg-teal-50/70 text-teal-900 border-x border-teal-200/50">(7)
+                      SHCM</th>
                     <th id="preview-col-khac-th"
-                      class="col-preview-khac py-3 px-2 bg-purple-50/70 text-purple-900 border-x border-purple-200/50">(8) NN/Khác</th>
+                      class="col-preview-khac py-3 px-2 bg-purple-50/70 text-purple-900 border-x border-purple-200/50">
+                      (8) NN/Khác</th>
                     <th class="py-3 px-2 bg-emerald-50 text-emerald-900">(10) Thực hiện</th>
                     <th class="py-3 px-2 bg-teal-50 text-teal-900">(11) Vượt tuần</th>
                   </tr>
@@ -3426,16 +3470,22 @@
                     <td class="py-2.5 px-2">21</td>
                     <td class="py-2.5 px-2 text-rose-600">0</td>
                     <td id="preview-col-dayts10-td1"
-                      class="col-preview-dayts10 py-2.5 px-2 font-bold text-indigo-800 bg-indigo-50/30 border-x border-indigo-200/30">0</td>
+                      class="col-preview-dayts10 py-2.5 px-2 font-bold text-indigo-800 bg-indigo-50/30 border-x border-indigo-200/30">
+                      0</td>
                     <td id="preview-col-bdhsg-td1"
-                      class="col-preview-bdhsg py-2.5 px-2 font-bold text-amber-800 bg-amber-50/30 border-x border-amber-200/30">2</td>
+                      class="col-preview-bdhsg py-2.5 px-2 font-bold text-amber-800 bg-amber-50/30 border-x border-amber-200/30">
+                      2</td>
                     <td id="preview-col-phudao-td1"
-                      class="col-preview-phudao py-2.5 px-2 font-bold text-sky-800 bg-sky-50/30 border-x border-sky-200/30">1</td>
+                      class="col-preview-phudao py-2.5 px-2 font-bold text-sky-800 bg-sky-50/30 border-x border-sky-200/30">
+                      1</td>
                     <td id="preview-col-shcm-td1"
-                      class="col-preview-shcm py-2.5 px-2 font-bold text-teal-800 bg-teal-50/30 border-x border-teal-200/30">0</td>
+                      class="col-preview-shcm py-2.5 px-2 font-bold text-teal-800 bg-teal-50/30 border-x border-teal-200/30">
+                      0</td>
                     <td id="preview-col-khac-td1"
-                      class="col-preview-khac py-2.5 px-2 font-bold text-purple-800 bg-purple-50/30 border-x border-purple-200/30">0</td>
-                    <td id="preview-col-actual-td1" class="py-2.5 px-2 font-bold text-emerald-700 bg-emerald-50/30">24</td>
+                      class="col-preview-khac py-2.5 px-2 font-bold text-purple-800 bg-purple-50/30 border-x border-purple-200/30">
+                      0</td>
+                    <td id="preview-col-actual-td1" class="py-2.5 px-2 font-bold text-emerald-700 bg-emerald-50/30">24
+                    </td>
                     <td id="preview-col-overtime-td1" class="py-2.5 px-2 font-black text-teal-800 bg-teal-50/40">+5</td>
                   </tr>
                   <tr class="bg-slate-50/60">
@@ -3444,17 +3494,24 @@
                     <td class="py-2.5 px-2">19</td>
                     <td class="py-2.5 px-2 text-rose-600">1</td>
                     <td id="preview-col-dayts10-td2"
-                      class="col-preview-dayts10 py-2.5 px-2 font-bold text-indigo-800 bg-indigo-50/30 border-x border-indigo-200/30">2</td>
+                      class="col-preview-dayts10 py-2.5 px-2 font-bold text-indigo-800 bg-indigo-50/30 border-x border-indigo-200/30">
+                      2</td>
                     <td id="preview-col-bdhsg-td2"
-                      class="col-preview-bdhsg py-2.5 px-2 font-bold text-amber-800 bg-amber-50/30 border-x border-amber-200/30">0</td>
+                      class="col-preview-bdhsg py-2.5 px-2 font-bold text-amber-800 bg-amber-50/30 border-x border-amber-200/30">
+                      0</td>
                     <td id="preview-col-phudao-td2"
-                      class="col-preview-phudao py-2.5 px-2 font-bold text-sky-800 bg-sky-50/30 border-x border-sky-200/30">0</td>
+                      class="col-preview-phudao py-2.5 px-2 font-bold text-sky-800 bg-sky-50/30 border-x border-sky-200/30">
+                      0</td>
                     <td id="preview-col-shcm-td2"
-                      class="col-preview-shcm py-2.5 px-2 font-bold text-teal-800 bg-teal-50/30 border-x border-teal-200/30">1.5</td>
+                      class="col-preview-shcm py-2.5 px-2 font-bold text-teal-800 bg-teal-50/30 border-x border-teal-200/30">
+                      1.5</td>
                     <td id="preview-col-khac-td2"
-                      class="col-preview-khac py-2.5 px-2 font-bold text-purple-800 bg-purple-50/30 border-x border-purple-200/30">1</td>
-                    <td id="preview-col-actual-td2" class="py-2.5 px-2 font-bold text-emerald-700 bg-emerald-50/30">22.5</td>
-                    <td id="preview-col-overtime-td2" class="py-2.5 px-2 font-black text-teal-800 bg-teal-50/40">+3.5</td>
+                      class="col-preview-khac py-2.5 px-2 font-bold text-purple-800 bg-purple-50/30 border-x border-purple-200/30">
+                      1</td>
+                    <td id="preview-col-actual-td2" class="py-2.5 px-2 font-bold text-emerald-700 bg-emerald-50/30">22.5
+                    </td>
+                    <td id="preview-col-overtime-td2" class="py-2.5 px-2 font-black text-teal-800 bg-teal-50/40">+3.5
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -7441,11 +7498,13 @@ function handleGetAllGdtcData() {
               <thead>
                 <tr class="bg-slate-100 text-slate-700 font-extrabold text-center border-b text-[11px]">
                   <th class="py-2.5 px-2.5 text-left min-w-[95px]">Tuần học</th>
-                  <th class="py-2 px-2 min-w-[115px] text-center bg-emerald-50/50 font-bold text-emerald-950">Lớp dạy</th>
+                  <th class="py-2 px-2 min-w-[115px] text-center bg-emerald-50/50 font-bold text-emerald-950">Lớp dạy
+                  </th>
                   <th class="py-2 px-1.5 min-w-[82px] text-center bg-slate-50 font-bold text-slate-800">
                     <div class="flex flex-col items-center justify-center">
                       <span>ĐM sau giảm</span>
-                      <span id="admin-modal-th-quota-sub" class="text-[9.5px] text-slate-500 font-normal">(20t - 0t)</span>
+                      <span id="admin-modal-th-quota-sub" class="text-[9.5px] text-slate-500 font-normal">(20t -
+                        0t)</span>
                     </div>
                   </th>
                   <th class="py-2 px-1.5 min-w-[68px] text-center font-bold text-slate-800">(1) Dạy CK</th>
@@ -8639,6 +8698,84 @@ function handleGetAllGdtcData() {
   </div>
 
   <!-- ========================================================
+       MODAL TRA CỨU NHANH THÔNG TƯ 99/2026/TT-BGDĐT
+       ======================================================== -->
+  <div id="tt99-lookup-modal" onclick="if (event.target === this) closeTt99LookupModal()"
+    class="fixed inset-0 z-[97] flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 hidden transition-opacity duration-200">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full border border-blue-200 overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
+      <!-- Header màu xanh dương -->
+      <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 px-6 py-4 text-white flex items-center justify-between gap-4 shrink-0">
+        <div>
+          <h3 class="font-black text-base sm:text-lg leading-snug flex items-center gap-2">
+            <i class="fa-solid fa-book-open text-amber-300"></i>
+            <span>Bảng tra cứu nhanh Thông tư 99/2026/TT-BGDĐT (Cấp <span id="tt99-modal-cap-hoc">THCS</span>)</span>
+          </h3>
+          <p class="text-xs text-blue-100 font-medium mt-0.5">
+            Hiệu lực năm 2026 — Thay thế Thông tư số 05/2025/TT-BGDĐT
+          </p>
+        </div>
+        <button type="button" onclick="closeTt99LookupModal()" title="Đóng"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm transition shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Nội dung 3 mục -->
+      <div class="p-5 sm:p-6 bg-blue-50/40 overflow-y-auto custom-scrollbar space-y-4 text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+        <!-- Mục 1 -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200 shadow-2xs">
+          <h4 class="font-black text-blue-950 text-sm mb-2.5 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-blue-600 text-white text-[11px] flex items-center justify-center font-black shrink-0">1</span>
+            <span>Định mức tiết dạy &amp; Thời gian làm việc (Điều 5, 7, 9)</span>
+          </h4>
+          <ul class="list-disc pl-5 space-y-1.5 marker:text-blue-500">
+            <li>Năm học phổ thông: <strong class="text-slate-900">37 tuần giảng dạy</strong> (gồm <strong class="text-slate-900">35 tuần thực dạy</strong> và <strong class="text-slate-900">02 tuần dự phòng</strong>).</li>
+            <li>Định mức GV <span id="tt99-modal-level-label" class="font-bold text-blue-800">THCS</span>: <strong id="tt99-modal-level-quota" class="text-blue-900">20 tiết/tuần</strong> <span class="text-slate-500">(Tiểu học: 24 tiết/tuần; THPT: 18 tiết/tuần)</span>.</li>
+            <li>Tổng phụ trách Đội: <strong class="text-slate-900">06 tiết/tuần</strong> (≥28 lớp hoặc ≥5 điểm trường) hoặc <strong class="text-slate-900">08 tiết/tuần</strong> (≤27 lớp).</li>
+            <li>Hiệu trưởng: <strong class="text-slate-900">02 tiết/tuần</strong>; Phó Hiệu trưởng: <strong class="text-slate-900">04 tiết/tuần</strong> (hoặc 03 tiết nếu có phân hiệu / phụ trách điểm trường).</li>
+          </ul>
+        </div>
+
+        <!-- Mục 2 -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200 shadow-2xs">
+          <h4 class="font-black text-blue-950 text-sm mb-2.5 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-blue-600 text-white text-[11px] flex items-center justify-center font-black shrink-0">2</span>
+            <span>Nguyên tắc kiêm nhiệm &amp; Trần vượt định mức (Điều 4)</span>
+          </h4>
+          <ul class="list-disc pl-5 space-y-1.5 marker:text-blue-500">
+            <li>Giáo viên kiêm nhiệm <strong class="text-slate-900">không quá 02 nhiệm vụ</strong>; nếu kiêm 02 nhiệm vụ thì được hưởng giảm định mức của cả 02.</li>
+            <li>Nhiệm vụ đã nhận tiền thù lao hoặc phụ cấp thì <strong class="text-slate-900">không giảm định mức / quy đổi</strong> (trừ Tổ trưởng/Phó TT chuyên môn, Công đoàn, Đoàn Đội, quản lý ngoài giờ trường nội trú/bán trú).</li>
+            <li><strong class="text-slate-900">Trần vượt định mức tuần:</strong> Tổng tiết dạy vượt trong 01 tuần (gồm cả tiết quy đổi kiêm nhiệm) <strong class="text-slate-900">không quá 50% định mức tiết dạy trung bình/tuần</strong> (với GV <span id="tt99-modal-cap-level" class="font-bold text-blue-800">THCS</span> tối đa <strong id="tt99-modal-cap-max" class="text-blue-900">10 tiết/tuần</strong>).</li>
+          </ul>
+        </div>
+
+        <!-- Mục 3 -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200 shadow-2xs">
+          <h4 class="font-black text-blue-950 text-sm mb-2.5 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-blue-600 text-white text-[11px] flex items-center justify-center font-black shrink-0">3</span>
+            <span>Hệ số quy đổi hoạt động chuyên môn (Điều 13)</span>
+          </h4>
+          <ul class="list-disc pl-5 space-y-1.5 marker:text-blue-500">
+            <li>Ôn thi tuyển sinh, ôn thi tốt nghiệp; dạy tăng cường; dạy phụ đạo HS chưa đạt cuối kỳ liền kề: <strong class="text-slate-900">1,0 tiết định mức / 01 tiết dạy</strong>.</li>
+            <li>Dạy minh họa sinh hoạt chuyên môn; báo cáo viên tập huấn/bồi dưỡng chuyên môn: <strong class="text-slate-900">1,5 tiết ĐM / 01 tiết dạy</strong> (hoặc tối đa <strong class="text-slate-900">05 tiết ĐM / 01 buổi</strong> nếu không tính theo tiết).</li>
+            <li>Báo cáo viên ngoại khóa, dạy HĐTN / HĐTN-HN quy mô khối lớp hoặc toàn trường: <strong class="text-slate-900">1,5 tiết ĐM / 01 tiết dạy</strong>.</li>
+            <li>Bồi dưỡng HSG, Hội khỏe Phù đổng, Hội thao GDQP&amp;AN, hướng dẫn cuộc thi của Bộ GD&amp;ĐT: <strong class="text-slate-900">Tối đa 2,0 tiết ĐM / 01 tiết dạy</strong>.</li>
+            <li>Dạy môn không phải ngoại ngữ bằng tiếng nước ngoài (tích hợp ≥25%): <strong class="text-slate-900">Tối đa 2,0 tiết ĐM / 01 tiết dạy</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-3.5 bg-blue-50/80 border-t border-blue-100 flex items-center justify-end shrink-0">
+        <button type="button" onclick="closeTt99LookupModal()"
+          class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-blue-600/20 transition">
+          Đóng tra cứu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
        MODAL XÁC NHẬN KHÓA / MỞ KHÓA KÊ KHAI TOÀN TRƯỜNG (DÙNG CHUNG 3 PHÂN HỆ)
        ======================================================== -->
   <div id="global-lock-confirm-modal" onclick="if (event.target === this) closeGlobalLockConfirmModal()"
@@ -8712,28 +8849,33 @@ function handleGetAllGdtcData() {
           <i class="fa-solid fa-shield-heart"></i>
         </div>
         <div>
-          <h3 id="p1-tinhdu-modal-title" class="font-black text-sm sm:text-base text-slate-800">Tiết Tính Đủ (Điều 4, 6, 12)</h3>
+          <h3 id="p1-tinhdu-modal-title" class="font-black text-sm sm:text-base text-slate-800">Tiết Tính Đủ (Điều 4, 6,
+            12)</h3>
           <p class="text-[11px] text-slate-500">Tổng hợp các tiết được tính đủ định mức dù không đứng lớp trực tiếp</p>
         </div>
       </div>
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 mb-1" for="td-inp-thaisan">Thai sản / Nghỉ hưởng BHXH theo quy định:</label>
+          <label class="block font-bold text-slate-700 mb-1" for="td-inp-thaisan">Thai sản / Nghỉ hưởng BHXH theo quy
+            định:</label>
           <input type="number" id="td-inp-thaisan" min="0" step="0.5" oninput="recalcTinhDuModalTotal()"
             class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-sky-500">
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1" for="td-inp-khamthai">Khám thai / Nghỉ phép chế độ được tính đủ:</label>
+          <label class="block font-bold text-slate-700 mb-1" for="td-inp-khamthai">Khám thai / Nghỉ phép chế độ được
+            tính đủ:</label>
           <input type="number" id="td-inp-khamthai" min="0" step="0.5" oninput="recalcTinhDuModalTotal()"
             class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-sky-500">
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1" for="td-inp-lientruong">Giảng dạy liên trường / Biệt phái:</label>
+          <label class="block font-bold text-slate-700 mb-1" for="td-inp-lientruong">Giảng dạy liên trường / Biệt
+            phái:</label>
           <input type="number" id="td-inp-lientruong" min="0" step="0.5" oninput="recalcTinhDuModalTotal()"
             class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-sky-500">
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1" for="td-inp-khac">Tập huấn, bồi dưỡng CM được cử đi / Lý do khác:</label>
+          <label class="block font-bold text-slate-700 mb-1" for="td-inp-khac">Tập huấn, bồi dưỡng CM được cử đi / Lý do
+            khác:</label>
           <input type="number" id="td-inp-khac" min="0" step="0.5" oninput="recalcTinhDuModalTotal()"
             class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-sky-500">
         </div>
@@ -8746,7 +8888,8 @@ function handleGetAllGdtcData() {
         <button type="button" onclick="closeTinhDuDetailModal()"
           class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Hủy</button>
         <button type="button" onclick="applyTinhDuDetailModal()"
-          class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs shadow-sm transition">Áp Dụng</button>
+          class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs shadow-sm transition">Áp
+          Dụng</button>
       </div>
     </div>
   </div>
@@ -8756,18 +8899,21 @@ function handleGetAllGdtcData() {
        ======================================================== -->
   <div id="p1-conversion-sample-modal" onclick="if (event.target === this) closeConversionSampleModal()"
     class="fixed inset-0 z-[97] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-slate-100 p-6 max-h-[90vh] overflow-y-auto relative animate-fade-in">
+    <div
+      class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-slate-100 p-6 max-h-[90vh] overflow-y-auto relative animate-fade-in">
       <button type="button" onclick="closeConversionSampleModal()"
         class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition">
         <i class="fa-solid fa-xmark"></i>
       </button>
       <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
-        <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+        <div
+          class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
           <i class="fa-solid fa-sliders"></i>
         </div>
         <div>
           <h3 class="font-black text-base text-slate-800">Nhập Chi Tiết Quy Đổi &amp; Điền Nhanh Theo Mẫu (TT 99)</h3>
-          <p class="text-[11px] text-slate-500">Tính tự động hệ số quy đổi theo Điều 4, 6, 12, 13 và điền vào 1 tuần hoặc toàn bộ các tuần thực dạy</p>
+          <p class="text-[11px] text-slate-500">Tính tự động hệ số quy đổi theo Điều 4, 6, 12, 13 và điền vào 1 tuần
+            hoặc toàn bộ các tuần thực dạy</p>
         </div>
       </div>
 
@@ -8781,7 +8927,8 @@ function handleGetAllGdtcData() {
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1" for="cs-target-week">Chọn tuần (nếu áp dụng 1 tuần):</label>
+          <label class="block font-bold text-slate-700 mb-1" for="cs-target-week">Chọn tuần (nếu áp dụng 1
+            tuần):</label>
           <select id="cs-target-week"
             class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
           </select>
@@ -8824,8 +8971,10 @@ function handleGetAllGdtcData() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
             <div>
-              <label class="block font-bold text-slate-700 mb-1" for="cs-bdhsg-raw">(5) BD HSG / Cuộc thi — Số tiết dạy thực:</label>
-              <input type="number" id="cs-bdhsg-raw" min="0" step="0.5" placeholder="0" oninput="recalcConversionSamplePreview()"
+              <label class="block font-bold text-slate-700 mb-1" for="cs-bdhsg-raw">(5) BD HSG / Cuộc thi — Số tiết dạy
+                thực:</label>
+              <input type="number" id="cs-bdhsg-raw" min="0" step="0.5" placeholder="0"
+                oninput="recalcConversionSamplePreview()"
                 class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold outline-none">
             </div>
             <div>
@@ -8841,8 +8990,10 @@ function handleGetAllGdtcData() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
             <div>
-              <label class="block font-bold text-slate-700 mb-1" for="cs-shcm-raw">(7) SHCM / BCV / HĐTN — Số tiết hoặc số buổi:</label>
-              <input type="number" id="cs-shcm-raw" min="0" step="0.5" placeholder="0" oninput="recalcConversionSamplePreview()"
+              <label class="block font-bold text-slate-700 mb-1" for="cs-shcm-raw">(7) SHCM / BCV / HĐTN — Số tiết hoặc
+                số buổi:</label>
+              <input type="number" id="cs-shcm-raw" min="0" step="0.5" placeholder="0"
+                oninput="recalcConversionSamplePreview()"
                 class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold outline-none">
             </div>
             <div>
@@ -8857,8 +9008,10 @@ function handleGetAllGdtcData() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
             <div>
-              <label class="block font-bold text-slate-700 mb-1" for="cs-khac-raw">(8) Tích hợp NN / Khác — Số tiết thực:</label>
-              <input type="number" id="cs-khac-raw" min="0" step="0.5" placeholder="0" oninput="recalcConversionSamplePreview()"
+              <label class="block font-bold text-slate-700 mb-1" for="cs-khac-raw">(8) Tích hợp NN / Khác — Số tiết
+                thực:</label>
+              <input type="number" id="cs-khac-raw" min="0" step="0.5" placeholder="0"
+                oninput="recalcConversionSamplePreview()"
                 class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold outline-none">
             </div>
             <div>
@@ -8872,8 +9025,10 @@ function handleGetAllGdtcData() {
             </div>
           </div>
 
-          <div class="p-2.5 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span>Kết quả quy đổi: <b id="cs-preview-bdhsg" class="text-amber-800">(6)=0t</b> • <b id="cs-preview-shcm" class="text-amber-800">(7)=0t</b> • <b id="cs-preview-khac" class="text-amber-800">(8)=0t</b></span>
+          <div
+            class="p-2.5 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span>Kết quả quy đổi: <b id="cs-preview-bdhsg" class="text-amber-800">(6)=0t</b> • <b id="cs-preview-shcm"
+                class="text-amber-800">(7)=0t</b> • <b id="cs-preview-khac" class="text-amber-800">(8)=0t</b></span>
             <span class="text-slate-500">Để trống ô nào sẽ giữ nguyên số cũ của ô đó</span>
           </div>
         </div>
@@ -8883,7 +9038,8 @@ function handleGetAllGdtcData() {
         <button type="button" onclick="closeConversionSampleModal()"
           class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Hủy</button>
         <button type="button" onclick="applyConversionSampleModal()"
-          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition">Áp Dụng Vào Bảng Kê</button>
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition">Áp
+          Dụng Vào Bảng Kê</button>
       </div>
     </div>
   </div>
@@ -8900,14 +9056,17 @@ function handleGetAllGdtcData() {
         </div>
         <div>
           <h3 class="font-black text-base text-slate-800">Khôi phục dữ liệu ban đầu?</h3>
-          <p class="text-xs text-slate-500">Đưa bảng kê Phân hệ 1 về trạng thái trống ban đầu theo định mức cấp học hiện tại.</p>
+          <p class="text-xs text-slate-500">Đưa bảng kê Phân hệ 1 về trạng thái trống ban đầu theo định mức cấp học hiện
+            tại.</p>
         </div>
       </div>
       <div class="mt-5 flex justify-end gap-2">
         <button type="button" onclick="closeResetSampleDataModal()"
-          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Hủy bỏ</button>
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Hủy
+          bỏ</button>
         <button type="button" onclick="confirmResetSampleData()"
-          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm transition">Xác Nhận Khôi Phục</button>
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm transition">Xác
+          Nhận Khôi Phục</button>
       </div>
     </div>
   </div>
@@ -9600,6 +9759,30 @@ function handleGetAllGdtcData() {
       if (p1Badge) {
         p1Badge.textContent = `${spec.label} • ĐM chuẩn: ${spec.baseQuota}t/tuần`;
       }
+    }
+
+    function openTt99LookupModal() {
+      const modal = document.getElementById('tt99-lookup-modal');
+      if (!modal) return;
+      const spec = (typeof getSchoolLevelSpec === 'function')
+        ? getSchoolLevelSpec()
+        : { label: 'THCS', baseQuota: 20, maxOvertimePerWeek: 10 };
+      const capHocEl = document.getElementById('tt99-modal-cap-hoc');
+      const levelLabelEl = document.getElementById('tt99-modal-level-label');
+      const levelQuotaEl = document.getElementById('tt99-modal-level-quota');
+      const capLevelEl = document.getElementById('tt99-modal-cap-level');
+      const capMaxEl = document.getElementById('tt99-modal-cap-max');
+      if (capHocEl) capHocEl.textContent = spec.label;
+      if (levelLabelEl) levelLabelEl.textContent = spec.label;
+      if (levelQuotaEl) levelQuotaEl.textContent = `${spec.baseQuota} tiết/tuần`;
+      if (capLevelEl) capLevelEl.textContent = spec.label;
+      if (capMaxEl) capMaxEl.textContent = `${spec.maxOvertimePerWeek} tiết/tuần`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeTt99LookupModal() {
+      const modal = document.getElementById('tt99-lookup-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
     async function saveAdminSchoolLevelToHub() {
@@ -18311,12 +18494,12 @@ function handleGetAllGdtcData() {
               </div>
             </div>
           </td>
-          <td class="py-2 px-2 text-center bg-slate-50/40 border-r border-orange-300">
+          <td class="py-2 px-2 text-center bg-slate-50/40 border-r border-orange-200/70">
             ${classesCellHtml}
           </td>
-          <td class="py-2 px-1.5 text-center font-extrabold text-orange-950 bg-orange-100/90">${isBackupUnused ? '<span class="text-[10px] text-slate-400">--</span>' : weekBaseQuota}</td>
-          <td class="py-2 px-1.5 text-center font-extrabold bg-orange-100/90 ${totalReduction > 0 ? 'text-rose-700' : 'text-orange-700/60'}">${isBackupUnused ? '--' : (totalReduction > 0 ? '-' + formatNumber(totalReduction) : '0')}</td>
-          <td class="py-2 px-1.5 text-center font-black text-orange-950 bg-orange-200/80 border-r border-orange-300">${isBackupUnused ? '<span class="text-[10px] text-slate-400">DP</span>' : rowWeekActualQuota}</td>
+          <td class="py-2 px-1.5 text-center font-bold text-orange-950 bg-orange-50/60">${isBackupUnused ? '<span class="text-[10px] text-slate-400">--</span>' : weekBaseQuota}</td>
+          <td class="py-2 px-1.5 text-center font-bold bg-orange-50/60 ${totalReduction > 0 ? 'text-rose-600' : 'text-slate-400'}">${isBackupUnused ? '--' : (totalReduction > 0 ? '-' + formatNumber(totalReduction) : '0')}</td>
+          <td class="py-2 px-1.5 text-center font-extrabold text-orange-900 bg-orange-50/60 border-r border-orange-200">${isBackupUnused ? '<span class="text-[10px] text-slate-400">DP</span>' : rowWeekActualQuota}</td>
 
           <td class="py-2 px-1 text-center bg-sky-50/35">
             <input type="number" min="0" step="0.5" value="${assignedVal || ''}" placeholder="0"
