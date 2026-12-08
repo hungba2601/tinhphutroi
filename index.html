@@ -2546,11 +2546,11 @@
               <tr
                 class="bg-slate-50 text-slate-700 font-bold text-center border-b border-slate-200 text-[11px] leading-tight">
                 <th class="py-2.5 px-2.5 text-left min-w-[100px] bg-slate-100/80">Tuần học</th>
-                <th class="py-2.5 px-2 min-w-[115px] max-w-[160px] bg-slate-100/80 border-r border-orange-200/70">Lớp
+                <th class="py-2.5 px-2 min-w-[115px] max-w-[160px] bg-slate-100/80 border-r border-orange-400">Lớp
                   dạy</th>
-                <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-50/90 text-orange-950">ĐM chuẩn</th>
-                <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-50/90 text-rose-700">Tiết giảm</th>
-                <th class="py-2.5 px-1.5 min-w-[66px] bg-orange-50/90 text-orange-900 border-r border-orange-200">ĐM sau
+                <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-500 text-white font-extrabold">ĐM chuẩn</th>
+                <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-500 text-amber-100 font-extrabold">Tiết giảm</th>
+                <th class="py-2.5 px-1.5 min-w-[66px] bg-orange-600 text-white font-black border-r border-orange-700">ĐM sau
                   giảm</th>
 
                 <th class="py-2 px-1.5 min-w-[104px] bg-sky-50/80 text-sky-950">
@@ -2613,11 +2613,11 @@
                   TỔNG CỘNG HỌC KỲ 1
                 </td>
                 <td id="foot-classes"
-                  class="py-3 px-2 text-center text-emerald-900 font-bold border-r border-orange-200/70">--</td>
-                <td id="foot-base-quota" class="py-3 px-1.5 text-orange-950 font-bold bg-orange-50/80">--</td>
-                <td id="foot-reduction" class="py-3 px-1.5 text-rose-600 font-bold bg-orange-50/80">--</td>
+                  class="py-3 px-2 text-center text-emerald-900 font-bold border-r border-orange-300">--</td>
+                <td id="foot-base-quota" class="py-3 px-1.5 text-orange-950 font-extrabold bg-orange-200/80">--</td>
+                <td id="foot-reduction" class="py-3 px-1.5 text-rose-700 font-extrabold bg-orange-200/80">--</td>
                 <td id="foot-quota"
-                  class="py-3 px-1.5 text-orange-950 font-black bg-orange-50/80 border-r border-orange-200">0</td>
+                  class="py-3 px-1.5 text-orange-950 font-black bg-orange-300/70 border-r border-orange-400">0</td>
                 <td id="foot-t1" class="py-3 px-1.5 text-sky-950 font-bold bg-sky-50/70">0</td>
                 <td id="foot-tinhdu" class="py-3 px-1.5 text-sky-800 font-bold bg-sky-50/70">0</td>
                 <td id="foot-t2" class="py-3 px-1.5 text-rose-600 font-bold bg-sky-50/70 border-r border-sky-200">0</td>
@@ -18494,12 +18494,12 @@ function handleGetAllGdtcData() {
               </div>
             </div>
           </td>
-          <td class="py-2 px-2 text-center bg-slate-50/40 border-r border-orange-200/70">
+          <td class="py-2 px-2 text-center bg-slate-50/40 border-r border-orange-300">
             ${classesCellHtml}
           </td>
-          <td class="py-2 px-1.5 text-center font-bold text-orange-950 bg-orange-50/60">${isBackupUnused ? '<span class="text-[10px] text-slate-400">--</span>' : weekBaseQuota}</td>
-          <td class="py-2 px-1.5 text-center font-bold bg-orange-50/60 ${totalReduction > 0 ? 'text-rose-600' : 'text-slate-400'}">${isBackupUnused ? '--' : (totalReduction > 0 ? '-' + formatNumber(totalReduction) : '0')}</td>
-          <td class="py-2 px-1.5 text-center font-extrabold text-orange-900 bg-orange-50/60 border-r border-orange-200">${isBackupUnused ? '<span class="text-[10px] text-slate-400">DP</span>' : rowWeekActualQuota}</td>
+          <td class="py-2 px-1.5 text-center font-extrabold text-orange-950 bg-orange-100/90">${isBackupUnused ? '<span class="text-[10px] text-slate-400">--</span>' : weekBaseQuota}</td>
+          <td class="py-2 px-1.5 text-center font-extrabold bg-orange-100/90 ${totalReduction > 0 ? 'text-rose-700' : 'text-orange-700/60'}">${isBackupUnused ? '--' : (totalReduction > 0 ? '-' + formatNumber(totalReduction) : '0')}</td>
+          <td class="py-2 px-1.5 text-center font-black text-orange-950 bg-orange-200/80 border-r border-orange-300">${isBackupUnused ? '<span class="text-[10px] text-slate-400">DP</span>' : rowWeekActualQuota}</td>
 
           <td class="py-2 px-1 text-center bg-sky-50/35">
             <input type="number" min="0" step="0.5" value="${assignedVal || ''}" placeholder="0"
