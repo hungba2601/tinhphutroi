@@ -2570,17 +2570,6 @@
                 <th class="py-2.5 px-1.5 min-w-[105px] bg-sky-50/80 text-sky-950">
                   <div>(2) Tiết tính đủ</div>
                   <div class="text-[9.5px] text-sky-700 font-medium">Thai sản/Khám/Liên trường</div>
-                  <div class="mt-1 flex items-center justify-center gap-1">
-                    <input type="number" id="quick-fill-tinhdu-input" min="0" step="0.5" placeholder="0"
-                      onkeydown="if(event.key==='Enter'){event.preventDefault(); quickFillTinhDuWeeks(this.value);}"
-                      class="w-11 text-center py-0.5 px-1 bg-white border border-sky-200 rounded-md text-[11px] font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
-                    <button type="button" id="btn-quick-fill-tinhdu-all"
-                      onclick="quickFillTinhDuWeeks(document.getElementById('quick-fill-tinhdu-input').value)"
-                      title="Điền nhanh số tiết tính đủ cho toàn bộ các tuần trong học kỳ"
-                      class="px-1.5 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-extrabold shadow-2xs transition whitespace-nowrap">
-                      Điền All
-                    </button>
-                  </div>
                 </th>
                 <th class="py-2.5 px-1.5 min-w-[82px] bg-sky-50/80 text-sky-950 border-r border-sky-200">
                   <div>(3) Nghỉ trừ tiết</div>
@@ -2590,17 +2579,6 @@
                 <th id="th-col-dayts10" class="col-day-ts10 py-2.5 px-1.5 min-w-[78px] bg-amber-50/80 text-amber-950">
                   <div>(4) TS10/B2</div>
                   <div class="text-[9.5px] text-amber-800/75 font-normal">Hệ số ×1,0</div>
-                  <div class="mt-1 flex items-center justify-center gap-1">
-                    <input type="number" id="quick-fill-ts10-input" min="0" step="0.5" placeholder="0"
-                      onkeydown="if(event.key==='Enter'){event.preventDefault(); quickFillTs10Weeks(this.value);}"
-                      class="w-11 text-center py-0.5 px-1 bg-white border border-amber-200 rounded-md text-[11px] font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
-                    <button type="button" id="btn-quick-fill-ts10-all"
-                      onclick="quickFillTs10Weeks(document.getElementById('quick-fill-ts10-input').value)"
-                      title="Điền nhanh số tiết TS10/B2 cho toàn bộ các tuần trong học kỳ"
-                      class="px-1.5 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-extrabold shadow-2xs transition whitespace-nowrap">
-                      Điền All
-                    </button>
-                  </div>
                 </th>
                 <th id="th-col-bdhsg" class="col-bd-hsg py-2.5 px-1.5 min-w-[90px] bg-amber-50/80 text-amber-950">
                   <div>(5) BD HSG / Cuộc thi</div>
@@ -18380,26 +18358,19 @@ function handleGetAllGdtcData() {
       const btnP1Subject = document.getElementById('btn-p1-subject-dropdown');
       if (btnP1Subject) btnP1Subject.disabled = isLocked;
 
-      const quickFillControls = [
-        { inpId: 'quick-fill-assigned-input', btnId: 'btn-quick-fill-assigned-all', defaultPlaceholder: String(weekActualQuota) },
-        { inpId: 'quick-fill-tinhdu-input', btnId: 'btn-quick-fill-tinhdu-all' },
-        { inpId: 'quick-fill-ts10-input', btnId: 'btn-quick-fill-ts10-all' }
-      ];
-      quickFillControls.forEach(ctrl => {
-        const inp = document.getElementById(ctrl.inpId);
-        const btn = document.getElementById(ctrl.btnId);
-        if (inp) {
-          if (ctrl.defaultPlaceholder && !inp.value) {
-            inp.placeholder = ctrl.defaultPlaceholder;
-          }
-          inp.disabled = isLocked;
+      const quickFillAssignedInp = document.getElementById('quick-fill-assigned-input');
+      const btnQuickFillAssigned = document.getElementById('btn-quick-fill-assigned-all');
+      if (quickFillAssignedInp) {
+        if (!quickFillAssignedInp.value) {
+          quickFillAssignedInp.placeholder = String(weekActualQuota);
         }
-        if (btn) {
-          btn.disabled = isLocked;
-          btn.classList.toggle('opacity-50', isLocked);
-          btn.classList.toggle('cursor-not-allowed', isLocked);
-        }
-      });
+        quickFillAssignedInp.disabled = isLocked;
+      }
+      if (btnQuickFillAssigned) {
+        btnQuickFillAssigned.disabled = isLocked;
+        btnQuickFillAssigned.classList.toggle('opacity-50', isLocked);
+        btnQuickFillAssigned.classList.toggle('cursor-not-allowed', isLocked);
+      }
 
       const btnOpenSample = document.getElementById('btn-open-conversion-sample');
       if (btnOpenSample) {
@@ -18692,39 +18663,29 @@ function handleGetAllGdtcData() {
       triggerAutoSave();
     }
 
-    function quickFillWeekField(field, val, defaultFill = 0) {
+    function quickFillAssignedWeeks(val) {
       const semObj = SEMESTER_CONFIG[activeSemesterId];
       if (!semObj) return;
       if (isSemesterLocked(semObj.id)) {
         showToast("Học kỳ này đã khóa sổ!", "warning");
         return;
       }
+      const redSummary = getStoreReductionSummary(dataStore);
+      const defaultFill = Math.max(0, getEffectiveSchoolBaseQuota(dataStore.quota) - redSummary.totalReduction);
       const hasExplicitVal = (val !== undefined && val !== null && String(val).trim() !== "" && !isNaN(parseFloat(val)) && parseFloat(val) >= 0);
       const fillNum = hasExplicitVal ? parseFloat(val) : defaultFill;
       if (!dataStore[semObj.id]) dataStore[semObj.id] = {};
       semObj.weeks.filter(w => !w.isBackup).forEach(w => {
         if (!dataStore[semObj.id][w.id]) dataStore[semObj.id][w.id] = { assigned: 0, tinhDu: 0, leave: 0, ts10: 0, phuDao: 0, bdhsg: 0, shcm: 0, khac: 0 };
-        dataStore[semObj.id][w.id][field] = fillNum;
+        dataStore[semObj.id][w.id].assigned = fillNum;
       });
       dataStore.tt99Version = 99;
       renderCurrentSemesterTable();
       triggerAutoSave();
     }
 
-    function quickFillAssignedWeeks(val) {
-      const redSummary = getStoreReductionSummary(dataStore);
-      const defaultFill = Math.max(0, getEffectiveSchoolBaseQuota(dataStore.quota) - redSummary.totalReduction);
-      quickFillWeekField('assigned', val, defaultFill);
-    }
-
-    function quickFillTinhDuWeeks(val) {
-      quickFillWeekField('tinhDu', val, 0);
-    }
-
     function quickFillDutyWeeks() { }
-    function quickFillTs10Weeks(val) {
-      quickFillWeekField('ts10', val, 0);
-    }
+    function quickFillTs10Weeks() { }
     function quickFillBdhsgWeeks() { }
 
     function handleInputKeydown(e, currentInput) {
@@ -19129,6 +19090,7 @@ function handleGetAllGdtcData() {
         let teacherDisplayName = activeTeacher.tenGv || "Giáo viên";
         let teacherDisplayDob = activeTeacher.ngaySinh || "Chưa cập nhật";
         let teacherSubject = (activeStore && activeStore.subject) ? activeStore.subject : (activeTeacher.subject || activeTeacher.monGv || "Toán");
+        let teacherDefaultLopDay = activeTeacher.lopDay || "";
 
         if (Array.isArray(adminTeachersList) && adminTeachersList.length > 0 && activeTeacher && activeTeacher.taiKhoan) {
           const matched = adminTeachersList.find(t => isUsernameEqual(t.taiKhoan, activeTeacher.taiKhoan));
@@ -19136,6 +19098,7 @@ function handleGetAllGdtcData() {
             if (matched.tenGv) teacherDisplayName = matched.tenGv;
             if (matched.ngaySinh) teacherDisplayDob = matched.ngaySinh;
             if (matched.monGv && !activeStore.subject) teacherSubject = matched.monGv;
+            if (matched.lopDay) teacherDefaultLopDay = matched.lopDay;
             if (activeTeacher === currentUser) {
               currentUser.tenGv = matched.tenGv;
               currentUser.ngaySinh = matched.ngaySinh;
@@ -19195,6 +19158,17 @@ function handleGetAllGdtcData() {
           const d = (activeStore[semObj.id] && activeStore[semObj.id][w.id]) || {};
           return Number(d.leave || 0) > 0;
         });
+
+        const defaultTeacherClasses = targetTeacher
+          ? parseTeacherLopDay(teacherDefaultLopDay)
+          : (Array.isArray(currentTeacherSelectedClasses) && currentTeacherSelectedClasses.length > 0
+            ? [...currentTeacherSelectedClasses]
+            : parseTeacherLopDay(teacherDefaultLopDay));
+        const sortedDefaultClasses = [...defaultTeacherClasses].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        const fullDefaultClassesStr = sortedDefaultClasses.length > 0 ? sortedDefaultClasses.join(", ") : "Chưa chọn";
+        const displayDefaultClassesStr = sortedDefaultClasses.length > 0
+          ? (formatTeacherClassesSummary(sortedDefaultClasses) || fullDefaultClassesStr)
+          : "Chưa chọn";
 
         let total1 = 0, totalTinhDuPdf = 0, total2 = 0, total3 = 0, total4 = 0, totalPhuDaoPdf = 0, totalShcmPdf = 0, totalKhacPdf = 0, totalQdPdf = 0, total5 = 0, total6 = 0, totalQuotaSem = 0;
         let rowsHtml = "";
@@ -19364,6 +19338,9 @@ function handleGetAllGdtcData() {
 
         document.getElementById('print-modal-content').innerHTML = template;
         document.getElementById('pdf-modal').classList.remove('hidden');
+      } catch (err) {
+        console.error("Lỗi tạo phiếu PDF:", err);
+        showToast("Không thể tạo phiếu PDF: " + (err && err.message ? err.message : err), "error");
       } finally {
         isPreviewingSemesterReport = false;
         const previewButtons = document.querySelectorAll('.btn-preview-pdf-action, #btn-preview-pdf-locked, #btn-preview-pdf-synced, #btn-admin-modal-export-pdf, [onclick*="previewSemesterReport"]');
