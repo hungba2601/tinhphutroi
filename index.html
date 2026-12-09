@@ -10079,11 +10079,10 @@ function handleGetAllGdtcData() {
 
     function parseTeacherLopDay(raw) {
       if (!raw) return [];
-      if (Array.isArray(raw)) return raw.map(s => String(s).trim()).filter(Boolean);
-      if (typeof raw === 'string') {
-        return raw.split(/[,|\n;]+/).map(s => s.trim()).filter(Boolean);
-      }
-      return [];
+      const arr = Array.isArray(raw)
+        ? raw.map(s => String(s).trim()).filter(Boolean)
+        : (typeof raw === 'string' ? raw.split(/[,|\n;]+/).map(s => s.trim()).filter(Boolean) : []);
+      return Array.from(new Set(arr));
     }
 
     function getTeacherSelectedClassesString() {
@@ -10121,7 +10120,7 @@ function handleGetAllGdtcData() {
       return school || null;
     }
 
-    function getSchoolGradeClasses(grade) {
+    function getConfiguredSchoolGradeClasses(grade) {
       const gStr = String(grade);
       const school = getCurrentHubSchool();
       let raw = school ? school.khoiLop : null;
@@ -10134,6 +10133,12 @@ function handleGetAllGdtcData() {
 
       const configured = parseClassesForGrade(raw, gStr);
       const isDefaultFallback = configured.length === 4 && configured[0] === `${gStr}/1`;
+      return { configured, isDefaultFallback };
+    }
+
+    function getSchoolGradeClasses(grade) {
+      const gStr = String(grade);
+      const { configured, isDefaultFallback } = getConfiguredSchoolGradeClasses(gStr);
 
       // Nếu cấu hình trả về mẫu mặc định 4 lớp (g/1, g/2, g/3, g/4)
       // nhưng thực tế giáo viên đang dùng danh sách lớp thật từ Sheet DATA (VD: 8A1, 8A2,...)
@@ -10159,14 +10164,20 @@ function handleGetAllGdtcData() {
     function isFullGradeClasses(classesInGrade, schoolGradeClasses, grade) {
       if (!classesInGrade || classesInGrade.length === 0) return false;
 
+      const { isDefaultFallback: isSchoolConfigFallback } = getConfiguredSchoolGradeClasses(grade);
+
       // 1. Nếu cấu hình trường hoặc danh sách giáo viên toàn trường đã có danh sách lớp thật
       if (schoolGradeClasses && schoolGradeClasses.length > 0) {
         const isDefaultFallback = schoolGradeClasses.length === 4 && schoolGradeClasses[0] === `${grade}/1`;
         if (!isDefaultFallback) {
           const setInGrade = new Set(classesInGrade);
-          return schoolGradeClasses.length >= 3 &&
+          const matchedAll = schoolGradeClasses.length >= 3 &&
             schoolGradeClasses.every(sc => setInGrade.has(sc)) &&
             classesInGrade.length >= schoolGradeClasses.length;
+          if (matchedAll) return true;
+          // Chỉ khóa cứng theo schoolGradeClasses khi trường đã cấu hình danh sách lớp riêng;
+          // nếu chỉ suy luận từ adminTeachersList thì vẫn cho phép kiểm tra dãy liên tục 1..N bên dưới.
+          if (!isSchoolConfigFallback) return false;
         }
       }
 
