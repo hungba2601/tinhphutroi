@@ -10096,15 +10096,15 @@ function handleGetAllGdtcData() {
         try {
           const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
           if (obj && Array.isArray(obj[grade]) && obj[grade].length > 0) {
-            return obj[grade].map(s => String(s).trim()).filter(Boolean);
+            return Array.from(new Set(obj[grade].map(s => String(s).trim()).filter(Boolean)));
           }
           if (obj && typeof obj[grade] === 'string' && obj[grade].trim()) {
-            return obj[grade].split(/[,|\n;]+/).map(s => s.trim()).filter(Boolean);
+            return Array.from(new Set(obj[grade].split(/[,|\n;]+/).map(s => s.trim()).filter(Boolean)));
           }
         } catch (e) {
           const items = String(raw).split(/[,|\n;]+/).map(s => s.trim()).filter(Boolean);
           const filtered = items.filter(it => it.startsWith(grade));
-          if (filtered.length > 0) return filtered;
+          if (filtered.length > 0) return Array.from(new Set(filtered));
         }
       }
       return [`${grade}/1`, `${grade}/2`, `${grade}/3`, `${grade}/4`];
@@ -10167,13 +10167,16 @@ function handleGetAllGdtcData() {
       const { isDefaultFallback: isSchoolConfigFallback } = getConfiguredSchoolGradeClasses(grade);
 
       // 1. Nếu cấu hình trường hoặc danh sách giáo viên toàn trường đã có danh sách lớp thật
-      if (schoolGradeClasses && schoolGradeClasses.length > 0) {
-        const isDefaultFallback = schoolGradeClasses.length === 4 && schoolGradeClasses[0] === `${grade}/1`;
+      const uniqueSchoolClasses = Array.isArray(schoolGradeClasses)
+        ? Array.from(new Set(schoolGradeClasses.map(c => String(c).trim()).filter(Boolean)))
+        : [];
+      if (uniqueSchoolClasses.length > 0) {
+        const isDefaultFallback = uniqueSchoolClasses.length === 4 && uniqueSchoolClasses[0] === `${grade}/1`;
         if (!isDefaultFallback) {
           const setInGrade = new Set(classesInGrade);
-          const matchedAll = schoolGradeClasses.length >= 3 &&
-            schoolGradeClasses.every(sc => setInGrade.has(sc)) &&
-            classesInGrade.length >= schoolGradeClasses.length;
+          const matchedAll = uniqueSchoolClasses.length >= 3 &&
+            uniqueSchoolClasses.every(sc => setInGrade.has(sc)) &&
+            setInGrade.size >= uniqueSchoolClasses.length;
           if (matchedAll) return true;
           // Chỉ khóa cứng theo schoolGradeClasses khi trường đã cấu hình danh sách lớp riêng;
           // nếu chỉ suy luận từ adminTeachersList thì vẫn cho phép kiểm tra dãy liên tục 1..N bên dưới.
