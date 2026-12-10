@@ -2351,8 +2351,13 @@
               <span id="p1-school-level-badge-text">THCS • ĐM chuẩn: 20t/tuần</span>
             </div>
 
-            <!-- Nút Xuất PDF cố định dễ thấy -->
+            <!-- Nút Lưu & Xuất PDF cố định dễ thấy -->
             <div class="flex items-center gap-2">
+              <button type="button" onclick="saveDataToGoogleSheet(true)" id="btn-save-sheet"
+                class="btn-save-sheet-action px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/25 transition flex items-center gap-1.5">
+                <i id="btn-save-icon" class="fa-solid fa-cloud-arrow-up"></i>
+                <span id="btn-save-text">Lưu Lên Google Sheet</span>
+              </button>
               <button type="button" onclick="previewSemesterReport()" id="btn-preview-pdf-main"
                 class="btn-preview-pdf-action px-3 py-2 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
                 <i class="fa-solid fa-file-pdf text-amber-300"></i>
@@ -2545,7 +2550,8 @@
                   dạy</th>
                 <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-500 text-white font-extrabold">ĐM chuẩn</th>
                 <th class="py-2.5 px-1.5 min-w-[58px] bg-orange-500 text-amber-100 font-extrabold">Tiết giảm</th>
-                <th class="py-2.5 px-1.5 min-w-[66px] bg-orange-600 text-white font-black border-r border-orange-700">ĐM sau
+                <th class="py-2.5 px-1.5 min-w-[66px] bg-orange-600 text-white font-black border-r border-orange-700">ĐM
+                  sau
                   giảm</th>
 
                 <th class="py-2 px-1.5 min-w-[104px] bg-sky-50/80 text-sky-950">
@@ -2571,20 +2577,9 @@
                   <div class="text-[9.5px] text-slate-500 font-normal">Vắng không tính</div>
                 </th>
 
-                <th id="th-col-dayts10" class="col-day-ts10 py-2 px-1.5 min-w-[96px] bg-amber-50/80 text-amber-950">
+                <th id="th-col-dayts10" class="col-day-ts10 py-2.5 px-1.5 min-w-[78px] bg-amber-50/80 text-amber-950">
                   <div>(4) TS10/B2</div>
                   <div class="text-[9.5px] text-amber-800/75 font-normal">Hệ số ×1,0</div>
-                  <div class="mt-1 flex items-center justify-center gap-1">
-                    <input type="number" id="quick-fill-ts10-input" min="0" step="0.5" placeholder="0"
-                      onkeydown="if(event.key==='Enter'){event.preventDefault(); quickFillTs10Weeks(this.value);}"
-                      class="w-11 text-center py-0.5 px-1 bg-white border border-amber-200 rounded-md text-[11px] font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
-                    <button type="button" id="btn-quick-fill-ts10-all"
-                      onclick="quickFillTs10Weeks(document.getElementById('quick-fill-ts10-input').value)"
-                      title="Điền nhanh số tiết TS10/B2 cho toàn bộ các tuần trong học kỳ"
-                      class="px-1.5 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-extrabold shadow-2xs transition whitespace-nowrap">
-                      Điền All
-                    </button>
-                  </div>
                 </th>
                 <th id="th-col-bdhsg" class="col-bd-hsg py-2.5 px-1.5 min-w-[90px] bg-amber-50/80 text-amber-950">
                   <div>(5) BD HSG / Cuộc thi</div>
@@ -8708,9 +8703,11 @@ function handleGetAllGdtcData() {
        ======================================================== -->
   <div id="tt99-lookup-modal" onclick="if (event.target === this) closeTt99LookupModal()"
     class="fixed inset-0 z-[97] flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 hidden transition-opacity duration-200">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full border border-blue-200 overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
+    <div
+      class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full border border-blue-200 overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
       <!-- Header màu xanh dương -->
-      <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 px-6 py-4 text-white flex items-center justify-between gap-4 shrink-0">
+      <div
+        class="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 px-6 py-4 text-white flex items-center justify-between gap-4 shrink-0">
         <div>
           <h3 class="font-black text-base sm:text-lg leading-snug flex items-center gap-2">
             <i class="fa-solid fa-book-open text-amber-300"></i>
@@ -8727,46 +8724,69 @@ function handleGetAllGdtcData() {
       </div>
 
       <!-- Nội dung 3 mục -->
-      <div class="p-5 sm:p-6 bg-blue-50/40 overflow-y-auto custom-scrollbar space-y-4 text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+      <div
+        class="p-5 sm:p-6 bg-blue-50/40 overflow-y-auto custom-scrollbar space-y-4 text-xs sm:text-[13px] text-slate-700 leading-relaxed">
         <!-- Mục 1 -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200 shadow-2xs">
           <h4 class="font-black text-blue-950 text-sm mb-2.5 flex items-center gap-2">
-            <span class="w-5 h-5 rounded-md bg-blue-600 text-white text-[11px] flex items-center justify-center font-black shrink-0">1</span>
+            <span
+              class="w-5 h-5 rounded-md bg-blue-600 text-white text-[11px] flex items-center justify-center font-black shrink-0">1</span>
             <span>Định mức tiết dạy &amp; Thời gian làm việc (Điều 5, 7, 9)</span>
           </h4>
           <ul class="list-disc pl-5 space-y-1.5 marker:text-blue-500">
-            <li>Năm học phổ thông: <strong class="text-slate-900">37 tuần giảng dạy</strong> (gồm <strong class="text-slate-900">35 tuần thực dạy</strong> và <strong class="text-slate-900">02 tuần dự phòng</strong>).</li>
-            <li>Định mức GV <span id="tt99-modal-level-label" class="font-bold text-blue-800">THCS</span>: <strong id="tt99-modal-level-quota" class="text-blue-900">20 tiết/tuần</strong> <span class="text-slate-500">(Tiểu học: 24 tiết/tuần; THPT: 18 tiết/tuần)</span>.</li>
-            <li>Tổng phụ trách Đội: <strong class="text-slate-900">06 tiết/tuần</strong> (≥28 lớp hoặc ≥5 điểm trường) hoặc <strong class="text-slate-900">08 tiết/tuần</strong> (≤27 lớp).</li>
-            <li>Hiệu trưởng: <strong class="text-slate-900">02 tiết/tuần</strong>; Phó Hiệu trưởng: <strong class="text-slate-900">04 tiết/tuần</strong> (hoặc 03 tiết nếu có phân hiệu / phụ trách điểm trường).</li>
+            <li>Năm học phổ thông: <strong class="text-slate-900">37 tuần giảng dạy</strong> (gồm <strong
+                class="text-slate-900">35 tuần thực dạy</strong> và <strong class="text-slate-900">02 tuần dự
+                phòng</strong>).</li>
+            <li>Định mức GV <span id="tt99-modal-level-label" class="font-bold text-blue-800">THCS</span>: <strong
+                id="tt99-modal-level-quota" class="text-blue-900">20 tiết/tuần</strong> <span
+                class="text-slate-500">(Tiểu học: 24 tiết/tuần; THPT: 18 tiết/tuần)</span>.</li>
+            <li>Tổng phụ trách Đội: <strong class="text-slate-900">06 tiết/tuần</strong> (≥28 lớp hoặc ≥5 điểm trường)
+              hoặc <strong class="text-slate-900">08 tiết/tuần</strong> (≤27 lớp).</li>
+            <li>Hiệu trưởng: <strong class="text-slate-900">02 tiết/tuần</strong>; Phó Hiệu trưởng: <strong
+                class="text-slate-900">04 tiết/tuần</strong> (hoặc 03 tiết nếu có phân hiệu / phụ trách điểm trường).
+            </li>
           </ul>
         </div>
 
         <!-- Mục 2 -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200 shadow-2xs">
           <h4 class="font-black text-blue-950 text-sm mb-2.5 flex items-center gap-2">
-            <span class="w-5 h-5 rounded-md bg-blue-600 text-white text-[11px] flex items-center justify-center font-black shrink-0">2</span>
+            <span
+              class="w-5 h-5 rounded-md bg-blue-600 text-white text-[11px] flex items-center justify-center font-black shrink-0">2</span>
             <span>Nguyên tắc kiêm nhiệm &amp; Trần vượt định mức (Điều 4)</span>
           </h4>
           <ul class="list-disc pl-5 space-y-1.5 marker:text-blue-500">
-            <li>Giáo viên kiêm nhiệm <strong class="text-slate-900">không quá 02 nhiệm vụ</strong>; nếu kiêm 02 nhiệm vụ thì được hưởng giảm định mức của cả 02.</li>
-            <li>Nhiệm vụ đã nhận tiền thù lao hoặc phụ cấp thì <strong class="text-slate-900">không giảm định mức / quy đổi</strong> (trừ Tổ trưởng/Phó TT chuyên môn, Công đoàn, Đoàn Đội, quản lý ngoài giờ trường nội trú/bán trú).</li>
-            <li><strong class="text-slate-900">Trần vượt định mức tuần:</strong> Tổng tiết dạy vượt trong 01 tuần (gồm cả tiết quy đổi kiêm nhiệm) <strong class="text-slate-900">không quá 50% định mức tiết dạy trung bình/tuần</strong> (với GV <span id="tt99-modal-cap-level" class="font-bold text-blue-800">THCS</span> tối đa <strong id="tt99-modal-cap-max" class="text-blue-900">10 tiết/tuần</strong>).</li>
+            <li>Giáo viên kiêm nhiệm <strong class="text-slate-900">không quá 02 nhiệm vụ</strong>; nếu kiêm 02 nhiệm vụ
+              thì được hưởng giảm định mức của cả 02.</li>
+            <li>Nhiệm vụ đã nhận tiền thù lao hoặc phụ cấp thì <strong class="text-slate-900">không giảm định mức / quy
+                đổi</strong> (trừ Tổ trưởng/Phó TT chuyên môn, Công đoàn, Đoàn Đội, quản lý ngoài giờ trường nội trú/bán
+              trú).</li>
+            <li><strong class="text-slate-900">Trần vượt định mức tuần:</strong> Tổng tiết dạy vượt trong 01 tuần (gồm
+              cả tiết quy đổi kiêm nhiệm) <strong class="text-slate-900">không quá 50% định mức tiết dạy trung
+                bình/tuần</strong> (với GV <span id="tt99-modal-cap-level" class="font-bold text-blue-800">THCS</span>
+              tối đa <strong id="tt99-modal-cap-max" class="text-blue-900">10 tiết/tuần</strong>).</li>
           </ul>
         </div>
 
         <!-- Mục 3 -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200 shadow-2xs">
           <h4 class="font-black text-blue-950 text-sm mb-2.5 flex items-center gap-2">
-            <span class="w-5 h-5 rounded-md bg-blue-600 text-white text-[11px] flex items-center justify-center font-black shrink-0">3</span>
+            <span
+              class="w-5 h-5 rounded-md bg-blue-600 text-white text-[11px] flex items-center justify-center font-black shrink-0">3</span>
             <span>Hệ số quy đổi hoạt động chuyên môn (Điều 13)</span>
           </h4>
           <ul class="list-disc pl-5 space-y-1.5 marker:text-blue-500">
-            <li>Ôn thi tuyển sinh, ôn thi tốt nghiệp; dạy tăng cường; dạy phụ đạo HS chưa đạt cuối kỳ liền kề: <strong class="text-slate-900">1,0 tiết định mức / 01 tiết dạy</strong>.</li>
-            <li>Dạy minh họa sinh hoạt chuyên môn; báo cáo viên tập huấn/bồi dưỡng chuyên môn: <strong class="text-slate-900">1,5 tiết ĐM / 01 tiết dạy</strong> (hoặc tối đa <strong class="text-slate-900">05 tiết ĐM / 01 buổi</strong> nếu không tính theo tiết).</li>
-            <li>Báo cáo viên ngoại khóa, dạy HĐTN / HĐTN-HN quy mô khối lớp hoặc toàn trường: <strong class="text-slate-900">1,5 tiết ĐM / 01 tiết dạy</strong>.</li>
-            <li>Bồi dưỡng HSG, Hội khỏe Phù đổng, Hội thao GDQP&amp;AN, hướng dẫn cuộc thi của Bộ GD&amp;ĐT: <strong class="text-slate-900">Tối đa 2,0 tiết ĐM / 01 tiết dạy</strong>.</li>
-            <li>Dạy môn không phải ngoại ngữ bằng tiếng nước ngoài (tích hợp ≥25%): <strong class="text-slate-900">Tối đa 2,0 tiết ĐM / 01 tiết dạy</strong>.</li>
+            <li>Ôn thi tuyển sinh, ôn thi tốt nghiệp; dạy tăng cường; dạy phụ đạo HS chưa đạt cuối kỳ liền kề: <strong
+                class="text-slate-900">1,0 tiết định mức / 01 tiết dạy</strong>.</li>
+            <li>Dạy minh họa sinh hoạt chuyên môn; báo cáo viên tập huấn/bồi dưỡng chuyên môn: <strong
+                class="text-slate-900">1,5 tiết ĐM / 01 tiết dạy</strong> (hoặc tối đa <strong class="text-slate-900">05
+                tiết ĐM / 01 buổi</strong> nếu không tính theo tiết).</li>
+            <li>Báo cáo viên ngoại khóa, dạy HĐTN / HĐTN-HN quy mô khối lớp hoặc toàn trường: <strong
+                class="text-slate-900">1,5 tiết ĐM / 01 tiết dạy</strong>.</li>
+            <li>Bồi dưỡng HSG, Hội khỏe Phù đổng, Hội thao GDQP&amp;AN, hướng dẫn cuộc thi của Bộ GD&amp;ĐT: <strong
+                class="text-slate-900">Tối đa 2,0 tiết ĐM / 01 tiết dạy</strong>.</li>
+            <li>Dạy môn không phải ngoại ngữ bằng tiếng nước ngoài (tích hợp ≥25%): <strong class="text-slate-900">Tối
+                đa 2,0 tiết ĐM / 01 tiết dạy</strong>.</li>
           </ul>
         </div>
       </div>
@@ -9685,7 +9705,11 @@ function handleGetAllGdtcData() {
       { id: "pbm_tb", label: "Phụ trách phòng BM / Thiết bị", short: "PBM/TB", reduction: 3, badge: "-3t" },
       { id: "cntt_cds", label: "Phụ trách CNTT / Chuyển đổi số", short: "CNTT", reduction: 3, badge: "-3t" },
       { id: "tu_van", label: "Tư vấn học sinh (theo QĐ HT)", short: "TVHS", reduction: 2, badge: "-2t" },
-      { id: "doan_the", label: "Công đoàn / Đoàn Đội", short: "CĐ/ĐĐ", reduction: 2, badge: "-2t" }
+      { id: "doan_the", label: "Công đoàn / Đoàn Đội", short: "CĐ/ĐĐ", reduction: 2, badge: "-2t" },
+      { id: "ct_pct_cd", label: "Chủ tịch / Phó CT Công đoàn", short: "CT/PCT CĐ", reduction: 3, badge: "-3t" },
+      { id: "uv_bch_cd", label: "Ủy viên BCH Công đoàn", short: "UV BCHCĐ", reduction: 1, badge: "-1t" },
+      { id: "tt_cd", label: "Tổ trưởng Công đoàn", short: "TTCĐ", reduction: 1, badge: "-1t" },
+      { id: "bt_chi_doan", label: "Bí thư chi đoàn", short: "BT Chi đoàn", reduction: 2, badge: "-2t" }
     ];
 
     function normalizeCapHoc(rawCapHoc, fallbackSchoolName = "") {
@@ -10102,15 +10126,15 @@ function handleGetAllGdtcData() {
         try {
           const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
           if (obj && Array.isArray(obj[grade]) && obj[grade].length > 0) {
-            return Array.from(new Set(obj[grade].map(s => String(s).trim()).filter(Boolean)));
+            return obj[grade].map(s => String(s).trim()).filter(Boolean);
           }
           if (obj && typeof obj[grade] === 'string' && obj[grade].trim()) {
-            return Array.from(new Set(obj[grade].split(/[,|\n;]+/).map(s => s.trim()).filter(Boolean)));
+            return obj[grade].split(/[,|\n;]+/).map(s => s.trim()).filter(Boolean);
           }
         } catch (e) {
           const items = String(raw).split(/[,|\n;]+/).map(s => s.trim()).filter(Boolean);
           const filtered = items.filter(it => it.startsWith(grade));
-          if (filtered.length > 0) return Array.from(new Set(filtered));
+          if (filtered.length > 0) return filtered;
         }
       }
       return [`${grade}/1`, `${grade}/2`, `${grade}/3`, `${grade}/4`];
@@ -10173,16 +10197,13 @@ function handleGetAllGdtcData() {
       const { isDefaultFallback: isSchoolConfigFallback } = getConfiguredSchoolGradeClasses(grade);
 
       // 1. Nếu cấu hình trường hoặc danh sách giáo viên toàn trường đã có danh sách lớp thật
-      const uniqueSchoolClasses = Array.isArray(schoolGradeClasses)
-        ? Array.from(new Set(schoolGradeClasses.map(c => String(c).trim()).filter(Boolean)))
-        : [];
-      if (uniqueSchoolClasses.length > 0) {
-        const isDefaultFallback = uniqueSchoolClasses.length === 4 && uniqueSchoolClasses[0] === `${grade}/1`;
+      if (schoolGradeClasses && schoolGradeClasses.length > 0) {
+        const isDefaultFallback = schoolGradeClasses.length === 4 && schoolGradeClasses[0] === `${grade}/1`;
         if (!isDefaultFallback) {
           const setInGrade = new Set(classesInGrade);
-          const matchedAll = uniqueSchoolClasses.length >= 3 &&
-            uniqueSchoolClasses.every(sc => setInGrade.has(sc)) &&
-            setInGrade.size >= uniqueSchoolClasses.length;
+          const matchedAll = schoolGradeClasses.length >= 3 &&
+            schoolGradeClasses.every(sc => setInGrade.has(sc)) &&
+            classesInGrade.length >= schoolGradeClasses.length;
           if (matchedAll) return true;
           // Chỉ khóa cứng theo schoolGradeClasses khi trường đã cấu hình danh sách lớp riêng;
           // nếu chỉ suy luận từ adminTeachersList thì vẫn cho phép kiểm tra dãy liên tục 1..N bên dưới.
@@ -15968,9 +15989,9 @@ function handleGetAllGdtcData() {
             if (isCellMissing) {
               cellCls = 'bg-rose-100/70 text-rose-600 font-bold';
             } else if (wInfo.hasActivity) {
-              if (wInfo.overtime > 0) cellCls = 'text-emerald-700 font-extrabold bg-emerald-100/60';
-              else if (wInfo.overtime < 0) cellCls = 'text-rose-600 font-bold bg-rose-50/60';
-              else cellCls = 'text-slate-900 font-bold';
+              if (wInfo.overtime > 0) cellCls = 'text-emerald-800 font-extrabold bg-emerald-50/40';
+              else if (wInfo.overtime < 0) cellCls = 'text-amber-700 font-bold';
+              else cellCls = 'text-slate-800 font-bold';
             }
             const titleText = wInfo.hasActivity
               ? `Tuần ${wIdx + 1}: Thực hiện ${formatNumber(wInfo.actual)}t / ĐM ${formatNumber(wInfo.quota)}t (Vượt ${wInfo.overtime > 0 ? '+' : ''}${formatNumber(wInfo.overtime)}t)`
@@ -17086,15 +17107,7 @@ function handleGetAllGdtcData() {
             const actSemPdf = isPdfHk1 ? stats.hk1Actual : stats.hk2Actual;
             const ovSemPdf = isPdfHk1 ? stats.hk1Overtime : stats.hk2Overtime;
             const weeklyListPdf = (isPdfHk1 ? stats.hk1WeeklyActuals : stats.hk2WeeklyActuals) || [];
-            const weekTdPdf = weeklyListPdf.map(w => {
-              let tdStyle = 'color: #94a3b8;';
-              if (w.hasActivity) {
-                if (w.overtime > 0) tdStyle = 'color: #047857; font-weight: 800; background-color: #ecfdf5;';
-                else if (w.overtime < 0) tdStyle = 'color: #e11d48; font-weight: 700; background-color: #fff1f2;';
-                else tdStyle = 'color: #0f172a; font-weight: 700;';
-              }
-              return `<td style="padding: 3px 1px; border: 1px solid #cbd5e1; ${tdStyle}">${w.hasActivity ? formatNumber(w.actual) : '0'}</td>`;
-            }).join('');
+            const weekTdPdf = weeklyListPdf.map(w => `<td style="padding: 3px 1px; border: 1px solid #cbd5e1; color: ${w.hasActivity ? '#0f172a' : '#94a3b8'};">${w.hasActivity ? formatNumber(w.actual) : '0'}</td>`).join('');
             rowsHtml += `
               <tr style="border-bottom: 1px solid #cbd5e1; text-align: center; font-size: 7.5px; background-color: ${bgCol};">
                 <td style="padding: 3px 1px; border: 1px solid #cbd5e1; font-weight: bold;">${globalIdx}</td>
@@ -18386,25 +18399,19 @@ function handleGetAllGdtcData() {
       const btnP1Subject = document.getElementById('btn-p1-subject-dropdown');
       if (btnP1Subject) btnP1Subject.disabled = isLocked;
 
-      const quickFillControls = [
-        { inpId: 'quick-fill-assigned-input', btnId: 'btn-quick-fill-assigned-all', defaultPlaceholder: String(weekActualQuota) },
-        { inpId: 'quick-fill-ts10-input', btnId: 'btn-quick-fill-ts10-all' }
-      ];
-      quickFillControls.forEach(ctrl => {
-        const inp = document.getElementById(ctrl.inpId);
-        const btn = document.getElementById(ctrl.btnId);
-        if (inp) {
-          if (ctrl.defaultPlaceholder && !inp.value) {
-            inp.placeholder = ctrl.defaultPlaceholder;
-          }
-          inp.disabled = isLocked;
+      const quickFillAssignedInp = document.getElementById('quick-fill-assigned-input');
+      const btnQuickFillAssigned = document.getElementById('btn-quick-fill-assigned-all');
+      if (quickFillAssignedInp) {
+        if (!quickFillAssignedInp.value) {
+          quickFillAssignedInp.placeholder = String(weekActualQuota);
         }
-        if (btn) {
-          btn.disabled = isLocked;
-          btn.classList.toggle('opacity-50', isLocked);
-          btn.classList.toggle('cursor-not-allowed', isLocked);
-        }
-      });
+        quickFillAssignedInp.disabled = isLocked;
+      }
+      if (btnQuickFillAssigned) {
+        btnQuickFillAssigned.disabled = isLocked;
+        btnQuickFillAssigned.classList.toggle('opacity-50', isLocked);
+        btnQuickFillAssigned.classList.toggle('cursor-not-allowed', isLocked);
+      }
 
       const btnOpenSample = document.getElementById('btn-open-conversion-sample');
       if (btnOpenSample) {
@@ -18697,35 +18704,29 @@ function handleGetAllGdtcData() {
       triggerAutoSave();
     }
 
-    function quickFillWeekField(field, val, defaultFill = 0) {
+    function quickFillAssignedWeeks(val) {
       const semObj = SEMESTER_CONFIG[activeSemesterId];
       if (!semObj) return;
       if (isSemesterLocked(semObj.id)) {
         showToast("Học kỳ này đã khóa sổ!", "warning");
         return;
       }
+      const redSummary = getStoreReductionSummary(dataStore);
+      const defaultFill = Math.max(0, getEffectiveSchoolBaseQuota(dataStore.quota) - redSummary.totalReduction);
       const hasExplicitVal = (val !== undefined && val !== null && String(val).trim() !== "" && !isNaN(parseFloat(val)) && parseFloat(val) >= 0);
       const fillNum = hasExplicitVal ? parseFloat(val) : defaultFill;
       if (!dataStore[semObj.id]) dataStore[semObj.id] = {};
       semObj.weeks.filter(w => !w.isBackup).forEach(w => {
         if (!dataStore[semObj.id][w.id]) dataStore[semObj.id][w.id] = { assigned: 0, tinhDu: 0, leave: 0, ts10: 0, phuDao: 0, bdhsg: 0, shcm: 0, khac: 0 };
-        dataStore[semObj.id][w.id][field] = fillNum;
+        dataStore[semObj.id][w.id].assigned = fillNum;
       });
       dataStore.tt99Version = 99;
       renderCurrentSemesterTable();
       triggerAutoSave();
     }
 
-    function quickFillAssignedWeeks(val) {
-      const redSummary = getStoreReductionSummary(dataStore);
-      const defaultFill = Math.max(0, getEffectiveSchoolBaseQuota(dataStore.quota) - redSummary.totalReduction);
-      quickFillWeekField('assigned', val, defaultFill);
-    }
-
     function quickFillDutyWeeks() { }
-    function quickFillTs10Weeks(val) {
-      quickFillWeekField('ts10', val, 0);
-    }
+    function quickFillTs10Weeks() { }
     function quickFillBdhsgWeeks() { }
 
     function handleInputKeydown(e, currentInput) {
