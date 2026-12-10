@@ -2351,13 +2351,8 @@
               <span id="p1-school-level-badge-text">THCS • ĐM chuẩn: 20t/tuần</span>
             </div>
 
-            <!-- Nút Lưu & Xuất PDF cố định dễ thấy -->
+            <!-- Nút Xuất PDF cố định dễ thấy -->
             <div class="flex items-center gap-2">
-              <button type="button" onclick="saveDataToGoogleSheet(true)" id="btn-save-sheet"
-                class="btn-save-sheet-action px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/25 transition flex items-center gap-1.5">
-                <i id="btn-save-icon" class="fa-solid fa-cloud-arrow-up"></i>
-                <span id="btn-save-text">Lưu Lên Google Sheet</span>
-              </button>
               <button type="button" onclick="previewSemesterReport()" id="btn-preview-pdf-main"
                 class="btn-preview-pdf-action px-3 py-2 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
                 <i class="fa-solid fa-file-pdf text-amber-300"></i>
@@ -2577,9 +2572,20 @@
                   <div class="text-[9.5px] text-slate-500 font-normal">Vắng không tính</div>
                 </th>
 
-                <th id="th-col-dayts10" class="col-day-ts10 py-2.5 px-1.5 min-w-[78px] bg-amber-50/80 text-amber-950">
+                <th id="th-col-dayts10" class="col-day-ts10 py-2 px-1.5 min-w-[96px] bg-amber-50/80 text-amber-950">
                   <div>(4) TS10/B2</div>
                   <div class="text-[9.5px] text-amber-800/75 font-normal">Hệ số ×1,0</div>
+                  <div class="mt-1 flex items-center justify-center gap-1">
+                    <input type="number" id="quick-fill-ts10-input" min="0" step="0.5" placeholder="0"
+                      onkeydown="if(event.key==='Enter'){event.preventDefault(); quickFillTs10Weeks(this.value);}"
+                      class="w-11 text-center py-0.5 px-1 bg-white border border-amber-200 rounded-md text-[11px] font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="button" id="btn-quick-fill-ts10-all"
+                      onclick="quickFillTs10Weeks(document.getElementById('quick-fill-ts10-input').value)"
+                      title="Điền nhanh số tiết TS10/B2 cho toàn bộ các tuần trong học kỳ"
+                      class="px-1.5 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-extrabold shadow-2xs transition whitespace-nowrap">
+                      Điền All
+                    </button>
+                  </div>
                 </th>
                 <th id="th-col-bdhsg" class="col-bd-hsg py-2.5 px-1.5 min-w-[90px] bg-amber-50/80 text-amber-950">
                   <div>(5) BD HSG / Cuộc thi</div>
@@ -15989,9 +15995,9 @@ function handleGetAllGdtcData() {
             if (isCellMissing) {
               cellCls = 'bg-rose-100/70 text-rose-600 font-bold';
             } else if (wInfo.hasActivity) {
-              if (wInfo.overtime > 0) cellCls = 'text-emerald-800 font-extrabold bg-emerald-50/40';
-              else if (wInfo.overtime < 0) cellCls = 'text-amber-700 font-bold';
-              else cellCls = 'text-slate-800 font-bold';
+              if (wInfo.overtime > 0) cellCls = 'text-emerald-700 font-extrabold bg-emerald-100/60';
+              else if (wInfo.overtime < 0) cellCls = 'text-rose-600 font-bold bg-rose-50/60';
+              else cellCls = 'text-slate-900 font-bold';
             }
             const titleText = wInfo.hasActivity
               ? `Tuần ${wIdx + 1}: Thực hiện ${formatNumber(wInfo.actual)}t / ĐM ${formatNumber(wInfo.quota)}t (Vượt ${wInfo.overtime > 0 ? '+' : ''}${formatNumber(wInfo.overtime)}t)`
@@ -17107,7 +17113,15 @@ function handleGetAllGdtcData() {
             const actSemPdf = isPdfHk1 ? stats.hk1Actual : stats.hk2Actual;
             const ovSemPdf = isPdfHk1 ? stats.hk1Overtime : stats.hk2Overtime;
             const weeklyListPdf = (isPdfHk1 ? stats.hk1WeeklyActuals : stats.hk2WeeklyActuals) || [];
-            const weekTdPdf = weeklyListPdf.map(w => `<td style="padding: 3px 1px; border: 1px solid #cbd5e1; color: ${w.hasActivity ? '#0f172a' : '#94a3b8'};">${w.hasActivity ? formatNumber(w.actual) : '0'}</td>`).join('');
+            const weekTdPdf = weeklyListPdf.map(w => {
+              let tdStyle = 'color: #94a3b8;';
+              if (w.hasActivity) {
+                if (w.overtime > 0) tdStyle = 'color: #047857; font-weight: 800; background-color: #ecfdf5;';
+                else if (w.overtime < 0) tdStyle = 'color: #e11d48; font-weight: 700; background-color: #fff1f2;';
+                else tdStyle = 'color: #0f172a; font-weight: 700;';
+              }
+              return `<td style="padding: 3px 1px; border: 1px solid #cbd5e1; ${tdStyle}">${w.hasActivity ? formatNumber(w.actual) : '0'}</td>`;
+            }).join('');
             rowsHtml += `
               <tr style="border-bottom: 1px solid #cbd5e1; text-align: center; font-size: 7.5px; background-color: ${bgCol};">
                 <td style="padding: 3px 1px; border: 1px solid #cbd5e1; font-weight: bold;">${globalIdx}</td>
@@ -18399,19 +18413,25 @@ function handleGetAllGdtcData() {
       const btnP1Subject = document.getElementById('btn-p1-subject-dropdown');
       if (btnP1Subject) btnP1Subject.disabled = isLocked;
 
-      const quickFillAssignedInp = document.getElementById('quick-fill-assigned-input');
-      const btnQuickFillAssigned = document.getElementById('btn-quick-fill-assigned-all');
-      if (quickFillAssignedInp) {
-        if (!quickFillAssignedInp.value) {
-          quickFillAssignedInp.placeholder = String(weekActualQuota);
+      const quickFillControls = [
+        { inpId: 'quick-fill-assigned-input', btnId: 'btn-quick-fill-assigned-all', defaultPlaceholder: String(weekActualQuota) },
+        { inpId: 'quick-fill-ts10-input', btnId: 'btn-quick-fill-ts10-all' }
+      ];
+      quickFillControls.forEach(ctrl => {
+        const inp = document.getElementById(ctrl.inpId);
+        const btn = document.getElementById(ctrl.btnId);
+        if (inp) {
+          if (ctrl.defaultPlaceholder && !inp.value) {
+            inp.placeholder = ctrl.defaultPlaceholder;
+          }
+          inp.disabled = isLocked;
         }
-        quickFillAssignedInp.disabled = isLocked;
-      }
-      if (btnQuickFillAssigned) {
-        btnQuickFillAssigned.disabled = isLocked;
-        btnQuickFillAssigned.classList.toggle('opacity-50', isLocked);
-        btnQuickFillAssigned.classList.toggle('cursor-not-allowed', isLocked);
-      }
+        if (btn) {
+          btn.disabled = isLocked;
+          btn.classList.toggle('opacity-50', isLocked);
+          btn.classList.toggle('cursor-not-allowed', isLocked);
+        }
+      });
 
       const btnOpenSample = document.getElementById('btn-open-conversion-sample');
       if (btnOpenSample) {
@@ -18704,29 +18724,35 @@ function handleGetAllGdtcData() {
       triggerAutoSave();
     }
 
-    function quickFillAssignedWeeks(val) {
+    function quickFillWeekField(field, val, defaultFill = 0) {
       const semObj = SEMESTER_CONFIG[activeSemesterId];
       if (!semObj) return;
       if (isSemesterLocked(semObj.id)) {
         showToast("Học kỳ này đã khóa sổ!", "warning");
         return;
       }
-      const redSummary = getStoreReductionSummary(dataStore);
-      const defaultFill = Math.max(0, getEffectiveSchoolBaseQuota(dataStore.quota) - redSummary.totalReduction);
       const hasExplicitVal = (val !== undefined && val !== null && String(val).trim() !== "" && !isNaN(parseFloat(val)) && parseFloat(val) >= 0);
       const fillNum = hasExplicitVal ? parseFloat(val) : defaultFill;
       if (!dataStore[semObj.id]) dataStore[semObj.id] = {};
       semObj.weeks.filter(w => !w.isBackup).forEach(w => {
         if (!dataStore[semObj.id][w.id]) dataStore[semObj.id][w.id] = { assigned: 0, tinhDu: 0, leave: 0, ts10: 0, phuDao: 0, bdhsg: 0, shcm: 0, khac: 0 };
-        dataStore[semObj.id][w.id].assigned = fillNum;
+        dataStore[semObj.id][w.id][field] = fillNum;
       });
       dataStore.tt99Version = 99;
       renderCurrentSemesterTable();
       triggerAutoSave();
     }
 
+    function quickFillAssignedWeeks(val) {
+      const redSummary = getStoreReductionSummary(dataStore);
+      const defaultFill = Math.max(0, getEffectiveSchoolBaseQuota(dataStore.quota) - redSummary.totalReduction);
+      quickFillWeekField('assigned', val, defaultFill);
+    }
+
     function quickFillDutyWeeks() { }
-    function quickFillTs10Weeks() { }
+    function quickFillTs10Weeks(val) {
+      quickFillWeekField('ts10', val, 0);
+    }
     function quickFillBdhsgWeeks() { }
 
     function handleInputKeydown(e, currentInput) {
