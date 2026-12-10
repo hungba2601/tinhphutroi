@@ -17086,7 +17086,15 @@ function handleGetAllGdtcData() {
             const actSemPdf = isPdfHk1 ? stats.hk1Actual : stats.hk2Actual;
             const ovSemPdf = isPdfHk1 ? stats.hk1Overtime : stats.hk2Overtime;
             const weeklyListPdf = (isPdfHk1 ? stats.hk1WeeklyActuals : stats.hk2WeeklyActuals) || [];
-            const weekTdPdf = weeklyListPdf.map(w => `<td style="padding: 3px 1px; border: 1px solid #cbd5e1; color: ${w.hasActivity ? '#0f172a' : '#94a3b8'};">${w.hasActivity ? formatNumber(w.actual) : '0'}</td>`).join('');
+            const weekTdPdf = weeklyListPdf.map(w => {
+              let tdStyle = 'color: #94a3b8;';
+              if (w.hasActivity) {
+                if (w.overtime > 0) tdStyle = 'color: #047857; font-weight: 800; background-color: #ecfdf5;';
+                else if (w.overtime < 0) tdStyle = 'color: #e11d48; font-weight: 700; background-color: #fff1f2;';
+                else tdStyle = 'color: #0f172a; font-weight: 700;';
+              }
+              return `<td style="padding: 3px 1px; border: 1px solid #cbd5e1; ${tdStyle}">${w.hasActivity ? formatNumber(w.actual) : '0'}</td>`;
+            }).join('');
             rowsHtml += `
               <tr style="border-bottom: 1px solid #cbd5e1; text-align: center; font-size: 7.5px; background-color: ${bgCol};">
                 <td style="padding: 3px 1px; border: 1px solid #cbd5e1; font-weight: bold;">${globalIdx}</td>
