@@ -845,6 +845,17 @@
               class="px-1.5 py-0.2 rounded text-[10px] bg-indigo-400 text-indigo-950 font-black uppercase">GV</span>
           </div>
 
+          <!-- Bộ chọn đơn vị (chỉ hiển thị cho tài khoản admin cao nhất) -->
+          <div id="hn-admin-unit-switcher-wrap"
+            class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-950/60 border border-purple-400/40 shadow-inner">
+            <i class="fa-solid fa-building-columns text-purple-200 text-xs"></i>
+            <span class="text-[11px] font-bold text-purple-100 hidden lg:inline">Đơn vị:</span>
+            <select id="hn-admin-unit-switcher" onchange="onAdminUnitChange(this.value, this)"
+              title="Chọn đơn vị / trường để xem và quản trị"
+              class="bg-slate-900 text-white text-xs font-bold rounded-lg px-2 py-1 border border-slate-700 outline-none focus:ring-2 focus:ring-purple-400 cursor-pointer max-w-[220px]">
+            </select>
+          </div>
+
           <!-- Nút đổi qua lại giữa Sổ Cá Nhân và Cổng Quản Trị (dành cho Admin / BGH) -->
           <button type="button" id="btn-hoanhap-toggle-role-view" onclick="toggleHoaNhapRoleView()"
             class="hidden px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/30 active:scale-95">
@@ -1669,6 +1680,17 @@
               class="ml-1 px-1.5 py-0.5 text-[10px] font-black rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">
               GV
             </span>
+          </div>
+
+          <!-- Bộ chọn đơn vị (chỉ hiển thị cho tài khoản admin cao nhất) -->
+          <div id="gdtc-admin-unit-switcher-wrap"
+            class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-950/60 border border-purple-500/40 shadow-inner">
+            <i class="fa-solid fa-building-columns text-purple-300 text-xs"></i>
+            <span class="text-[11px] font-bold text-purple-200 hidden lg:inline">Đơn vị:</span>
+            <select id="gdtc-admin-unit-switcher" onchange="onAdminUnitChange(this.value, this)"
+              title="Chọn đơn vị / trường để xem và quản trị"
+              class="bg-slate-900 text-white text-xs font-bold rounded-lg px-2 py-1 border border-slate-700 outline-none focus:ring-2 focus:ring-purple-400 cursor-pointer max-w-[220px]">
+            </select>
           </div>
 
           <!-- Nút chuyển View: Sổ Cá Nhân <-> Cổng Quản Trị (Chỉ hiện khi là Admin / BGH) -->
@@ -9729,16 +9751,12 @@ function handleGetAllGdtcData() {
     }
 
     function renderAdminUnitSwitcher() {
-      const wrap = document.getElementById('admin-unit-switcher-wrap');
-      const sel = document.getElementById('admin-unit-switcher');
-      if (!wrap || !sel) return;
-
-      if (!currentUser || !isHighestAdmin(currentUser)) {
-        wrap.classList.add('hidden');
-        return;
-      }
-
-      wrap.classList.remove('hidden');
+      const switcherIds = [
+        { wrapId: 'admin-unit-switcher-wrap', selId: 'admin-unit-switcher' },
+        { wrapId: 'hn-admin-unit-switcher-wrap', selId: 'hn-admin-unit-switcher' },
+        { wrapId: 'gdtc-admin-unit-switcher-wrap', selId: 'gdtc-admin-unit-switcher' }
+      ];
+      const isTopAdmin = !!(currentUser && isHighestAdmin(currentUser));
       const activeUrl = getActiveBackendUrl();
       const schools = Array.isArray(hubSchoolsList) ? [...hubSchoolsList] : [];
       if (!schools.some(s => s.url === MASTER_GOOGLE_APPS_SCRIPT_URL)) {
@@ -9748,26 +9766,37 @@ function handleGetAllGdtcData() {
           url: MASTER_GOOGLE_APPS_SCRIPT_URL
         });
       }
-
-      sel.innerHTML = schools.map(s => {
+      const optionsHtml = schools.map(s => {
         const selected = (s.url === activeUrl) ? 'selected' : '';
         return `<option value="${escapeHtml(s.url)}" data-name="${escapeHtml(s.tenTruong || s.taiKhoan)}" ${selected}>${escapeHtml(s.tenTruong || s.taiKhoan)}</option>`;
       }).join('');
+
+      switcherIds.forEach(pair => {
+        const wrap = document.getElementById(pair.wrapId);
+        const sel = document.getElementById(pair.selId);
+        if (!wrap || !sel) return;
+        if (!isTopAdmin) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        sel.innerHTML = optionsHtml;
+      });
     }
 
-    function onAdminUnitChange(url) {
+    function onAdminUnitChange(url, selEl) {
       if (!isHighestAdmin(currentUser)) {
         showToast("Tài khoản Admin đơn vị chỉ được xem dữ liệu của đơn vị mình!", "warning");
         return;
       }
-      const sel = document.getElementById('admin-unit-switcher');
+      const sel = selEl || document.getElementById('admin-unit-switcher');
       const opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
       const schoolName = opt ? (opt.getAttribute('data-name') || opt.textContent.trim()) : "Đơn vị";
       selectSchoolForAdmin(url, schoolName);
     }
 
     // Chọn nhanh trường để quản trị (chỉ Admin cao nhất)
-    function selectSchoolForAdmin(url, schoolName) {
+    async function selectSchoolForAdmin(url, schoolName) {
       if (!url) return;
       if (!isHighestAdmin(currentUser)) {
         showToast("Tài khoản Admin đơn vị chỉ được xem dữ liệu của đơn vị mình!", "warning");
@@ -9788,7 +9817,17 @@ function handleGetAllGdtcData() {
         adminHeaderSchoolName.textContent = `${schoolName} | Quản lý phụ trội toàn trường`;
       }
       showToast(`Đã chuyển đơn vị làm việc sang: ${schoolName}!`, "success");
-      loadAdminAllData(true);
+
+      const hnPortal = document.getElementById('hoanhap-portal');
+      const gdtcPortal = document.getElementById('gdtc-portal');
+      if (hnPortal && !hnPortal.classList.contains('hidden')) {
+        if (typeof reloadHoaNhapData === 'function') await reloadHoaNhapData();
+      } else if (gdtcPortal && !gdtcPortal.classList.contains('hidden')) {
+        if (typeof loadAdminAllData === 'function') await loadAdminAllData(false);
+        if (typeof reloadGdtcData === 'function') await reloadGdtcData(false);
+      } else {
+        loadAdminAllData(true);
+      }
     }
 
     // =========================================================================
@@ -11625,6 +11664,7 @@ function handleGetAllGdtcData() {
         if (gdtcEl) gdtcEl.classList.add('hidden');
         const hnPortal = document.getElementById('hoanhap-portal');
         if (hnPortal) hnPortal.classList.remove('hidden');
+        renderAdminUnitSwitcher();
         await initHoaNhapModule();
       } else if (moduleNum === 3) {
         // Phân hệ 3: Kê Khai Tiết Dạy Thực Hành Thể Dục (GDTC)
@@ -11634,6 +11674,7 @@ function handleGetAllGdtcData() {
         if (hnPortal) hnPortal.classList.add('hidden');
         const gdtcPortal = document.getElementById('gdtc-portal');
         if (gdtcPortal) gdtcPortal.classList.remove('hidden');
+        renderAdminUnitSwitcher();
         await initGdtcModule();
       }
     }
@@ -19895,6 +19936,7 @@ function handleGetAllGdtcData() {
     async function showHoaNhapAdminView() {
       isHoaNhapAdminView = true;
       sessionStorage.setItem('hoanhap_view', 'admin');
+      renderAdminUnitSwitcher();
 
       document.getElementById('hoanhap-teacher-view').classList.add('hidden');
       document.getElementById('hoanhap-admin-view').classList.remove('hidden');
@@ -24854,6 +24896,7 @@ function handleGetAllGdtcData() {
     async function showGdtcAdminView() {
       isGdtcAdminView = true;
       sessionStorage.setItem('gdtc_view', 'admin');
+      renderAdminUnitSwitcher();
       const teacherViewEl = document.getElementById('gdtc-teacher-view');
       const adminViewEl = document.getElementById('gdtc-admin-view');
       if (teacherViewEl) teacherViewEl.classList.add('hidden');
