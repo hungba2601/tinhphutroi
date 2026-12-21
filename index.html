@@ -44,7 +44,7 @@
       const modal = document.getElementById('modal-backend-update-notice');
       const latestEl = document.getElementById('backend-notice-latest-ver');
       const currentEl = document.getElementById('backend-notice-current-ver');
-      const banner = document.getElementById('backend-version-update-banner');
+      const banner = document.getElementById('backend-version-update-banner');thì hệ thống k thể kê kh
       const bannerLatest = document.getElementById('banner-latest-ver-tag');
       const bannerCurrent = document.getElementById('banner-current-ver-tag');
 
@@ -7512,7 +7512,8 @@ function handleGetAllGdtcData() {
               <span class="text-slate-500 italic">Chưa chọn giảm trừ</span>
             </div>
           </div>
-          <span id="admin-modal-kiem-nhiem-total" class="font-black text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-lg border border-amber-300 text-[11px]">
+          <span id="admin-modal-kiem-nhiem-total"
+            class="font-black text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-lg border border-amber-300 text-[11px]">
             Tổng giảm: 0 tiết/tuần
           </span>
         </div>
@@ -9692,11 +9693,11 @@ function handleGetAllGdtcData() {
                   <i class="fa-regular fa-copy"></i>
                 </button>
                 ${isCurrentActive
-                  ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black text-[11px]">Đang xem</span>`
-                  : (canViewAllUnits
-                    ? `<button type="button" onclick="selectSchoolForAdmin('${escapeJs(s.url)}', '${escapeJs(s.tenTruong)}')" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] transition active:scale-95">Chọn xem</button>`
-                    : `<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600 font-bold text-[11px]">Đơn vị khác</span>`)
-                }
+            ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black text-[11px]">Đang xem</span>`
+            : (canViewAllUnits
+              ? `<button type="button" onclick="selectSchoolForAdmin('${escapeJs(s.url)}', '${escapeJs(s.tenTruong)}')" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] transition active:scale-95">Chọn xem</button>`
+              : `<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600 font-bold text-[11px]">Đơn vị khác</span>`)
+          }
               </div>
             </td>
           </tr>
@@ -20738,7 +20739,7 @@ function handleGetAllGdtcData() {
             };
           });
 
-          let existingRow = hoaNhapDataStore[sem].find(r => normalizeClassName(r.lop) === normalizeClassName(lop) && (r.monDay || '').trim() === sub.trim());
+          let existingRow = hoaNhapDataStore[sem].find(r => !r.isCustomRow && normalizeClassName(r.lop) === normalizeClassName(lop) && (r.monDay || '').trim() === sub.trim());
 
           if (existingRow) {
             existingRow.tenHs = tenHsText;
@@ -21366,11 +21367,19 @@ function handleGetAllGdtcData() {
       }
       const modal = document.getElementById('modal-add-hoanhap-row');
       if (!modal) return;
+      const form = document.getElementById('form-add-hn-row');
+      if (form) form.reset();
+      const subjects = getHoaNhapTeacherSubjects();
       const monInput = document.getElementById('add-hn-mon');
-      const activeOrFirstSub = (hoaNhapActiveSubject && subjects.includes(hoaNhapActiveSubject)) ? hoaNhapActiveSubject : (getHoaNhapTeacherSubjects()[0] || hoaNhapDataStore.monGv || "Toán");
+      const activeOrFirstSub = (hoaNhapActiveSubject && subjects.includes(hoaNhapActiveSubject)) ? hoaNhapActiveSubject : (subjects[0] || hoaNhapDataStore.monGv || "Toán");
       if (monInput) monInput.value = activeOrFirstSub;
+      const maxWeeks = hoaNhapActiveSem === 'hk2' ? 17 : 18;
       const soTuanInput = document.getElementById('add-hn-so-tuan');
-      if (soTuanInput) soTuanInput.value = hoaNhapActiveSem === 'hk2' ? 17 : 18;
+      if (soTuanInput) {
+        soTuanInput.max = maxWeeks;
+        soTuanInput.min = 0;
+        soTuanInput.value = maxWeeks;
+      }
       modal.classList.remove('hidden');
     }
 
@@ -21396,8 +21405,15 @@ function handleGetAllGdtcData() {
       const monDay = (document.getElementById('add-hn-mon')?.value || "").trim() || (currentUser.monGv || "Tin học");
       const tietTuan = parseFloat(document.getElementById('add-hn-tiet-tuan')?.value) || 0;
       const thoiGian = (document.getElementById('add-hn-thoi-gian')?.value || "").trim();
+      const maxWeeks = sem === 'hk2' ? 17 : 18;
       const calculatedWk = calculateHoaNhapStudentWeeks(thoiGian, sem).weeks;
-      const soTuan = parseFloat(document.getElementById('add-hn-so-tuan')?.value) || calculatedWk;
+      const rawSoTuan = parseFloat(document.getElementById('add-hn-so-tuan')?.value);
+      let soTuan = isNaN(rawSoTuan) ? calculatedWk : rawSoTuan;
+      if (soTuan < 0) soTuan = 0;
+      if (soTuan > maxWeeks) {
+        soTuan = maxWeeks;
+        showToast(`Số tuần thực dạy ${sem === 'hk2' ? 'Học kỳ 2' : 'Học kỳ 1'} không được vượt quá ${maxWeeks} tuần!`, "warning");
+      }
 
       if (!lop || !tenHs) {
         showToast("Vui lòng nhập đầy đủ Lớp và Tên học sinh!", "warning");
@@ -21414,6 +21430,7 @@ function handleGetAllGdtcData() {
         monDay: monDay,
         tietTuan: tietTuan,
         soTuan: soTuan,
+        soTuanManual: true,
         tongTiet: tietTuan * soTuan,
         isCustomRow: true
       });
