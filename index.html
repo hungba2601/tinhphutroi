@@ -7500,6 +7500,23 @@ function handleGetAllGdtcData() {
 
         </div>
 
+        <!-- Thông tin Nhiệm vụ kiêm nhiệm GV đã chọn -->
+        <div id="admin-modal-kiem-nhiem-bar"
+          class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-amber-50/70 rounded-2xl border border-amber-200/80 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-amber-900 uppercase text-[11px] flex items-center gap-1.5">
+              <i class="fa-solid fa-briefcase text-amber-600"></i>
+              <span>Nhiệm vụ kiêm nhiệm:</span>
+            </span>
+            <div id="admin-modal-kiem-nhiem-badges" class="flex flex-wrap items-center gap-1.5">
+              <span class="text-slate-500 italic">Chưa chọn giảm trừ</span>
+            </div>
+          </div>
+          <span id="admin-modal-kiem-nhiem-total" class="font-black text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-lg border border-amber-300 text-[11px]">
+            Tổng giảm: 0 tiết/tuần
+          </span>
+        </div>
+
         <!-- Bảng Tuần Xem Chi Tiết (Chế độ chỉ xem) -->
         <div class="rounded-2xl border border-slate-200 overflow-hidden">
           <div class="overflow-x-auto custom-scrollbar">
@@ -16124,7 +16141,7 @@ function handleGetAllGdtcData() {
                   </span>
                 ` : ''}
               </div>
-              <div class="text-[10px] font-mono font-normal text-slate-400 mt-0.5">${normalizeUsername(t.taiKhoan)} • ĐM: ${getQuotaShortLabel(stats.quota, semKey, stats.reduction)}t/t</div>
+              <div class="text-[10px] font-mono font-normal text-slate-400 mt-0.5">${normalizeUsername(t.taiKhoan)} • ĐM: ${getQuotaShortLabel(stats.quota, semKey, stats.reduction)}t/t${stats.reduction > 0 ? ` • <span class="text-amber-700 font-sans font-semibold">${escapeHtml(stats.reductionText)}</span>` : ''}</div>
             </td>
             <td class="py-2.5 px-2 text-center text-xs text-slate-600 font-medium whitespace-nowrap">${t.ngaySinh || '--'}</td>
             <td class="py-2.5 px-2 text-center text-xs font-semibold text-slate-700 min-w-[110px]">${stats.subject}</td>
@@ -16628,6 +16645,26 @@ function handleGetAllGdtcData() {
       if (quotaInput) {
         quotaInput.value = getQuotaShortLabel(tStore.quota, 'all', redSummaryInit.totalReduction) + ' tiết/tuần';
         quotaInput.disabled = true;
+      }
+
+      const knBadgesEl = document.getElementById('admin-modal-kiem-nhiem-badges');
+      const knTotalEl = document.getElementById('admin-modal-kiem-nhiem-total');
+      if (knBadgesEl) {
+        if (redSummaryInit.selectedIds && redSummaryInit.selectedIds.length > 0) {
+          knBadgesEl.innerHTML = redSummaryInit.selectedIds.map(id => {
+            const opt = KIEM_NHIEM_OPTIONS.find(o => o.id === id);
+            if (!opt) return `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-semibold border border-slate-200">${escapeHtml(id)}</span>`;
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-950 font-bold border border-emerald-300">${escapeHtml(opt.label)} <span class="px-1.5 py-0.2 rounded bg-emerald-600 text-white text-[10px] font-black">${escapeHtml(opt.badge)}</span></span>`;
+          }).join('');
+        } else {
+          knBadgesEl.innerHTML = `<span class="text-slate-500 italic">Chưa chọn nhiệm vụ kiêm nhiệm</span>`;
+        }
+      }
+      if (knTotalEl) {
+        knTotalEl.textContent = `Tổng giảm: ${redSummaryInit.totalReduction > 0 ? '-' + redSummaryInit.totalReduction : '0'} tiết/tuần`;
+        knTotalEl.className = redSummaryInit.totalReduction > 0
+          ? "font-black text-emerald-900 bg-emerald-100 px-2.5 py-0.5 rounded-lg border border-emerald-300 text-[11px]"
+          : "font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200 text-[11px]";
       }
 
       adminModalActiveSem = "hk1";
