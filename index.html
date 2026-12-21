@@ -1143,7 +1143,7 @@
                     class="py-3 px-3 w-28 min-w-[110px] bg-indigo-100/40 text-indigo-950 font-black text-center border-r border-slate-200">
                     <div class="flex flex-col items-center justify-center">
                       <span>Số tuần thực dạy</span>
-                      <span class="text-[10px] font-normal text-indigo-600">(Tự động tính)</span>
+                      <span class="text-[10px] font-normal text-indigo-600">(Tối đa 18 HK1 / 17 HK2)</span>
                     </div>
                   </th>
                   <th
@@ -20711,7 +20711,12 @@ function handleGetAllGdtcData() {
             existingRow.mucDo = mucDoText;
             existingRow.students = studentsArray;
             existingRow.monDay = sub;
-            existingRow.soTuan = calculatedClassWeeks;
+            const maxSemWeeks = sem === 'hk2' ? 17 : 18;
+            if (!existingRow.soTuanManual) {
+              existingRow.soTuan = Math.min(maxSemWeeks, calculatedClassWeeks);
+            } else {
+              existingRow.soTuan = Math.min(maxSemWeeks, Math.max(0, parseFloat(existingRow.soTuan) || 0));
+            }
             if (existingRow.tietTuan === undefined || existingRow.tietTuan === null) existingRow.tietTuan = 0;
             existingRow.tongTiet = (parseFloat(existingRow.tietTuan) || 0) * (parseFloat(existingRow.soTuan) || 0);
             existingRow.studentsCount = effectiveStudents.length;
@@ -20987,8 +20992,10 @@ function handleGetAllGdtcData() {
             <td class="py-2.5 px-2 text-center text-slate-400 italic align-middle">--</td>
           `;
         } else {
+          const maxSemWeeks = hoaNhapActiveSem === 'hk2' ? 17 : 18;
           const tietTuanVal = parseFloat(r.tietTuan) || 0;
-          const soTuanVal = parseFloat(r.soTuan) || 0;
+          const hasSoTuan = r.soTuan !== undefined && r.soTuan !== null && String(r.soTuan).trim() !== '';
+          const soTuanVal = Math.min(maxSemWeeks, Math.max(0, hasSoTuan ? (parseFloat(r.soTuan) || 0) : maxSemWeeks));
           const tongTiet = tietTuanVal * soTuanVal;
           r.tongTiet = tongTiet;
 
@@ -21052,10 +21059,12 @@ function handleGetAllGdtcData() {
                 oninput="handleHoaNhapRowChange('${hoaNhapActiveSem}', '${r.id}', 'tietTuan', this.value)"
                 class="w-20 mx-auto text-center px-2 py-1 ${isHnLocked ? 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed select-none' : 'bg-white border-indigo-200 text-indigo-950 focus:ring-2 focus:ring-indigo-500 shadow-2xs'} border rounded-lg font-black text-sm">
             </td>
-            <td class="py-2.5 px-3 text-center border-r border-slate-200 bg-slate-50/50 align-middle">
-              <span class="inline-block px-3 py-1 rounded-lg font-black text-indigo-950 bg-indigo-50/80 border border-indigo-200 text-sm shadow-2xs" title="Số tuần thực dạy tự động tính toán từ thời gian công nhận của học sinh">
-                ${soTuanVal || (hoaNhapActiveSem === 'hk2' ? 17 : 18)}
-              </span>
+            <td class="py-2 px-2 text-center border-r border-slate-200 bg-indigo-50/20 align-middle">
+              <input type="number" step="0.5" min="0" max="${maxSemWeeks}" value="${soTuanVal}" placeholder="${maxSemWeeks}"
+                ${isHnLocked ? 'disabled' : ''}
+                oninput="handleHoaNhapRowChange('${hoaNhapActiveSem}', '${r.id}', 'soTuan', this.value, this)"
+                title="Số tuần thực dạy (HK1 tối đa 18 tuần, HK2 tối đa 17 tuần)"
+                class="w-20 mx-auto text-center px-2 py-1 ${isHnLocked ? 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed select-none' : 'bg-white border-indigo-200 text-indigo-950 focus:ring-2 focus:ring-indigo-500 shadow-2xs'} border rounded-lg font-black text-sm">
             </td>
             <td class="py-2.5 px-3 text-center font-black text-purple-900 bg-purple-50/40 text-sm border-r border-slate-200 align-middle" id="hn-cell-total-${r.id}">
               ${formatNumber(tongTiet)} tiết
@@ -21171,7 +21180,7 @@ function handleGetAllGdtcData() {
       }
     }
 
-    function handleHoaNhapRowChange(sem, rowId, field, val) {
+    function handleHoaNhapRowChange(sem, rowId, field, val, inputEl) {
       if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) return;
       if (!hoaNhapDataStore[sem]) return;
       const row = hoaNhapDataStore[sem].find(r => r.id === rowId);
@@ -21180,7 +21189,16 @@ function handleGetAllGdtcData() {
       if (field === 'tietTuan') {
         row.tietTuan = parseFloat(val) || 0;
       } else if (field === 'soTuan') {
-        row.soTuan = parseFloat(val) || 0;
+        const maxWeeks = sem === 'hk2' ? 17 : 18;
+        let num = parseFloat(val);
+        if (isNaN(num) || num < 0) num = 0;
+        if (num > maxWeeks) {
+          num = maxWeeks;
+          if (inputEl) inputEl.value = maxWeeks;
+          showToast(`Số tuần thực dạy ${sem === 'hk2' ? 'Học kỳ 2' : 'Học kỳ 1'} không được vượt quá ${maxWeeks} tuần!`, "warning");
+        }
+        row.soTuan = num;
+        row.soTuanManual = true;
       } else if (field === 'monDay') {
         row.monDay = String(val).trim();
       }
