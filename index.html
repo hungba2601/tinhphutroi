@@ -21726,10 +21726,10 @@ function handleGetAllGdtcData() {
             <td class="py-1.5 px-1.5 border border-slate-300 text-left leading-tight text-[9.5px] align-middle break-words">
               ${details.disabilities.map((d, i) => `<div class="${i > 0 ? 'border-t border-slate-200 pt-0.5 mt-0.5' : ''}">${escapeHtml(d)}</div>`).join('')}
             </td>
-            <td class="py-1.5 px-0.5 border border-slate-300 text-center text-[9.5px] align-middle whitespace-nowrap">
+            <td class="py-1.5 px-0.5 border border-slate-300 text-center text-[9.5px] leading-tight align-middle break-words">
               ${details.levels.map((lvl, i) => `<div class="${i > 0 ? 'border-t border-slate-200 pt-0.5 mt-0.5' : ''}">${escapeHtml(lvl || 'Nhẹ')}</div>`).join('')}
             </td>
-            <td class="py-1.5 px-0.5 border border-slate-300 font-semibold align-middle whitespace-nowrap">${escapeHtml(r.monDay || 'Tin học')}</td>
+            <td class="py-1.5 px-1 border border-slate-300 font-semibold text-[9px] leading-tight align-middle break-words">${escapeHtml(r.monDay || 'Tin học')}</td>
             <td class="py-1.5 px-0.5 border border-slate-300 font-bold text-slate-800 align-middle">${formatNumber(tietTuan)}</td>
             <td class="py-1.5 px-0.5 border border-slate-300 align-middle">${sem === 'all' ? `HK1:${r.hk1Tuan || 18}<br>HK2:${r.hk2Tuan || 17}` : formatNumber(soTuan)}</td>
             <td class="py-1.5 px-0.5 border border-slate-300 font-black ${isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50' : 'text-slate-900 bg-slate-100'} align-middle">${isIncompleteYear ? '--' : formatNumber(tongTiet)}</td>
@@ -21818,12 +21818,12 @@ function handleGetAllGdtcData() {
           <thead>
             <tr class="bg-slate-100 font-bold text-slate-800 border-b border-slate-300">
               <th style="width: 4%;" class="py-1.5 px-0.5 border border-slate-300 text-center">STT</th>
-              <th style="width: 23%;" class="py-1.5 px-1.5 border border-slate-300 text-left">Học và tên học sinh</th>
+              <th style="width: 21%;" class="py-1.5 px-1.5 border border-slate-300 text-left">Học và tên học sinh</th>
               <th style="width: 6.5%;" class="py-1.5 px-0.5 border border-slate-300 text-center">Lớp</th>
-              <th style="width: 8.5%;" class="py-1.5 px-0.5 border border-slate-300 text-center">Năm sinh</th>
-              <th style="width: 22%;" class="py-1.5 px-1.5 border border-slate-300 text-left">Dạng khuyết tật</th>
-              <th style="width: 6.5%;" class="py-1.5 px-0.5 border border-slate-300 text-center">Mức độ</th>
-              <th style="width: 7.5%;" class="py-1.5 px-0.5 border border-slate-300 text-center">Môn dạy</th>
+              <th style="width: 8%;" class="py-1.5 px-0.5 border border-slate-300 text-center">Năm sinh</th>
+              <th style="width: 19%;" class="py-1.5 px-1.5 border border-slate-300 text-left">Dạng khuyết tật</th>
+              <th style="width: 7.5%;" class="py-1.5 px-0.5 border border-slate-300 text-center">Mức độ</th>
+              <th style="width: 12%;" class="py-1.5 px-0.5 border border-slate-300 text-center">Môn dạy</th>
               <th style="width: 7.5%;" class="py-1.5 px-0.5 border border-slate-300 text-center leading-tight">Số tiết /tuần</th>
               <th style="width: 6.5%;" class="py-1.5 px-0.5 border border-slate-300 text-center leading-tight">Số tuần</th>
               <th style="width: 8%;" class="py-1.5 px-0.5 border border-slate-300 text-center bg-slate-200/70 font-black leading-tight">Tổng số tiết</th>
