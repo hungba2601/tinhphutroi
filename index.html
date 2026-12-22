@@ -21483,6 +21483,7 @@ function handleGetAllGdtcData() {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể thêm lớp/học sinh mới!", "warning");
         return;
       }
+      pendingCustomHoaNhapStudents = null;
       const modal = document.getElementById('modal-add-hoanhap-row');
       if (!modal) return;
       const form = document.getElementById('form-add-hn-row');
@@ -21538,13 +21539,19 @@ function handleGetAllGdtcData() {
         return;
       }
 
+      const customStudents = Array.isArray(pendingCustomHoaNhapStudents) && pendingCustomHoaNhapStudents.length > 0
+        ? pendingCustomHoaNhapStudents
+        : null;
+
       hoaNhapDataStore[sem].push({
         id: 'hn_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
         lop: lop,
-        tenHs: tenHs,
-        namSinh: namSinh,
-        dangKhuyetTat: dangKhuyetTat,
-        mucDo: mucDo,
+        tenHs: customStudents ? customStudents.map(s => s.tenHs).join("\n") : tenHs,
+        namSinh: customStudents ? customStudents.map(s => s.namSinh || '--').join("\n") : namSinh,
+        dangKhuyetTat: customStudents ? customStudents.map(s => s.dangKhuyetTat || '--').join("\n") : dangKhuyetTat,
+        mucDo: customStudents ? customStudents.map(s => s.mucDo || 'Nhẹ').join("\n") : mucDo,
+        students: customStudents || undefined,
+        studentsCount: customStudents ? customStudents.length : 1,
         monDay: monDay,
         tietTuan: tietTuan,
         soTuan: soTuan,
@@ -21552,6 +21559,7 @@ function handleGetAllGdtcData() {
         tongTiet: tietTuan * soTuan,
         isCustomRow: true
       });
+      pendingCustomHoaNhapStudents = null;
 
       if (currentUser && currentUser.taiKhoan) {
         localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
@@ -23115,7 +23123,8 @@ function handleGetAllGdtcData() {
     let hoaNhapBranchStudentsLoadedUrl = '';
     let hoaNhapBranchStudentsSearchQuery = '';
     let hoaNhapBranchStudentsGradeFilter = 'all';
-    let hoaNhapBranchFilteredCache = [];
+    let hoaNhapBranchGroupedCache = [];
+    let pendingCustomHoaNhapStudents = null;
 
     function getSiblingCampusSchool() {
       if (!Array.isArray(hubSchoolsList) || hubSchoolsList.length === 0) return null;
@@ -23183,14 +23192,31 @@ function handleGetAllGdtcData() {
       renderHoaNhapTeacherBranchStudentsTable();
     }
 
-    function quickAddBranchStudentToDeclaration(filteredIdx) {
-      const s = hoaNhapBranchFilteredCache[filteredIdx];
-      if (!s) return;
+    function quickAddBranchStudentToDeclaration(groupIdx) {
+      const grp = hoaNhapBranchGroupedCache[groupIdx];
+      if (!grp || !Array.isArray(grp.students) || grp.students.length === 0) return;
       const sibling = getSiblingCampusSchool();
       const isBranch = sibling && /phân hiệu|phan hieu/i.test(sibling.tenTruong || '');
       const branchSuffix = isBranch ? 'Phân hiệu' : (sibling && /trụ sở/i.test(sibling.tenTruong || '') ? 'Trụ sở chính' : 'Cơ sở 2');
 
+      const sem = hoaNhapActiveSem === 'all' ? 'hk1' : hoaNhapActiveSem;
+      const maxWeeks = sem === 'hk2' ? 17 : 18;
+      const studentsArr = grp.students.map(s => {
+        const wInfo = calculateHoaNhapStudentWeeks(s.thoiGian, sem);
+        return {
+          tenHs: s.tenHs || '',
+          namSinh: s.namSinh || s.ngaySinh || '',
+          dangKhuyetTat: s.dangKhuyetTat || s.loaiHoaNhap || '',
+          mucDo: s.mucDo || 'Nhẹ',
+          thoiGian: s.thoiGian || '',
+          soTuan: wInfo.weeks,
+          startWeek: wInfo.startWeek
+        };
+      });
+
       openAddHoaNhapRowModal();
+      pendingCustomHoaNhapStudents = studentsArr;
+
       const lopEl = document.getElementById('add-hn-lop');
       const tenEl = document.getElementById('add-hn-ten-hs');
       const nsEl = document.getElementById('add-hn-nam-sinh');
@@ -23199,17 +23225,15 @@ function handleGetAllGdtcData() {
       const tgEl = document.getElementById('add-hn-thoi-gian');
       const tuanEl = document.getElementById('add-hn-so-tuan');
 
-      if (lopEl) lopEl.value = `${s.lop || ''} (${branchSuffix})`.trim();
-      if (tenEl) tenEl.value = s.tenHs || '';
-      if (nsEl) nsEl.value = s.namSinh || s.ngaySinh || '';
-      if (ktEl) ktEl.value = s.dangKhuyetTat || s.loaiHoaNhap || '';
-      if (mdEl && s.mucDo) mdEl.value = s.mucDo;
-      if (tgEl) tgEl.value = s.thoiGian || '';
+      if (lopEl) lopEl.value = `${grp.lop || ''} (${branchSuffix})`.trim();
+      if (tenEl) tenEl.value = studentsArr.map(s => s.tenHs).filter(Boolean).join(', ');
+      if (nsEl) nsEl.value = studentsArr.map(s => s.namSinh).filter(Boolean).join(', ');
+      if (ktEl) ktEl.value = Array.from(new Set(studentsArr.map(s => s.dangKhuyetTat).filter(Boolean))).join(', ');
+      if (mdEl && studentsArr[0] && studentsArr[0].mucDo) mdEl.value = studentsArr[0].mucDo;
+      if (tgEl) tgEl.value = Array.from(new Set(studentsArr.map(s => s.thoiGian).filter(Boolean))).join(', ');
       if (tuanEl) {
-        const sem = hoaNhapActiveSem === 'all' ? 'hk1' : hoaNhapActiveSem;
-        const maxWeeks = sem === 'hk2' ? 17 : 18;
-        const calc = calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks;
-        tuanEl.value = Math.min(maxWeeks, Math.max(0, calc));
+        const classWeeks = Math.max(...studentsArr.map(s => Number(s.soTuan) || 0));
+        tuanEl.value = Math.min(maxWeeks, Math.max(0, classWeeks > 0 ? classWeeks : maxWeeks));
       }
     }
 
@@ -23281,11 +23305,103 @@ function handleGetAllGdtcData() {
       if (badge && Array.isArray(hoaNhapBranchStudentsList)) {
         badge.textContent = hoaNhapBranchStudentsList.length;
       }
-      hoaNhapBranchFilteredCache = renderHoaNhapStudentsRowsIntoTbody(tbody, hoaNhapBranchStudentsList, {
-        searchQuery: hoaNhapBranchStudentsSearchQuery,
-        gradeFilter: hoaNhapBranchStudentsGradeFilter,
-        colSpan: 8,
-        includeAddBtn: true
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (!hoaNhapBranchStudentsList || hoaNhapBranchStudentsList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400 italic">Chưa có dữ liệu học sinh hòa nhập nào</td></tr>';
+        hoaNhapBranchGroupedCache = [];
+        return;
+      }
+
+      // Gom tất cả học sinh theo từng lớp trước khi lọc để luôn đủ 2-4 HS trong cùng 1 lớp
+      const classGroupsMap = new Map();
+      hoaNhapBranchStudentsList.forEach(s => {
+        if (!s) return;
+        const rawLop = String(s.lop || '').trim();
+        const key = normalizeClassName(rawLop) || rawLop;
+        if (!classGroupsMap.has(key)) {
+          classGroupsMap.set(key, { key, lop: rawLop || '--', students: [] });
+        }
+        classGroupsMap.get(key).students.push(s);
+      });
+
+      const groups = Array.from(classGroupsMap.values())
+        .sort((a, b) => compareSchoolClasses(a.lop, b.lop))
+        .filter(g => {
+          if (hoaNhapBranchStudentsGradeFilter !== "all") {
+            const lopClean = String(g.lop || '').trim().toUpperCase();
+            if (!lopClean.startsWith(hoaNhapBranchStudentsGradeFilter)) return false;
+          }
+          if (hoaNhapBranchStudentsSearchQuery) {
+            const q = hoaNhapBranchStudentsSearchQuery;
+            const matchLop = String(g.lop || '').toLowerCase().includes(q);
+            const matchStu = g.students.some(s =>
+              String(s.tenHs || '').toLowerCase().includes(q) ||
+              String(s.dangKhuyetTat || s.loaiHoaNhap || '').toLowerCase().includes(q)
+            );
+            if (!matchLop && !matchStu) return false;
+          }
+          return true;
+        });
+
+      if (groups.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400 italic">Không tìm thấy học sinh nào phù hợp với bộ lọc</td></tr>';
+        hoaNhapBranchGroupedCache = [];
+        return;
+      }
+
+      hoaNhapBranchGroupedCache = groups;
+      groups.forEach((g, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = idx % 2 === 0 ? "bg-white hover:bg-slate-50 transition" : "bg-slate-50/70 hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-3 text-center font-bold text-slate-500 align-middle">${idx + 1}</td>
+          <td class="py-2.5 px-4 align-middle">
+            <div class="space-y-1">
+              ${g.students.map((s, i) => `<div class="font-bold text-slate-900 ${i > 0 ? 'pt-1 border-t border-slate-100' : ''}">${escapeHtml(s.tenHs || '--')}</div>`).join('')}
+            </div>
+          </td>
+          <td class="py-3 px-3 text-center font-black text-indigo-950 align-middle">
+            <div>${escapeHtml(g.lop || '--')}</div>
+            ${g.students.length > 1 ? `<div class="text-[10px] font-bold text-amber-700 mt-0.5">(${g.students.length} HS)</div>` : ''}
+          </td>
+          <td class="py-2.5 px-3 text-center align-middle">
+            <div class="space-y-1">
+              ${g.students.map((s, i) => `<div class="text-slate-700 font-semibold ${i > 0 ? 'pt-1 border-t border-slate-100' : ''}">${escapeHtml(s.ngaySinh || s.namSinh || '--')}</div>`).join('')}
+            </div>
+          </td>
+          <td class="py-2.5 px-4 align-middle">
+            <div class="space-y-1">
+              ${g.students.map((s, i) => `<div class="text-slate-700 leading-snug ${i > 0 ? 'pt-1 border-t border-slate-100' : ''}">${escapeHtml(s.dangKhuyetTat || s.loaiHoaNhap || '--')}</div>`).join('')}
+            </div>
+          </td>
+          <td class="py-2.5 px-3 text-center align-middle">
+            <div class="space-y-1">
+              ${g.students.map((s, i) => `
+                <div class="${i > 0 ? 'pt-1 border-t border-slate-100' : ''}">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(s.mucDo || 'Nhẹ')}</span>
+                </div>
+              `).join('')}
+            </div>
+          </td>
+          <td class="py-2.5 px-3 text-center align-middle">
+            <div class="space-y-1">
+              ${g.students.map((s, i) => `
+                <div class="${i > 0 ? 'pt-1 border-t border-slate-100' : ''}">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${s.thoiGian ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-600'}">${s.thoiGian ? escapeHtml(s.thoiGian) : '<span class="text-slate-400 italic">Từ tuần 1</span>'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </td>
+          <td class="py-3 px-3 text-center align-middle">
+            <button type="button" onclick="quickAddBranchStudentToDeclaration(${idx})"
+              class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition active:scale-95 inline-flex items-center gap-1 shadow-2xs">
+              <i class="fa-solid fa-plus text-[10px]"></i>
+              <span>Thêm vào kê khai</span>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
       });
     }
 
