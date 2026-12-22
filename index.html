@@ -8853,24 +8853,17 @@ function handleGetAllGdtcData() {
         <div class="grid grid-cols-2 gap-3 bg-amber-50/70 p-3 rounded-2xl border border-amber-200">
           <div>
             <label class="block text-[11px] font-bold uppercase text-amber-900 mb-1" for="p1-wkn-from-week">Từ tuần</label>
-            <select id="p1-wkn-from-week" onchange="updateWeekKiemNhiemEarlierOption()"
+            <select id="p1-wkn-from-week"
               class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
             </select>
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-amber-900 mb-1" for="p1-wkn-to-week">Đến tuần</label>
-            <select id="p1-wkn-to-week" onchange="updateWeekKiemNhiemEarlierOption()"
+            <select id="p1-wkn-to-week"
               class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
             </select>
           </div>
         </div>
-
-        <label id="p1-wkn-zero-earlier-wrap"
-          class="hidden flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-50/60 border border-amber-200 text-xs font-semibold text-amber-950 cursor-pointer select-none">
-          <input type="checkbox" id="p1-wkn-zero-earlier"
-            class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-amber-300 shrink-0">
-          <span id="p1-wkn-zero-earlier-label">Đặt các tuần trước đó về Không kiêm nhiệm (0t)</span>
-        </label>
 
         <div>
           <div class="flex items-center justify-between mb-2">
@@ -18615,36 +18608,7 @@ function handleGetAllGdtcData() {
       const startInfo = startWeek ? getWeekReductionSummary(dataStore, semObj.id, startWeek.id) : getStoreReductionSummary(dataStore);
       weekKiemNhiemSelectedIds = [...(startInfo.selectedIds || [])];
       renderWeekKiemNhiemOptions();
-      updateWeekKiemNhiemEarlierOption();
       modal.classList.remove('hidden');
-    }
-
-    function updateWeekKiemNhiemEarlierOption() {
-      const wrap = document.getElementById('p1-wkn-zero-earlier-wrap');
-      const chk = document.getElementById('p1-wkn-zero-earlier');
-      const lbl = document.getElementById('p1-wkn-zero-earlier-label');
-      if (!wrap || !chk || !lbl) return;
-
-      const semObj = SEMESTER_CONFIG[activeSemesterId];
-      const fromWk = parseInt(document.getElementById('p1-wkn-from-week')?.value || '1', 10);
-      const toWk = parseInt(document.getElementById('p1-wkn-to-week')?.value || '1', 10);
-      const start = Math.min(fromWk, toWk);
-
-      if (!semObj || start <= 1) {
-        wrap.classList.add('hidden');
-        chk.checked = false;
-        return;
-      }
-
-      wrap.classList.remove('hidden');
-      lbl.textContent = `Đặt các tuần trước đó (Tuần 1–${start - 1}) về Không kiêm nhiệm (0t)`;
-
-      const hasEarlierCustom = semObj.weeks.slice(0, start - 1).some(w => {
-        const row = dataStore[semObj.id] && dataStore[semObj.id][w.id];
-        return row && Array.isArray(row.kiemNhiem);
-      });
-      const hasGlobalKm = Array.isArray(dataStore.kiemNhiem) && dataStore.kiemNhiem.length > 0;
-      chk.checked = !hasEarlierCustom && hasGlobalKm;
     }
 
     function closeWeekKiemNhiemModal() {
@@ -18708,18 +18672,7 @@ function handleGetAllGdtcData() {
       const toWk = parseInt(document.getElementById('p1-wkn-to-week')?.value || String(semObj.weeks.length), 10);
       const start = Math.min(fromWk, toWk);
       const end = Math.max(fromWk, toWk);
-      const zeroEarlier = !!(start > 1 && document.getElementById('p1-wkn-zero-earlier')?.checked);
       if (!dataStore[semObj.id]) dataStore[semObj.id] = {};
-      if (zeroEarlier) {
-        for (let idx = 0; idx < start - 1; idx++) {
-          const w = semObj.weeks[idx];
-          if (!w) continue;
-          if (!dataStore[semObj.id][w.id]) {
-            dataStore[semObj.id][w.id] = { assigned: 0, tinhDu: 0, leave: 0, ts10: 0, phuDao: 0, bdhsg: 0, shcm: 0, khac: 0 };
-          }
-          dataStore[semObj.id][w.id].kiemNhiem = [];
-        }
-      }
       for (let idx = start - 1; idx < end; idx++) {
         const w = semObj.weeks[idx];
         if (!w) continue;
@@ -19261,8 +19214,8 @@ function handleGetAllGdtcData() {
         }
       }
       const setElText = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
-      setElText('foot-base-quota', String(baseQuota));
-      setElText('foot-reduction', totalReduction > 0 ? `-${formatNumber(totalReduction)}` : '0');
+      setElText('foot-base-quota', '--');
+      setElText('foot-reduction', '--');
       setElText('foot-quota', formatNumber(totalQuotaSem));
       setElText('foot-t1', formatNumber(totalAssigned));
       setElText('foot-tinhdu', formatNumber(totalTinhDu));
