@@ -10286,6 +10286,31 @@ function handleGetAllGdtcData() {
         res.isCustom = true;
         return res;
       }
+      const semRanges = (parsedStore && parsedStore.kiemNhiemRanges && parsedStore.kiemNhiemRanges[semId])
+        ? parsedStore.kiemNhiemRanges[semId]
+        : null;
+      if (semRanges && typeof semRanges === 'object' && Object.keys(semRanges).length > 0) {
+        const semObj = SEMESTER_CONFIG[semId];
+        const totalSemWeeks = (semObj && Array.isArray(semObj.weeks)) ? semObj.weeks.length : 18;
+        let wkIdx = (semObj && Array.isArray(semObj.weeks)) ? semObj.weeks.findIndex(w => w.id === weekId) + 1 : 0;
+        if (wkIdx <= 0) {
+          const m = String(weekId || '').match(/_(\d+)$/);
+          wkIdx = m ? Number(m[1]) : 1;
+        }
+        const activeIds = [];
+        let hasPartialRange = false;
+        Object.keys(semRanges).forEach(optId => {
+          const rng = semRanges[optId];
+          if (!rng || typeof rng !== 'object') return;
+          const fromWk = Number(rng.from || 1);
+          const toWk = Number(rng.to || totalSemWeeks);
+          if (fromWk > 1 || toWk < totalSemWeeks) hasPartialRange = true;
+          if (wkIdx >= fromWk && wkIdx <= toWk) activeIds.push(optId);
+        });
+        const res = getKiemNhiemSummaryFromIds(activeIds.slice(0, 2), capHocOverride);
+        res.isCustom = hasPartialRange;
+        return res;
+      }
       const def = getStoreReductionSummary(parsedStore, capHocOverride);
       def.isCustom = false;
       return def;
@@ -10293,12 +10318,14 @@ function handleGetAllGdtcData() {
 
     function getSemesterReductionTimelineText(parsedStore, semId, capHocOverride = null) {
       const semObj = SEMESTER_CONFIG[semId];
-      if (!semObj || !Array.isArray(semObj.weeks) || !parsedStore || !parsedStore[semId]) return "";
-      const hasAnyCustom = semObj.weeks.some(w => {
+      if (!semObj || !Array.isArray(semObj.weeks) || !parsedStore) return "";
+      const semRanges = (parsedStore.kiemNhiemRanges && parsedStore.kiemNhiemRanges[semId]) ? parsedStore.kiemNhiemRanges[semId] : null;
+      const hasRowCustom = !!(parsedStore[semId] && semObj.weeks.some(w => {
         const row = parsedStore[semId][w.id];
         return row && Array.isArray(row.kiemNhiem);
-      });
-      if (!hasAnyCustom) return "";
+      }));
+      const hasRangeCustom = !!(semRanges && Object.values(semRanges).some(r => r && (Number(r.from || 1) > 1 || Number(r.to || semObj.weeks.length) < semObj.weeks.length)));
+      if (!hasRowCustom && !hasRangeCustom) return "";
 
       const segments = [];
       semObj.weeks.forEach((w, idx) => {
@@ -11250,6 +11277,7 @@ function handleGetAllGdtcData() {
       targetStore.tt99Version = parsed.tt99Version || 99;
       targetStore.quota = getEffectiveSchoolBaseQuota(parsed.quota);
       targetStore.kiemNhiem = Array.isArray(parsed.kiemNhiem) ? parsed.kiemNhiem.slice(0, 2) : [];
+      targetStore.kiemNhiemRanges = (parsed.kiemNhiemRanges && typeof parsed.kiemNhiemRanges === 'object') ? JSON.parse(JSON.stringify(parsed.kiemNhiemRanges)) : {};
       targetStore.doiTuongKhac = !!parsed.doiTuongKhac;
 
       if (parsed.hk1 && typeof parsed.hk1 === 'object') {
@@ -16852,6 +16880,7 @@ function handleGetAllGdtcData() {
             tStore.tt99Version = parsed.tt99Version || 99;
             tStore.quota = getEffectiveSchoolBaseQuota(parsed.quota);
             tStore.kiemNhiem = Array.isArray(parsed.kiemNhiem) ? parsed.kiemNhiem.slice(0, 2) : [];
+            tStore.kiemNhiemRanges = (parsed.kiemNhiemRanges && typeof parsed.kiemNhiemRanges === 'object') ? JSON.parse(JSON.stringify(parsed.kiemNhiemRanges)) : {};
             tStore.doiTuongKhac = !!parsed.doiTuongKhac;
             if (parsed.hk1) tStore.hk1 = Object.assign(tStore.hk1, parsed.hk1);
             if (parsed.hk2) tStore.hk2 = Object.assign(tStore.hk2, parsed.hk2);
@@ -18510,17 +18539,52 @@ function handleGetAllGdtcData() {
       updateTeacherDeclarationNotice();
     }
 
+    function getActiveKiemNhiemMapForSem(semId) {
+      const semObj = SEMESTER_CONFIG[semId];
+      const maxWk = (semObj && Array.isArray(semObj.weeks)) ? semObj.weeks.length : 18;
+      if (!dataStore.kiemNhiemRanges || typeof dataStore.kiemNhiemRanges !== 'object') {
+        dataStore.kiemNhiemRanges = {};
+      }
+      if (!dataStore.kiemNhiemRanges[semId] || typeof dataStore.kiemNhiemRanges[semId] !== 'object') {
+        const initMap = {};
+        if (Array.isArray(dataStore.kiemNhiem)) {
+          dataStore.kiemNhiem.slice(0, 2).forEach(id => {
+            initMap[id] = { from: 1, to: maxWk };
+          });
+        }
+        dataStore.kiemNhiemRanges[semId] = initMap;
+      }
+      return dataStore.kiemNhiemRanges[semId];
+    }
+
+    function countMaxDutiesPerWeekInMap(semId, rangeMap) {
+      const semObj = SEMESTER_CONFIG[semId];
+      const maxWk = (semObj && Array.isArray(semObj.weeks)) ? semObj.weeks.length : 18;
+      let maxCount = 0;
+      for (let w = 1; w <= maxWk; w++) {
+        let c = 0;
+        Object.values(rangeMap).forEach(rng => {
+          if (rng && w >= Number(rng.from || 1) && w <= Number(rng.to || maxWk)) c++;
+        });
+        if (c > maxCount) maxCount = c;
+      }
+      return maxCount;
+    }
+
     function renderKiemNhiemPanel(isLocked) {
       const grid = document.getElementById('p1-kiem-nhiem-grid');
       const badgeCount = document.getElementById('p1-kiem-nhiem-count-badge');
-
-      if (!Array.isArray(dataStore.kiemNhiem)) dataStore.kiemNhiem = [];
-      const selected = dataStore.kiemNhiem.slice(0, 2);
-      const count = selected.length;
+      const semObj = SEMESTER_CONFIG[activeSemesterId];
+      const maxWk = (semObj && Array.isArray(semObj.weeks)) ? semObj.weeks.length : 18;
+      const semMap = getActiveKiemNhiemMapForSem(activeSemesterId);
+      const selectedIds = Object.keys(semMap);
+      const maxWeeklyCount = countMaxDutiesPerWeekInMap(activeSemesterId, semMap);
 
       if (badgeCount) {
-        badgeCount.textContent = `Đã chọn: ${count}/2 nhiệm vụ tối đa`;
-        badgeCount.className = count >= 2
+        badgeCount.textContent = selectedIds.length > 0
+          ? `Đã chọn: ${selectedIds.length} mục (tối đa 2/tuần)`
+          : `Đã chọn: 0/2 nhiệm vụ tối đa`;
+        badgeCount.className = maxWeeklyCount >= 2
           ? "px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300"
           : "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
       }
@@ -18533,44 +18597,141 @@ function handleGetAllGdtcData() {
       }
 
       if (grid) {
+        const weekOpts = (selVal) => Array.from({ length: maxWk }, (_, i) => {
+          const n = i + 1;
+          return `<option value="${n}" ${n === selVal ? 'selected' : ''}>T${n}</option>`;
+        }).join('');
+
         grid.innerHTML = KIEM_NHIEM_OPTIONS.map(opt => {
-          const isChecked = selected.includes(opt.id);
-          const isMaxDisabled = (!isChecked && count >= 2) || isLocked;
+          const rng = semMap[opt.id];
+          const isChecked = !!rng;
+          const isDisabled = isLocked;
+          const fromVal = rng ? Math.max(1, Math.min(maxWk, Number(rng.from || 1))) : 1;
+          const toVal = rng ? Math.max(1, Math.min(maxWk, Number(rng.to || maxWk))) : maxWk;
+
           return `
-            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition select-none ${isChecked
-              ? 'bg-emerald-50/90 border-emerald-400 text-emerald-950 font-bold shadow-2xs'
-              : (isMaxDisabled ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-70' : 'bg-white border-slate-200 hover:border-emerald-300 hover:bg-slate-50 text-slate-700 cursor-pointer')
+            <div class="rounded-xl border transition select-none ${isChecked
+              ? 'bg-emerald-50/90 border-emerald-400 text-emerald-950 shadow-2xs'
+              : (isDisabled ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-70' : 'bg-white border-slate-200 hover:border-emerald-300 hover:bg-slate-50 text-slate-700')
             }">
-              <span class="flex items-center gap-2 min-w-0">
-                <input type="checkbox" value="${opt.id}" ${isChecked ? 'checked' : ''} ${isMaxDisabled ? 'disabled' : ''}
-                  onchange="handleKiemNhiemToggle('${opt.id}', this.checked)"
-                  class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 shrink-0">
-                <span class="text-xs truncate">${escapeHtml(opt.label)}</span>
-              </span>
-              <span class="px-1.5 py-0.5 rounded-md text-[10.5px] font-black shrink-0 ${isChecked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">
-                ${opt.badge}
-              </span>
-            </label>
+              <label class="flex items-center justify-between gap-2 px-3 py-2 ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}">
+                <span class="flex items-center gap-2 min-w-0">
+                  <input type="checkbox" value="${opt.id}" ${isChecked ? 'checked' : ''} ${isDisabled ? 'disabled' : ''}
+                    onchange="handleKiemNhiemToggle('${opt.id}', this.checked)"
+                    class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 shrink-0">
+                  <span class="text-xs truncate ${isChecked ? 'font-bold' : ''}">${escapeHtml(opt.label)}</span>
+                </span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10.5px] font-black shrink-0 ${isChecked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                  ${opt.badge}
+                </span>
+              </label>
+              ${isChecked ? `
+                <div class="px-3 pb-2 pt-1 border-t border-emerald-200/70 flex items-center justify-between gap-1.5 text-[11px] bg-emerald-100/40 rounded-b-xl">
+                  <span class="font-bold text-emerald-800 shrink-0">Áp dụng:</span>
+                  <div class="flex items-center gap-1">
+                    <select ${isDisabled ? 'disabled' : ''} onchange="handleKiemNhiemRangeChange('${opt.id}', 'from', this.value)"
+                      class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded-md font-bold text-emerald-950 text-[11px] outline-none focus:ring-1 focus:ring-emerald-500">
+                      ${weekOpts(fromVal)}
+                    </select>
+                    <span class="text-emerald-700 font-bold">→</span>
+                    <select ${isDisabled ? 'disabled' : ''} onchange="handleKiemNhiemRangeChange('${opt.id}', 'to', this.value)"
+                      class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded-md font-bold text-emerald-950 text-[11px] outline-none focus:ring-1 focus:ring-emerald-500">
+                      ${weekOpts(toVal)}
+                    </select>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
           `;
         }).join('');
       }
     }
 
+    function clearPerWeekExplicitKiemNhiem(semId) {
+      const semObj = SEMESTER_CONFIG[semId];
+      if (!semObj || !dataStore[semId]) return;
+      semObj.weeks.forEach(w => {
+        if (dataStore[semId][w.id] && Array.isArray(dataStore[semId][w.id].kiemNhiem)) {
+          delete dataStore[semId][w.id].kiemNhiem;
+        }
+      });
+    }
+
     function handleKiemNhiemToggle(optId, checked) {
       if (isSemesterLocked(activeSemesterId)) return;
-      if (!Array.isArray(dataStore.kiemNhiem)) dataStore.kiemNhiem = [];
+      const semObj = SEMESTER_CONFIG[activeSemesterId];
+      const maxWk = (semObj && Array.isArray(semObj.weeks)) ? semObj.weeks.length : 18;
+      const semMap = getActiveKiemNhiemMapForSem(activeSemesterId);
+
       if (checked) {
-        if (!dataStore.kiemNhiem.includes(optId)) {
-          if (dataStore.kiemNhiem.length >= 2) {
-            showToast("Theo Điều 10, 11 TT 99/2026: chỉ được chọn tối đa 2 nhiệm vụ kiêm nhiệm!", "warning");
-            renderKiemNhiemPanel(false);
-            return;
+        if (!semMap[optId]) {
+          // Tìm khoảng tuần chưa đủ 2 nhiệm vụ để mặc định (VD: nếu T1-3 đã đủ 2, tự gợi ý T4-18)
+          let defaultFrom = 1;
+          const testFull = Object.assign({}, semMap, { [optId]: { from: 1, to: maxWk } });
+          if (countMaxDutiesPerWeekInMap(activeSemesterId, testFull) > 2) {
+            // Nếu thêm cả kỳ bị > 2 ở vài tuần, tìm tuần đầu tiên có < 2 nhiệm vụ
+            let foundFree = false;
+            for (let w = 1; w <= maxWk; w++) {
+              let c = 0;
+              Object.values(semMap).forEach(r => { if (r && w >= r.from && w <= r.to) c++; });
+              if (c < 2) { defaultFrom = w; foundFree = true; break; }
+            }
+            if (!foundFree) {
+              showToast("Theo Điều 10, 11 TT 99/2026: mỗi tuần chỉ được tối đa 2 nhiệm vụ kiêm nhiệm!", "warning");
+              renderKiemNhiemPanel(false);
+              return;
+            }
           }
-          dataStore.kiemNhiem.push(optId);
+          semMap[optId] = { from: defaultFrom, to: maxWk };
+          if (countMaxDutiesPerWeekInMap(activeSemesterId, semMap) > 2) {
+            // Co lại 'to' đến tuần cuối cùng còn hợp lệ
+            let validTo = defaultFrom;
+            for (let w = defaultFrom; w <= maxWk; w++) {
+              let c = 0;
+              Object.values(semMap).forEach((r, idx) => {
+                if (r && w >= r.from && w <= r.to) c++;
+              });
+              if (c <= 2) validTo = w; else break;
+            }
+            semMap[optId].to = validTo;
+          }
         }
       } else {
-        dataStore.kiemNhiem = dataStore.kiemNhiem.filter(id => id !== optId);
+        delete semMap[optId];
       }
+
+      dataStore.kiemNhiem = Object.keys(semMap).slice(0, 2);
+      clearPerWeekExplicitKiemNhiem(activeSemesterId);
+      dataStore.tt99Version = 99;
+      renderCurrentSemesterTable();
+      triggerAutoSave();
+    }
+
+    function handleKiemNhiemRangeChange(optId, bound, val) {
+      if (isSemesterLocked(activeSemesterId)) return;
+      const semObj = SEMESTER_CONFIG[activeSemesterId];
+      const maxWk = (semObj && Array.isArray(semObj.weeks)) ? semObj.weeks.length : 18;
+      const semMap = getActiveKiemNhiemMapForSem(activeSemesterId);
+      if (!semMap[optId]) semMap[optId] = { from: 1, to: maxWk };
+
+      const prev = { ...semMap[optId] };
+      const num = Math.max(1, Math.min(maxWk, parseInt(val, 10) || 1));
+      if (bound === 'from') semMap[optId].from = num;
+      else semMap[optId].to = num;
+      if (semMap[optId].from > semMap[optId].to) {
+        const tmp = semMap[optId].from;
+        semMap[optId].from = semMap[optId].to;
+        semMap[optId].to = tmp;
+      }
+
+      if (countMaxDutiesPerWeekInMap(activeSemesterId, semMap) > 2) {
+        semMap[optId] = prev;
+        showToast("Trong cùng 1 tuần chỉ được kiêm nhiệm tối đa 2 nhiệm vụ theo TT 99!", "warning");
+        renderKiemNhiemPanel(false);
+        return;
+      }
+
+      clearPerWeekExplicitKiemNhiem(activeSemesterId);
       dataStore.tt99Version = 99;
       renderCurrentSemesterTable();
       triggerAutoSave();
@@ -18995,6 +19156,8 @@ function handleGetAllGdtcData() {
       let totalActual = 0;
       let totalOvertimeNet = 0;
       let totalOvertimePositive = 0;
+      let totalBaseQuotaSem = 0;
+      let totalReductionSem = 0;
       let totalQuotaSem = 0;
       let overCapWeeksCount = 0;
 
@@ -19024,10 +19187,14 @@ function handleGetAllGdtcData() {
         const weekRed = getWeekReductionSummary(dataStore, semObj.id, w.id);
         const rowWeekActualQuota = Math.max(0, weekBaseQuota - weekRed.totalReduction);
         const weekAppliedQuota = (isBackupUnused || !flags.hasAny) ? 0 : rowWeekActualQuota;
+        const weekAppliedBase = (isBackupUnused || !flags.hasAny) ? 0 : weekBaseQuota;
+        const weekAppliedRed = (isBackupUnused || !flags.hasAny) ? 0 : Math.min(weekBaseQuota, weekRed.totalReduction);
         const overtime = flags.hasAny ? (actualTeach - rowWeekActualQuota) : 0;
         const isOverCap = flags.hasAny && overtime > maxOvertimeCap;
         if (isOverCap) overCapWeeksCount++;
 
+        totalBaseQuotaSem += weekAppliedBase;
+        totalReductionSem += weekAppliedRed;
         totalQuotaSem += weekAppliedQuota;
         totalAssigned += assignedVal;
         totalTinhDu += tinhDuVal;
@@ -19214,8 +19381,8 @@ function handleGetAllGdtcData() {
         }
       }
       const setElText = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
-      setElText('foot-base-quota', '--');
-      setElText('foot-reduction', '--');
+      setElText('foot-base-quota', formatNumber(totalBaseQuotaSem));
+      setElText('foot-reduction', totalReductionSem > 0 ? `-${formatNumber(totalReductionSem)}` : '0');
       setElText('foot-quota', formatNumber(totalQuotaSem));
       setElText('foot-t1', formatNumber(totalAssigned));
       setElText('foot-tinhdu', formatNumber(totalTinhDu));
