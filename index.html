@@ -921,6 +921,14 @@
           <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-black"
             id="hn-badge-teacher-students-count">0</span>
         </button>
+
+        <button type="button" onclick="switchHoaNhapTeacherTab('branch-students')" id="btn-hn-teacher-tab-branch-students"
+          class="hidden flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <i class="fa-solid fa-code-branch text-amber-500"></i>
+          <span id="hn-branch-tab-label">3. HS Hòa Nhập (Phân hiệu)</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-black"
+            id="hn-badge-teacher-branch-students-count">0</span>
+        </button>
       </div>
 
       <!-- SUBTAB 1: KÊ KHAI TIẾT DẠY CỦA GIÁO VIÊN -->
@@ -1285,6 +1293,72 @@
                 </tr>
               </thead>
               <tbody id="hn-teacher-students-tbody" class="divide-y divide-slate-100">
+                <!-- Render từ JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 3: DANH SÁCH HỌC SINH HÒA NHẬP CỦA PHÂN HIỆU / TRỤ SỞ CÒN LẠI (DÀNH CHO GV DẠY 2 NƠI) -->
+      <div id="hn-teacher-subtab-branch-students" class="space-y-4 hidden">
+        <div
+          class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-amber-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2 flex-wrap">
+              <i class="fa-solid fa-code-branch text-amber-600"></i>
+              <span id="hn-branch-school-title">Danh Sách HS Hòa Nhập - Phân Hiệu</span>
+              <span
+                class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 uppercase">Tham
+                khảo &amp; Thêm dòng</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Dành cho giáo viên dạy cả 2 cơ sở: tra cứu danh sách học sinh hòa
+              nhập bên cơ sở còn lại và bấm <b>"+ Thêm vào kê khai"</b> để thêm dòng thủ công.</p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="relative min-w-[200px]">
+              <i
+                class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="hn-teacher-search-branch-students"
+                oninput="handleHoaNhapBranchStudentSearch(this.value)" placeholder="Tìm tên học sinh, lớp..."
+                class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition">
+            </div>
+
+            <select id="hn-teacher-filter-branch-grade" onchange="handleHoaNhapBranchGradeFilter(this.value)"
+              class="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition">
+              <option value="all">Tất cả khối</option>
+              <option value="6">Khối 6</option>
+              <option value="7">Khối 7</option>
+              <option value="8">Khối 8</option>
+              <option value="9">Khối 9</option>
+            </select>
+
+            <button type="button" onclick="loadHoaNhapBranchStudentsFromCloud(false)"
+              class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-xl text-xs transition flex items-center gap-1.5 border border-amber-200 active:scale-95"
+              title="Tải lại danh sách HS hòa nhập từ phân hiệu còn lại">
+              <i class="fa-solid fa-rotate"></i>
+              <span>Tải lại</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-amber-50/70 border-b border-slate-200 text-slate-700 font-bold text-center">
+                  <th class="py-3 px-3 w-12 text-center">STT</th>
+                  <th class="py-3 px-4 text-left min-w-[200px]">Họ và tên học sinh</th>
+                  <th class="py-3 px-3 text-center w-24">Lớp</th>
+                  <th class="py-3 px-3 text-center w-32">Ngày sinh</th>
+                  <th class="py-3 px-4 text-left min-w-[200px]">Dạng khuyết tật</th>
+                  <th class="py-3 px-3 text-center w-28">Mức độ</th>
+                  <th class="py-3 px-3 text-center w-32">Thời gian (Tuần)</th>
+                  <th class="py-3 px-3 text-center w-36">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="hn-teacher-branch-students-tbody" class="divide-y divide-slate-100">
                 <!-- Render từ JS -->
               </tbody>
             </table>
@@ -11665,6 +11739,7 @@ function handleGetAllGdtcData() {
         const hnPortal = document.getElementById('hoanhap-portal');
         if (hnPortal) hnPortal.classList.remove('hidden');
         renderAdminUnitSwitcher();
+        if (typeof updateHoaNhapBranchTabVisibility === 'function') updateHoaNhapBranchTabVisibility();
         await initHoaNhapModule();
       } else if (moduleNum === 3) {
         // Phân hệ 3: Kê Khai Tiết Dạy Thực Hành Thể Dục (GDTC)
@@ -23000,8 +23075,19 @@ function handleGetAllGdtcData() {
           : 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100';
       }
 
+      const btnBranchStudents = document.getElementById('btn-hn-teacher-tab-branch-students');
+      const secBranchStudents = document.getElementById('hn-teacher-subtab-branch-students');
+
+      if (btnBranchStudents) {
+        const isHidden = btnBranchStudents.classList.contains('hidden');
+        btnBranchStudents.className = (tab === 'branch-students'
+          ? 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-amber-600 text-white shadow-md shadow-amber-600/20'
+          : 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-amber-50') + (isHidden ? ' hidden' : '');
+      }
+
       if (secDeclaration) secDeclaration.classList.toggle('hidden', tab !== 'declaration');
       if (secStudents) secStudents.classList.toggle('hidden', tab !== 'students');
+      if (secBranchStudents) secBranchStudents.classList.toggle('hidden', tab !== 'branch-students');
 
       // Nút mở quản trị cho Admin/BGH nếu đang ở chế độ xem sổ cá nhân
       const btnAdminStudents = document.getElementById('btn-hn-teacher-switch-to-admin-students');
@@ -23015,44 +23101,133 @@ function handleGetAllGdtcData() {
 
       if (tab === 'students') {
         renderHoaNhapTeacherStudentsTable();
+      } else if (tab === 'branch-students') {
+        renderHoaNhapTeacherBranchStudentsTable();
+        if (!hoaNhapBranchStudentsList || hoaNhapBranchStudentsLoadedUrl !== (getSiblingCampusSchool()?.url || '')) {
+          loadHoaNhapBranchStudentsFromCloud(true);
+        }
       } else {
         renderHoaNhapTeacherTable();
       }
     }
 
-    function handleHoaNhapTeacherStudentSearch(val) {
-      hoaNhapTeacherStudentsSearchQuery = (val || "").trim().toLowerCase();
-      renderHoaNhapTeacherStudentsTable();
+    let hoaNhapBranchStudentsList = [];
+    let hoaNhapBranchStudentsLoadedUrl = '';
+    let hoaNhapBranchStudentsSearchQuery = '';
+    let hoaNhapBranchStudentsGradeFilter = 'all';
+    let hoaNhapBranchFilteredCache = [];
+
+    function getSiblingCampusSchool() {
+      if (!Array.isArray(hubSchoolsList) || hubSchoolsList.length === 0) return null;
+      const activeUrl = typeof getActiveBackendUrl === 'function' ? getActiveBackendUrl() : '';
+      const activeName = typeof getCurrentSchoolName === 'function' ? getCurrentSchoolName() : '';
+      const stripCampusSuffix = (name) => String(name || '')
+        .toLowerCase()
+        .replace(/\(\s*(trụ sở chính|tru so chinh|phân hiệu|phan hieu|cơ sở \d+|co so \d+|cs\s*\d+)\s*\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const baseActive = stripCampusSuffix(activeName);
+      if (!baseActive) return null;
+      return hubSchoolsList.find(s => s && s.url && s.url !== activeUrl && stripCampusSuffix(s.tenTruong) === baseActive) || null;
     }
 
-    function handleHoaNhapTeacherGradeFilter(val) {
-      hoaNhapTeacherStudentsGradeFilter = val || "all";
-      renderHoaNhapTeacherStudentsTable();
-    }
-
-    function renderHoaNhapTeacherStudentsTable() {
-      const tbody = document.getElementById('hn-teacher-students-tbody');
-      if (!tbody) return;
-      tbody.innerHTML = "";
-
-      const badgeTeacherHs = document.getElementById('hn-badge-teacher-students-count');
-      if (badgeTeacherHs && Array.isArray(hoaNhapStudentsList)) {
-        badgeTeacherHs.textContent = hoaNhapStudentsList.length;
-      }
-
-      if (!hoaNhapStudentsList || hoaNhapStudentsList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 italic">Chưa có dữ liệu học sinh hòa nhập nào</td></tr>';
+    function updateHoaNhapBranchTabVisibility() {
+      const btnBranch = document.getElementById('btn-hn-teacher-tab-branch-students');
+      const labelEl = document.getElementById('hn-branch-tab-label');
+      const titleEl = document.getElementById('hn-branch-school-title');
+      if (!btnBranch) return;
+      const sibling = getSiblingCampusSchool();
+      if (!sibling) {
+        btnBranch.classList.add('hidden');
+        if (hoaNhapTeacherActiveSubTab === 'branch-students') {
+          switchHoaNhapTeacherTab('declaration');
+        }
         return;
       }
+      const isBranch = /phân hiệu|phan hieu/i.test(sibling.tenTruong || '');
+      const shortTag = isBranch ? 'Phân hiệu' : (/trụ sở/i.test(sibling.tenTruong || '') ? 'Trụ sở chính' : (sibling.tenTruong || 'Cơ sở khác'));
+      if (labelEl) labelEl.textContent = `3. HS Hòa Nhập (${shortTag})`;
+      if (titleEl) titleEl.textContent = `Danh Sách HS Hòa Nhập - ${sibling.tenTruong || shortTag}`;
+      btnBranch.classList.remove('hidden');
+      if (hoaNhapBranchStudentsLoadedUrl !== sibling.url) {
+        loadHoaNhapBranchStudentsFromCloud(true);
+      }
+    }
 
-      let filtered = hoaNhapStudentsList.filter(s => {
-        if (!s) return false;
-        if (hoaNhapTeacherStudentsGradeFilter !== "all") {
-          const lopClean = String(s.lop || '').trim().toUpperCase();
-          if (!lopClean.startsWith(hoaNhapTeacherStudentsGradeFilter)) return false;
+    async function loadHoaNhapBranchStudentsFromCloud(silent = false) {
+      const sibling = getSiblingCampusSchool();
+      if (!sibling || !sibling.url) return;
+      if (!silent) showToast(`Đang tải danh sách HS hòa nhập từ ${sibling.tenTruong || 'cơ sở còn lại'}...`, "info");
+      try {
+        const res = await callGasBackend({ action: "getHoaNhapStudents" }, sibling.url);
+        if (res && res.success && Array.isArray(res.list)) {
+          hoaNhapBranchStudentsList = res.list;
+          hoaNhapBranchStudentsLoadedUrl = sibling.url;
+          const badge = document.getElementById('hn-badge-teacher-branch-students-count');
+          if (badge) badge.textContent = res.list.length;
+          renderHoaNhapTeacherBranchStudentsTable();
+          if (!silent) showToast(`Đã tải ${res.list.length} học sinh từ ${sibling.tenTruong || 'cơ sở còn lại'}!`, "success");
         }
-        if (hoaNhapTeacherStudentsSearchQuery) {
-          const q = hoaNhapTeacherStudentsSearchQuery;
+      } catch (e) {
+        if (!silent) showToast("Không thể tải danh sách HS từ cơ sở còn lại: " + e.message, "error");
+      }
+    }
+
+    function handleHoaNhapBranchStudentSearch(val) {
+      hoaNhapBranchStudentsSearchQuery = (val || "").trim().toLowerCase();
+      renderHoaNhapTeacherBranchStudentsTable();
+    }
+
+    function handleHoaNhapBranchGradeFilter(val) {
+      hoaNhapBranchStudentsGradeFilter = val || "all";
+      renderHoaNhapTeacherBranchStudentsTable();
+    }
+
+    function quickAddBranchStudentToDeclaration(filteredIdx) {
+      const s = hoaNhapBranchFilteredCache[filteredIdx];
+      if (!s) return;
+      const sibling = getSiblingCampusSchool();
+      const isBranch = sibling && /phân hiệu|phan hieu/i.test(sibling.tenTruong || '');
+      const branchSuffix = isBranch ? 'Phân hiệu' : (sibling && /trụ sở/i.test(sibling.tenTruong || '') ? 'Trụ sở chính' : 'Cơ sở 2');
+
+      openAddHoaNhapRowModal();
+      const lopEl = document.getElementById('add-hn-lop');
+      const tenEl = document.getElementById('add-hn-ten-hs');
+      const nsEl = document.getElementById('add-hn-nam-sinh');
+      const ktEl = document.getElementById('add-hn-dang-kt');
+      const mdEl = document.getElementById('add-hn-muc-do');
+      const tgEl = document.getElementById('add-hn-thoi-gian');
+      const tuanEl = document.getElementById('add-hn-so-tuan');
+
+      if (lopEl) lopEl.value = `${s.lop || ''} (${branchSuffix})`.trim();
+      if (tenEl) tenEl.value = s.tenHs || '';
+      if (nsEl) nsEl.value = s.namSinh || s.ngaySinh || '';
+      if (ktEl) ktEl.value = s.dangKhuyetTat || s.loaiHoaNhap || '';
+      if (mdEl && s.mucDo) mdEl.value = s.mucDo;
+      if (tgEl) tgEl.value = s.thoiGian || '';
+      if (tuanEl) {
+        const sem = hoaNhapActiveSem === 'all' ? 'hk1' : hoaNhapActiveSem;
+        const maxWeeks = sem === 'hk2' ? 17 : 18;
+        const calc = calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks;
+        tuanEl.value = Math.min(maxWeeks, Math.max(0, calc));
+      }
+    }
+
+    function renderHoaNhapStudentsRowsIntoTbody(tbody, list, { searchQuery, gradeFilter, colSpan, includeAddBtn }) {
+      if (!tbody) return [];
+      tbody.innerHTML = "";
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-8 text-center text-slate-400 italic">Chưa có dữ liệu học sinh hòa nhập nào</td></tr>`;
+        return [];
+      }
+      const filtered = list.filter(s => {
+        if (!s) return false;
+        if (gradeFilter !== "all") {
+          const lopClean = String(s.lop || '').trim().toUpperCase();
+          if (!lopClean.startsWith(gradeFilter)) return false;
+        }
+        if (searchQuery) {
+          const q = searchQuery;
           const ten = String(s.tenHs || '').toLowerCase();
           const lop = String(s.lop || '').toLowerCase();
           const dangKt = String(s.dangKhuyetTat || s.loaiHoaNhap || '').toLowerCase();
@@ -23060,19 +23235,15 @@ function handleGetAllGdtcData() {
         }
         return true;
       });
-
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 italic">Không tìm thấy học sinh nào phù hợp với bộ lọc</td></tr>';
-        return;
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-8 text-center text-slate-400 italic">Không tìm thấy học sinh nào phù hợp với bộ lọc</td></tr>`;
+        return [];
       }
-
       filtered.forEach((s, idx) => {
         const tr = document.createElement('tr');
         tr.className = idx % 2 === 0 ? "bg-white hover:bg-slate-50 transition" : "bg-slate-50/70 hover:bg-slate-50 transition";
-
         const thoiGianDisplay = s.thoiGian ? escapeHtml(s.thoiGian) : '<span class="text-slate-400 italic">Từ tuần 1</span>';
         const hasSpecificWeek = !!s.thoiGian;
-
         tr.innerHTML = `
           <td class="py-3 px-3 text-center font-bold text-slate-500">${idx + 1}</td>
           <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(s.tenHs || '--')}</td>
@@ -23089,8 +23260,56 @@ function handleGetAllGdtcData() {
               ${thoiGianDisplay}
             </span>
           </td>
+          ${includeAddBtn ? `
+            <td class="py-3 px-3 text-center">
+              <button type="button" onclick="quickAddBranchStudentToDeclaration(${idx})"
+                class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition active:scale-95 inline-flex items-center gap-1 shadow-2xs">
+                <i class="fa-solid fa-plus text-[10px]"></i>
+                <span>Thêm vào kê khai</span>
+              </button>
+            </td>
+          ` : ''}
         `;
         tbody.appendChild(tr);
+      });
+      return filtered;
+    }
+
+    function renderHoaNhapTeacherBranchStudentsTable() {
+      const tbody = document.getElementById('hn-teacher-branch-students-tbody');
+      const badge = document.getElementById('hn-badge-teacher-branch-students-count');
+      if (badge && Array.isArray(hoaNhapBranchStudentsList)) {
+        badge.textContent = hoaNhapBranchStudentsList.length;
+      }
+      hoaNhapBranchFilteredCache = renderHoaNhapStudentsRowsIntoTbody(tbody, hoaNhapBranchStudentsList, {
+        searchQuery: hoaNhapBranchStudentsSearchQuery,
+        gradeFilter: hoaNhapBranchStudentsGradeFilter,
+        colSpan: 8,
+        includeAddBtn: true
+      });
+    }
+
+    function handleHoaNhapTeacherStudentSearch(val) {
+      hoaNhapTeacherStudentsSearchQuery = (val || "").trim().toLowerCase();
+      renderHoaNhapTeacherStudentsTable();
+    }
+
+    function handleHoaNhapTeacherGradeFilter(val) {
+      hoaNhapTeacherStudentsGradeFilter = val || "all";
+      renderHoaNhapTeacherStudentsTable();
+    }
+
+    function renderHoaNhapTeacherStudentsTable() {
+      const tbody = document.getElementById('hn-teacher-students-tbody');
+      const badgeTeacherHs = document.getElementById('hn-badge-teacher-students-count');
+      if (badgeTeacherHs && Array.isArray(hoaNhapStudentsList)) {
+        badgeTeacherHs.textContent = hoaNhapStudentsList.length;
+      }
+      renderHoaNhapStudentsRowsIntoTbody(tbody, hoaNhapStudentsList, {
+        searchQuery: hoaNhapTeacherStudentsSearchQuery,
+        gradeFilter: hoaNhapTeacherStudentsGradeFilter,
+        colSpan: 7,
+        includeAddBtn: false
       });
     }
 
@@ -24679,6 +24898,7 @@ function handleGetAllGdtcData() {
       showToast("Đang tải lại dữ liệu phân hệ hòa nhập...", "info");
 
       try {
+        if (typeof updateHoaNhapBranchTabVisibility === 'function') updateHoaNhapBranchTabVisibility();
         await loadHoaNhapStudentsFromCloud(true);
         if (isHoaNhapAdminView) {
           if (GOOGLE_APPS_SCRIPT_URL && !GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE")) {
