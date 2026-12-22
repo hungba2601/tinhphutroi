@@ -2462,6 +2462,12 @@
                 class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 Đã chọn: 0/2 nhiệm vụ tối đa
               </span>
+              <button type="button" id="btn-p1-week-kiem-nhiem" onclick="openWeekKiemNhiemModal()"
+                title="Điều chỉnh nhiệm vụ kiêm nhiệm theo khoảng tuần (VD: Tuần 1-3 TTCM, Tuần 4 trở đi PTTCM)"
+                class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition inline-flex items-center gap-1.5 active:scale-95">
+                <i class="fa-solid fa-calendar-week text-amber-600"></i>
+                <span>Điều chỉnh theo tuần</span>
+              </button>
             </div>
             <span class="text-[11px] text-slate-400 font-medium">
               * Không quá 2 nhiệm vụ giảm tiết; không giảm nếu đã hưởng phụ cấp/thù lao
@@ -8822,6 +8828,72 @@ function handleGetAllGdtcData() {
   </div>
 
   <!-- ========================================================
+       MODAL ĐIỀU CHỈNH KIÊM NHIỆM THEO KHOẢNG TUẦN (PHÂN HỆ 1)
+       ======================================================== -->
+  <div id="p1-week-kiem-nhiem-modal" onclick="if (event.target === this) closeWeekKiemNhiemModal()"
+    class="fixed inset-0 z-[96] flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-amber-200 overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
+      <div class="bg-gradient-to-r from-amber-600 to-orange-600 px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="font-black text-sm sm:text-base flex items-center gap-2">
+            <i class="fa-solid fa-calendar-week"></i>
+            <span id="p1-wkn-modal-title">Điều chỉnh kiêm nhiệm theo khoảng tuần</span>
+          </h3>
+          <p class="text-[11px] text-amber-100 mt-0.5">
+            Dùng khi giáo viên thay đổi phân công nhiệm vụ giữa học kỳ (tối đa 2 nhiệm vụ/tuần).
+          </p>
+        </div>
+        <button type="button" onclick="closeWeekKiemNhiemModal()"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm transition shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
+        <div class="grid grid-cols-2 gap-3 bg-amber-50/70 p-3 rounded-2xl border border-amber-200">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-amber-900 mb-1" for="p1-wkn-from-week">Từ tuần</label>
+            <select id="p1-wkn-from-week"
+              class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-amber-900 mb-1" for="p1-wkn-to-week">Đến tuần</label>
+            <select id="p1-wkn-to-week"
+              class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700">Chọn nhiệm vụ kiêm nhiệm cho khoảng tuần này:</span>
+            <span id="p1-wkn-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0/2 nhiệm vụ</span>
+          </div>
+          <div id="p1-wkn-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="resetWeekKiemNhiemRange()"
+          class="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition active:scale-95">
+          <i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại về mặc định chung
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeWeekKiemNhiemModal()"
+            class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition">
+            Hủy
+          </button>
+          <button type="button" onclick="applyWeekKiemNhiemRange()"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition active:scale-95">
+            <i class="fa-solid fa-check mr-1"></i>Áp dụng cho khoảng tuần
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
        MODAL TRA CỨU NHANH THÔNG TƯ 99/2026/TT-BGDĐT
        ======================================================== -->
   <div id="tt99-lookup-modal" onclick="if (event.target === this) closeTt99LookupModal()"
@@ -10176,11 +10248,9 @@ function handleGetAllGdtcData() {
       return Number(savedQuota);
     }
 
-    function getStoreReductionSummary(parsedStore, capHocOverride = null) {
+    function getKiemNhiemSummaryFromIds(rawIds, capHocOverride = null) {
       const spec = getSchoolLevelSpec(capHocOverride);
-      const selectedIds = Array.isArray(parsedStore && parsedStore.kiemNhiem)
-        ? parsedStore.kiemNhiem.slice(0, 2)
-        : [];
+      const selectedIds = Array.isArray(rawIds) ? rawIds.slice(0, 2) : [];
       const parts = [];
       let total = 0;
 
@@ -10199,8 +10269,51 @@ function handleGetAllGdtcData() {
         totalReduction: cappedTotal,
         rawReduction: total,
         childCareReduction: spec.childCareReduction,
-        summaryText: parts.length > 0 ? parts.join(" + ") : "Chưa chọn giảm trừ"
+        summaryText: parts.length > 0 ? parts.join(" + ") : "Không kiêm nhiệm"
       };
+    }
+
+    function getStoreReductionSummary(parsedStore, capHocOverride = null) {
+      const res = getKiemNhiemSummaryFromIds(parsedStore && parsedStore.kiemNhiem, capHocOverride);
+      if (res.selectedIds.length === 0) res.summaryText = "Chưa chọn giảm trừ";
+      return res;
+    }
+
+    function getWeekReductionSummary(parsedStore, semId, weekId, capHocOverride = null) {
+      const row = (parsedStore && parsedStore[semId] && parsedStore[semId][weekId]) ? parsedStore[semId][weekId] : null;
+      if (row && Array.isArray(row.kiemNhiem)) {
+        const res = getKiemNhiemSummaryFromIds(row.kiemNhiem, capHocOverride);
+        res.isCustom = true;
+        return res;
+      }
+      const def = getStoreReductionSummary(parsedStore, capHocOverride);
+      def.isCustom = false;
+      return def;
+    }
+
+    function getSemesterReductionTimelineText(parsedStore, semId, capHocOverride = null) {
+      const semObj = SEMESTER_CONFIG[semId];
+      if (!semObj || !Array.isArray(semObj.weeks) || !parsedStore || !parsedStore[semId]) return "";
+      const hasAnyCustom = semObj.weeks.some(w => {
+        const row = parsedStore[semId][w.id];
+        return row && Array.isArray(row.kiemNhiem);
+      });
+      if (!hasAnyCustom) return "";
+
+      const segments = [];
+      semObj.weeks.forEach((w, idx) => {
+        const wkNum = idx + 1;
+        const info = getWeekReductionSummary(parsedStore, semId, w.id, capHocOverride);
+        const label = info.selectedIds.length > 0 ? info.summaryText : "Không giảm (0)";
+        const last = segments[segments.length - 1];
+        if (last && last.label === label) {
+          last.end = wkNum;
+        } else {
+          segments.push({ start: wkNum, end: wkNum, label });
+        }
+      });
+
+      return segments.map(s => (s.start === s.end ? `T${s.start}: ${s.label}` : `T${s.start}–T${s.end}: ${s.label}`)).join("; ");
     }
 
     function getWeekActivityFlags(row) {
@@ -12378,13 +12491,15 @@ function handleGetAllGdtcData() {
       const isLegacyFormat = !parsed.tt99Version && !Array.isArray(parsed.kiemNhiem) && parsed.doiTuongKhac === undefined;
 
       const calcSemTotals = (semId, semObjData) => {
-        let sActual = 0, sNetOv = 0, sPosOv = 0, sDeclQuota = 0, sActiveWeeks = 0, sDeclared = false;
+        let sActual = 0, sNetOv = 0, sPosOv = 0, sDeclQuota = 0, sTotalSemQuota = 0, sActiveWeeks = 0, sDeclared = false;
         const sWeekly = [];
         const semWeeks = (SEMESTER_CONFIG[semId] && Array.isArray(SEMESTER_CONFIG[semId].weeks)) ? SEMESTER_CONFIG[semId].weeks : [];
 
         semWeeks.forEach(w => {
           const weekBaseQ = getWeekQuota(semId, w, quota);
-          const weekActualQ = Math.max(0, weekBaseQ - reduction);
+          const weekRed = getWeekReductionSummary(parsed, semId, w.id);
+          const weekActualQ = Math.max(0, weekBaseQ - weekRed.totalReduction);
+          sTotalSemQuota += weekActualQ;
           const d = semObjData ? semObjData[w.id] : null;
           if (!d) {
             sWeekly.push({ id: w.id, label: w.label, actual: 0, quota: weekActualQ, overtime: 0, hasActivity: false });
@@ -12420,7 +12535,7 @@ function handleGetAllGdtcData() {
           sWeekly.push({ id: w.id, label: w.label, actual: weekActual, quota: weekActualQ, overtime: weekOv, hasActivity: true });
         });
 
-        return { sActual, sNetOv, sPosOv, sDeclQuota, sActiveWeeks, sDeclared, sWeekly };
+        return { sActual, sNetOv, sPosOv, sDeclQuota, sTotalSemQuota, sActiveWeeks, sDeclared, sWeekly };
       };
 
       const r1 = calcSemTotals('hk1', parsed.hk1);
@@ -12439,12 +12554,17 @@ function handleGetAllGdtcData() {
       hk2DeclaredQuota = r2.sDeclQuota;
       hk2ActiveWeeks = r2.sActiveWeeks;
 
+      const finalHk1Quota = r1.sTotalSemQuota || hk1Quota;
+      const finalHk2Quota = r2.sTotalSemQuota || hk2Quota;
+      const hk1Timeline = getSemesterReductionTimelineText(parsed, 'hk1');
+      const hk2Timeline = getSemesterReductionTimelineText(parsed, 'hk2');
+
       hasDeclared = hasDeclaredHk1 || hasDeclaredHk2;
       const hasDeclaredBoth = !!(hasDeclaredHk1 && hasDeclaredHk2);
       const yearOvertime = hasDeclaredBoth ? (hk1Overtime + hk2Overtime) : 0;
       return {
         subject, quota, baseQuota: quota, reduction, reductionText, actualWeekQuota,
-        hk1Quota, hk2Quota,
+        hk1Quota: finalHk1Quota, hk2Quota: finalHk2Quota, hk1Timeline, hk2Timeline,
         hk1Actual, hk1Overtime, hk1PositiveOvertime, hk1DeclaredQuota, hk1ActiveWeeks, hk1WeeklyActuals: r1.sWeekly,
         hk2Actual, hk2Overtime, hk2PositiveOvertime, hk2DeclaredQuota, hk2ActiveWeeks, hk2WeeklyActuals: r2.sWeekly,
         yearOvertime, hasDeclared, hasDeclaredHk1, hasDeclaredHk2, hasDeclaredBoth
@@ -16879,7 +16999,8 @@ function handleGetAllGdtcData() {
         const actual = assignedVal + tinhDuVal - leaveVal + qdVal;
 
         const weekBaseQuota = getWeekQuota(semObj.id, w, baseQuota);
-        const rowWeekActualQuota = Math.max(0, weekBaseQuota - redSummary.totalReduction);
+        const weekRed = getWeekReductionSummary(tStore, semObj.id, w.id);
+        const rowWeekActualQuota = Math.max(0, weekBaseQuota - weekRed.totalReduction);
         const effectiveWeekQuota = (isBackupUnused || !flags.hasAny) ? 0 : rowWeekActualQuota;
         const overtime = flags.hasAny ? (actual - rowWeekActualQuota) : 0;
 
@@ -18404,6 +18525,13 @@ function handleGetAllGdtcData() {
           : "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
       }
 
+      const btnWeekKn = document.getElementById('btn-p1-week-kiem-nhiem');
+      if (btnWeekKn) {
+        btnWeekKn.disabled = isLocked;
+        btnWeekKn.classList.toggle('opacity-50', isLocked);
+        btnWeekKn.classList.toggle('cursor-not-allowed', isLocked);
+      }
+
       if (grid) {
         grid.innerHTML = KIEM_NHIEM_OPTIONS.map(opt => {
           const isChecked = selected.includes(opt.id);
@@ -18446,6 +18574,140 @@ function handleGetAllGdtcData() {
       dataStore.tt99Version = 99;
       renderCurrentSemesterTable();
       triggerAutoSave();
+    }
+
+    let weekKiemNhiemSelectedIds = [];
+
+    function openWeekKiemNhiemModal(defaultFromWeek = 1) {
+      if (isSemesterLocked(activeSemesterId)) {
+        showToast("Học kỳ này đã khóa sổ!", "warning");
+        return;
+      }
+      const semObj = SEMESTER_CONFIG[activeSemesterId];
+      if (!semObj || !Array.isArray(semObj.weeks)) return;
+      const modal = document.getElementById('p1-week-kiem-nhiem-modal');
+      if (!modal) return;
+
+      const titleEl = document.getElementById('p1-wkn-modal-title');
+      if (titleEl) titleEl.textContent = `Điều chỉnh kiêm nhiệm theo tuần — ${semObj.name}`;
+
+      const fromSel = document.getElementById('p1-wkn-from-week');
+      const toSel = document.getElementById('p1-wkn-to-week');
+      const weekOptsHtml = semObj.weeks.map((w, idx) => `<option value="${idx + 1}">${w.label} (${w.desc})</option>`).join('');
+      if (fromSel) {
+        fromSel.innerHTML = weekOptsHtml;
+        fromSel.value = String(Math.max(1, Math.min(semObj.weeks.length, defaultFromWeek || 1)));
+      }
+      if (toSel) {
+        toSel.innerHTML = weekOptsHtml;
+        toSel.value = String(semObj.weeks.length);
+      }
+
+      const startIdx = Math.max(0, (parseInt(fromSel?.value || '1', 10) || 1) - 1);
+      const startWeek = semObj.weeks[startIdx];
+      const startInfo = startWeek ? getWeekReductionSummary(dataStore, semObj.id, startWeek.id) : getStoreReductionSummary(dataStore);
+      weekKiemNhiemSelectedIds = [...(startInfo.selectedIds || [])];
+      renderWeekKiemNhiemOptions();
+      modal.classList.remove('hidden');
+    }
+
+    function closeWeekKiemNhiemModal() {
+      const modal = document.getElementById('p1-week-kiem-nhiem-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderWeekKiemNhiemOptions() {
+      const grid = document.getElementById('p1-wkn-options-grid');
+      const badge = document.getElementById('p1-wkn-count-badge');
+      const selected = weekKiemNhiemSelectedIds.slice(0, 2);
+      if (badge) {
+        badge.textContent = `${selected.length}/2 nhiệm vụ`;
+        badge.className = selected.length >= 2
+          ? "px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300"
+          : "px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+      }
+      if (!grid) return;
+      grid.innerHTML = KIEM_NHIEM_OPTIONS.map(opt => {
+        const isChecked = selected.includes(opt.id);
+        const isMaxDisabled = !isChecked && selected.length >= 2;
+        return `
+          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition select-none ${isChecked
+            ? 'bg-amber-50/90 border-amber-400 text-amber-950 font-bold shadow-2xs'
+            : (isMaxDisabled ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-70' : 'bg-white border-slate-200 hover:border-amber-300 hover:bg-slate-50 text-slate-700 cursor-pointer')
+          }">
+            <span class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" value="${opt.id}" ${isChecked ? 'checked' : ''} ${isMaxDisabled ? 'disabled' : ''}
+                onchange="toggleWeekKiemNhiemOption('${opt.id}', this.checked)"
+                class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-slate-300 shrink-0">
+              <span class="text-xs truncate">${escapeHtml(opt.label)}</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10.5px] font-black shrink-0 ${isChecked ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-600'}">
+              ${opt.badge}
+            </span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleWeekKiemNhiemOption(optId, checked) {
+      if (checked) {
+        if (!weekKiemNhiemSelectedIds.includes(optId)) {
+          if (weekKiemNhiemSelectedIds.length >= 2) {
+            showToast("Theo Điều 10, 11 TT 99/2026: chỉ được chọn tối đa 2 nhiệm vụ kiêm nhiệm!", "warning");
+            renderWeekKiemNhiemOptions();
+            return;
+          }
+          weekKiemNhiemSelectedIds.push(optId);
+        }
+      } else {
+        weekKiemNhiemSelectedIds = weekKiemNhiemSelectedIds.filter(id => id !== optId);
+      }
+      renderWeekKiemNhiemOptions();
+    }
+
+    function applyWeekKiemNhiemRange() {
+      const semObj = SEMESTER_CONFIG[activeSemesterId];
+      if (!semObj || isSemesterLocked(semObj.id)) return;
+      const fromWk = parseInt(document.getElementById('p1-wkn-from-week')?.value || '1', 10);
+      const toWk = parseInt(document.getElementById('p1-wkn-to-week')?.value || String(semObj.weeks.length), 10);
+      const start = Math.min(fromWk, toWk);
+      const end = Math.max(fromWk, toWk);
+      if (!dataStore[semObj.id]) dataStore[semObj.id] = {};
+      for (let idx = start - 1; idx < end; idx++) {
+        const w = semObj.weeks[idx];
+        if (!w) continue;
+        if (!dataStore[semObj.id][w.id]) {
+          dataStore[semObj.id][w.id] = { assigned: 0, tinhDu: 0, leave: 0, ts10: 0, phuDao: 0, bdhsg: 0, shcm: 0, khac: 0 };
+        }
+        dataStore[semObj.id][w.id].kiemNhiem = [...weekKiemNhiemSelectedIds.slice(0, 2)];
+      }
+      dataStore.tt99Version = 99;
+      closeWeekKiemNhiemModal();
+      renderCurrentSemesterTable();
+      triggerAutoSave();
+      showToast(`Đã cập nhật kiêm nhiệm cho Tuần ${start}–Tuần ${end}!`, "success");
+    }
+
+    function resetWeekKiemNhiemRange() {
+      const semObj = SEMESTER_CONFIG[activeSemesterId];
+      if (!semObj || isSemesterLocked(semObj.id)) return;
+      const fromWk = parseInt(document.getElementById('p1-wkn-from-week')?.value || '1', 10);
+      const toWk = parseInt(document.getElementById('p1-wkn-to-week')?.value || String(semObj.weeks.length), 10);
+      const start = Math.min(fromWk, toWk);
+      const end = Math.max(fromWk, toWk);
+      if (dataStore[semObj.id]) {
+        for (let idx = start - 1; idx < end; idx++) {
+          const w = semObj.weeks[idx];
+          if (w && dataStore[semObj.id][w.id]) {
+            delete dataStore[semObj.id][w.id].kiemNhiem;
+          }
+        }
+      }
+      dataStore.tt99Version = 99;
+      closeWeekKiemNhiemModal();
+      renderCurrentSemesterTable();
+      triggerAutoSave();
+      showToast(`Đã đặt lại Tuần ${start}–Tuần ${end} về kiêm nhiệm mặc định chung!`, "info");
     }
 
     function handleDoiTuongKhacToggle(checked) {
@@ -18759,7 +19021,8 @@ function handleGetAllGdtcData() {
         const actualTeach = assignedVal + tinhDuVal - leaveVal + qdVal;
 
         const weekBaseQuota = getWeekQuota(semObj.id, w, baseQuota);
-        const rowWeekActualQuota = Math.max(0, weekBaseQuota - totalReduction);
+        const weekRed = getWeekReductionSummary(dataStore, semObj.id, w.id);
+        const rowWeekActualQuota = Math.max(0, weekBaseQuota - weekRed.totalReduction);
         const weekAppliedQuota = (isBackupUnused || !flags.hasAny) ? 0 : rowWeekActualQuota;
         const overtime = flags.hasAny ? (actualTeach - rowWeekActualQuota) : 0;
         const isOverCap = flags.hasAny && overtime > maxOvertimeCap;
@@ -18818,7 +19081,15 @@ function handleGetAllGdtcData() {
             ${classesCellHtml}
           </td>
           <td class="py-2 px-1.5 text-center font-extrabold text-orange-950 bg-orange-100/90">${isBackupUnused ? '<span class="text-[10px] text-slate-400">--</span>' : weekBaseQuota}</td>
-          <td class="py-2 px-1.5 text-center font-extrabold bg-orange-100/90 ${totalReduction > 0 ? 'text-rose-700' : 'text-orange-700/60'}">${isBackupUnused ? '--' : (totalReduction > 0 ? '-' + formatNumber(totalReduction) : '0')}</td>
+          <td class="py-2 px-1.5 text-center font-extrabold bg-orange-100/90 ${weekRed.totalReduction > 0 ? 'text-rose-700' : 'text-orange-700/60'}" title="${escapeHtml(weekRed.summaryText + (weekRed.isCustom ? ' (Chỉnh riêng tuần)' : ' (Mặc định)'))}">
+            ${isBackupUnused ? '--' : `
+              <div class="inline-flex items-center justify-center gap-1">
+                <span class="${weekRed.isCustom ? 'underline decoration-dotted decoration-amber-700' : ''}">${weekRed.totalReduction > 0 ? '-' + formatNumber(weekRed.totalReduction) : '0'}</span>
+                ${!isLocked ? `<button type="button" onclick="openWeekKiemNhiemModal(${index + 1})" title="Chỉnh kiêm nhiệm từ ${w.label}" class="text-orange-700/70 hover:text-orange-950 transition"><i class="fa-solid fa-pen text-[9px]"></i></button>` : ''}
+              </div>
+              ${weekRed.isCustom ? `<div class="text-[9px] font-bold text-amber-900 leading-tight truncate max-w-[72px] mx-auto">${escapeHtml(weekRed.selectedIds.length > 0 ? weekRed.summaryText : 'Không KM')}</div>` : ''}
+            `}
+          </td>
           <td class="py-2 px-1.5 text-center font-black text-orange-950 bg-orange-200/80 border-r border-orange-300">${isBackupUnused ? '<span class="text-[10px] text-slate-400">DP</span>' : rowWeekActualQuota}</td>
 
           <td class="py-2 px-1 text-center bg-sky-50/35">
@@ -19519,7 +19790,8 @@ function handleGetAllGdtcData() {
           const actual = assignedVal + tinhDuVal - leaveVal + qdVal;
 
           const weekBaseQuotaPdf = getWeekQuota(semObj.id, w, currentQuota);
-          const rowWeekActualQuotaPdf = Math.max(0, weekBaseQuotaPdf - redPdf.totalReduction);
+          const weekRedPdf = getWeekReductionSummary(activeStore, semObj.id, w.id);
+          const rowWeekActualQuotaPdf = Math.max(0, weekBaseQuotaPdf - weekRedPdf.totalReduction);
           const effectiveQuotaPdf = (isBackupUnused || !flags.hasAny) ? 0 : rowWeekActualQuotaPdf;
           const overtime = flags.hasAny ? (actual - rowWeekActualQuotaPdf) : 0;
 
@@ -19591,7 +19863,7 @@ function handleGetAllGdtcData() {
               <p><strong>Ngày sinh:</strong> ${teacherDisplayDob}</p>
               <p><strong>Môn giảng dạy:</strong> ${teacherSubject}</p>
               <p title="${escapeHtml(fullDefaultClassesStr)}"><strong>Lớp giảng dạy:</strong> ${escapeHtml(displayDefaultClassesStr)}</p>
-              <p class="col-span-2"><strong>Định mức quy chuẩn:</strong> ${formatQuotaSubtitleText(currentQuota, semObj.id, redPdf.totalReduction)}${redPdf.totalReduction > 0 ? ` (${escapeHtml(redPdf.summaryText)})` : ''}</p>
+              <p class="col-span-2"><strong>Định mức quy chuẩn:</strong> ${formatQuotaSubtitleText(currentQuota, semObj.id, redPdf.totalReduction)}${(() => { const tl = getSemesterReductionTimelineText(activeStore, semObj.id); return tl ? ` (${escapeHtml(tl)})` : (redPdf.totalReduction > 0 ? ` (${escapeHtml(redPdf.summaryText)})` : ''); })()}</p>
             </div>
           </div>
 
@@ -25647,6 +25919,13 @@ function handleGetAllGdtcData() {
       tempSelectedClassesInModal = existingClasses.filter(c => c && c.startsWith(String(grade)));
 
       const grid = document.getElementById('gdtc-modal-classes-grid');
+      const btnWeekKn = document.getElementById('btn-p1-week-kiem-nhiem');
+      if (btnWeekKn) {
+        btnWeekKn.disabled = isLocked;
+        btnWeekKn.classList.toggle('opacity-50', isLocked);
+        btnWeekKn.classList.toggle('cursor-not-allowed', isLocked);
+      }
+
       if (grid) {
         grid.innerHTML = "";
         gradeClasses.forEach(cName => {
