@@ -20488,9 +20488,10 @@ function handleGetAllGdtcData() {
     function isValidHoaNhapRowAgainstStudents(r, sem = 'all') {
       if (!r) return false;
       if (r.isCustomRow) return true;
-      const hasAuthoritativeList = hoaNhapStudentsSyncedFromCloud || (Array.isArray(hoaNhapStudentsList) && hoaNhapStudentsList.length > 0);
+      const combinedList = typeof getCombinedHoaNhapStudentsList === 'function' ? getCombinedHoaNhapStudentsList() : (hoaNhapStudentsList || []);
+      const hasAuthoritativeList = hoaNhapStudentsSyncedFromCloud || combinedList.length > 0;
       if (!hasAuthoritativeList) return true;
-      return (hoaNhapStudentsList || []).some(s =>
+      return combinedList.some(s =>
         isSameClass(s && s.lop, r.lop) && (sem === 'all' || calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks > 0)
       );
     }
@@ -20612,9 +20613,13 @@ function handleGetAllGdtcData() {
       const toggleText = document.getElementById('btn-hoanhap-toggle-role-text');
       if (toggleText) toggleText.textContent = "Sổ Cá Nhân";
 
-      // Đảm bảo hoaNhapStudentsList đã có
+      // Đảm bảo hoaNhapStudentsList (và phân hiệu/trụ sở còn lại nếu có) đã có
       if (!hoaNhapStudentsList || hoaNhapStudentsList.length === 0) {
         await loadHoaNhapStudentsFromCloud(true);
+      }
+      const siblingCampus = typeof getSiblingCampusSchool === 'function' ? getSiblingCampusSchool() : null;
+      if (siblingCampus && hoaNhapBranchStudentsLoadedUrl !== siblingCampus.url) {
+        await loadHoaNhapBranchStudentsFromCloud(true);
       }
 
       // Đảm bảo adminTeachersList đã có
@@ -22780,7 +22785,8 @@ function handleGetAllGdtcData() {
       const matchedClassesSet = new Set();
 
       if (tClasses.length > 0) {
-        (hoaNhapStudentsList || []).forEach(s => {
+        const combinedStudents = typeof getCombinedHoaNhapStudentsList === 'function' ? getCombinedHoaNhapStudentsList() : (hoaNhapStudentsList || []);
+        combinedStudents.forEach(s => {
           const sLop = (s.lop || "").trim();
           if (!sLop) return;
           const isMatched = tClasses.some(c => {
@@ -23772,7 +23778,9 @@ function handleGetAllGdtcData() {
           const badge = document.getElementById('hn-badge-teacher-branch-students-count');
           if (badge) badge.textContent = res.list.length;
           renderHoaNhapTeacherBranchStudentsTable();
-          if (typeof isHoaNhapAdminView !== 'undefined' && !isHoaNhapAdminView && typeof syncTeacherHoaNhapRowsWithClasses === 'function') {
+          if (typeof isHoaNhapAdminView !== 'undefined' && isHoaNhapAdminView && typeof renderHoaNhapAdminView === 'function') {
+            renderHoaNhapAdminView();
+          } else if (typeof isHoaNhapAdminView !== 'undefined' && !isHoaNhapAdminView && typeof syncTeacherHoaNhapRowsWithClasses === 'function') {
             syncTeacherHoaNhapRowsWithClasses('hk1');
             syncTeacherHoaNhapRowsWithClasses('hk2');
             if (typeof renderHoaNhapSelectedClassesChips === 'function') renderHoaNhapSelectedClassesChips();
