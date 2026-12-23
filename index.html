@@ -23151,12 +23151,13 @@ function handleGetAllGdtcData() {
 
     function normalizeClassKey(c) {
       if (!c) return '';
-      const s = String(c).trim().toUpperCase();
-      const m = s.match(/^([6-9])[\/\.\-_A-Z\s]*(\d+)$/);
-      if (m) {
-        return m[1] + 'A' + parseInt(m[2], 10);
-      }
-      return s.replace(/[\/\.\s\-_]/g, '');
+      const s = String(c).trim().toUpperCase().replace(/\s+/g, '');
+      // Giữ nguyên phân biệt giữa lớp chữ (9A10) và lớp dấu gạch (9/10) của 2 cơ sở
+      const mSlash = s.match(/^([6-9])[\/\.\-_]+0*(\d+)$/);
+      if (mSlash) return `${mSlash[1]}/${parseInt(mSlash[2], 10)}`;
+      const mLetter = s.match(/^([6-9])([A-Z]+)0*(\d+)$/);
+      if (mLetter) return `${mLetter[1]}${mLetter[2]}${parseInt(mLetter[3], 10)}`;
+      return s.replace(/[\.\s\-_]/g, '');
     }
 
     function isSameClass(c1, c2) {
