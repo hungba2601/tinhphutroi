@@ -17021,12 +17021,16 @@ function handleGetAllGdtcData() {
       filteredTeachers.forEach(t => {
         if (isTeacherRejectedInP1(t)) return;
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
-        if (stats.hasDeclaredHk1) submittedTeachersHk1++;
-        if (stats.hasDeclaredHk2) submittedTeachersHk2++;
+        if (stats.hasDeclaredHk1) {
+          submittedTeachersHk1++;
+          sumHk1QuotaTotal += stats.hk1Quota;
+        }
+        if (stats.hasDeclaredHk2) {
+          submittedTeachersHk2++;
+          sumHk2QuotaTotal += stats.hk2Quota;
+        }
         if (stats.hasDeclared) submittedTeachersAll++;
 
-        sumHk1QuotaTotal += stats.hk1Quota;
-        sumHk2QuotaTotal += stats.hk2Quota;
         sumHk1Actual += stats.hk1Actual;
         sumHk1Overtime += stats.hk1Overtime;
         sumHk2Actual += stats.hk2Actual;
@@ -17116,7 +17120,8 @@ function handleGetAllGdtcData() {
           const stats = calculateTeacherOvertimeTotals(t.dataJson);
           const missSem = checkTeacherMissingWeeks(t.dataJson, semKey);
           const isMissing = !isRejectedRow && missSem.isMissing;
-          const dmSem = isHk1 ? stats.hk1Quota : stats.hk2Quota;
+          const hasDeclaredSem = isHk1 ? stats.hasDeclaredHk1 : stats.hasDeclaredHk2;
+          const dmSem = (hasDeclaredSem && !isRejectedRow) ? (isHk1 ? stats.hk1Quota : stats.hk2Quota) : null;
           const semActual = isRejectedRow ? 0 : (isHk1 ? stats.hk1Actual : stats.hk2Actual);
           const semOvertime = isRejectedRow ? 0 : (isHk1 ? stats.hk1Overtime : stats.hk2Overtime);
           const weeklyList = (isHk1 ? stats.hk1WeeklyActuals : stats.hk2WeeklyActuals) || [];
@@ -17167,7 +17172,7 @@ function handleGetAllGdtcData() {
             <td class="py-2.5 px-2 text-center text-xs text-slate-600 font-medium whitespace-nowrap">${t.ngaySinh || '--'}</td>
             <td class="py-2.5 px-2 text-center text-xs font-semibold text-slate-700 min-w-[110px]">${stats.subject}</td>
             ${weekCellsHtml}
-            <td class="py-2.5 px-2 text-center font-semibold ${isMissing ? 'text-rose-900 bg-rose-100/60 font-bold' : 'text-slate-600 bg-slate-50'}">${formatNumber(dmSem)}</td>
+            <td class="py-2.5 px-2 text-center font-semibold ${dmSem === null ? 'text-slate-400 italic font-normal bg-slate-50' : (isMissing ? 'text-rose-900 bg-rose-100/60 font-bold' : 'text-slate-600 bg-slate-50')}">${dmSem === null ? '--' : formatNumber(dmSem)}</td>
             <td class="py-2.5 px-2 text-center font-bold ${isMissing ? 'text-rose-950 bg-rose-100/70 font-black' : 'text-blue-900 bg-blue-50/30'}">${formatNumber(semActual)}</td>
             <td class="py-2.5 px-2 text-center font-black text-xs sm:text-sm ${isMissing ? 'text-rose-900 bg-rose-200/80 font-black' : (semOvertime >= 0 ? 'text-emerald-950 bg-emerald-100/70' : 'text-rose-600')}">
               ${semOvertime > 0 ? '+' + formatNumber(semOvertime) : formatNumber(semOvertime)}
@@ -18122,8 +18127,8 @@ function handleGetAllGdtcData() {
       filteredTeachers.forEach(t => {
         if (isTeacherRejectedInP1(t)) return;
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
-        sumHk1Quota += stats.hk1Quota;
-        sumHk2Quota += stats.hk2Quota;
+        if (stats.hasDeclaredHk1) sumHk1Quota += stats.hk1Quota;
+        if (stats.hasDeclaredHk2) sumHk2Quota += stats.hk2Quota;
         sumHk1Act += stats.hk1Actual;
         sumHk1Ov += stats.hk1Overtime;
         sumHk2Act += stats.hk2Actual;
@@ -18296,7 +18301,8 @@ function handleGetAllGdtcData() {
 
           if (adminSummarySemester === 'hk1' || adminSummarySemester === 'hk2') {
             const isPdfHk1 = adminSummarySemester === 'hk1';
-            const dmSemPdf = isPdfHk1 ? dmHk1 : dmHk2;
+            const hasDeclaredSemPdf = isPdfHk1 ? stats.hasDeclaredHk1 : stats.hasDeclaredHk2;
+            const dmSemPdf = hasDeclaredSemPdf ? (isPdfHk1 ? dmHk1 : dmHk2) : null;
             const actSemPdf = isPdfHk1 ? stats.hk1Actual : stats.hk2Actual;
             const ovSemPdf = isPdfHk1 ? stats.hk1Overtime : stats.hk2Overtime;
             const weeklyListPdf = (isPdfHk1 ? stats.hk1WeeklyActuals : stats.hk2WeeklyActuals) || [];
@@ -18316,7 +18322,7 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1;">${teacher.ngaySinh || '--'}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1;">${stats.subject}</td>
                 ${weekTdPdf}
-                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 600; color: #334155;">${formatNumber(dmSemPdf)}</td>
+                <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 600; color: ${dmSemPdf === null ? '#94a3b8' : '#334155'};">${dmSemPdf === null ? '--' : formatNumber(dmSemPdf)}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: bold; color: #1e3a8a;">${formatNumber(actSemPdf)}</td>
                 <td style="padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: bold; background-color: #f0fdf4; color: ${ovSemPdf >= 0 ? '#065f46' : '#e11d48'};">
                   ${ovSemPdf > 0 ? '+' + formatNumber(ovSemPdf) : formatNumber(ovSemPdf)}
@@ -18560,8 +18566,8 @@ function handleGetAllGdtcData() {
       filteredTeachers.forEach(t => {
         if (isTeacherRejectedInP1(t)) return;
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
-        sumHk1Quota += stats.hk1Quota;
-        sumHk2Quota += stats.hk2Quota;
+        if (stats.hasDeclaredHk1) sumHk1Quota += stats.hk1Quota;
+        if (stats.hasDeclaredHk2) sumHk2Quota += stats.hk2Quota;
         sumHk1Act += stats.hk1Actual;
         sumHk1Ov += stats.hk1Overtime;
         sumHk2Act += stats.hk2Actual;
@@ -18606,13 +18612,14 @@ function handleGetAllGdtcData() {
         excelRowMapper = (t, idx, stats) => {
           const list = (isXlsxHk1 ? stats.hk1WeeklyActuals : stats.hk2WeeklyActuals) || [];
           const weekVals = Array.from({ length: weekCountXlsx }, (_, i) => (list[i] && list[i].hasActivity) ? Number(list[i].actual || 0) : 0);
+          const hasDeclaredSemXlsx = isXlsxHk1 ? stats.hasDeclaredHk1 : stats.hasDeclaredHk2;
           return [
             idx + 1,
             t.tenGv || t.taiKhoan,
             t.ngaySinh || "",
             stats.subject || "Chưa chọn",
             ...weekVals,
-            isXlsxHk1 ? stats.hk1Quota : stats.hk2Quota,
+            hasDeclaredSemXlsx ? (isXlsxHk1 ? stats.hk1Quota : stats.hk2Quota) : "--",
             isXlsxHk1 ? (stats.hk1Actual || 0) : (stats.hk2Actual || 0),
             isXlsxHk1 ? (stats.hk1Overtime || 0) : (stats.hk2Overtime || 0)
           ];
