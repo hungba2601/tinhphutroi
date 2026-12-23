@@ -16821,7 +16821,16 @@ function handleGetAllGdtcData() {
 
       const reason = (document.getElementById('reject-modal-reason-input')?.value || '').trim();
       const btn = document.getElementById('btn-confirm-reject-declaration');
-      if (btn) btn.disabled = true;
+      const btnCancel = document.getElementById('btn-cancel-reject-modal');
+      const btnUnreject = document.getElementById('btn-unreject-declaration');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-80', 'cursor-wait');
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>Đang xử lý...</span>`;
+      }
+      if (btnCancel) btnCancel.disabled = true;
+      if (btnUnreject) btnUnreject.disabled = true;
       try {
         const rejObj = {
           status: 'rejected',
@@ -16835,7 +16844,13 @@ function handleGetAllGdtcData() {
       } catch (err) {
         showToast("Lỗi từ chối: " + err.message, "error");
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-80', 'cursor-wait');
+          btn.innerHTML = prevHtml || `<i class="fa-solid fa-ban"></i><span>Xác Nhận Từ Chối</span>`;
+        }
+        if (btnCancel) btnCancel.disabled = false;
+        if (btnUnreject) btnUnreject.disabled = false;
       }
     }
 
@@ -16846,7 +16861,16 @@ function handleGetAllGdtcData() {
       if (!teacher) return;
 
       const btn = document.getElementById('btn-unreject-declaration');
-      if (btn) btn.disabled = true;
+      const btnConfirm = document.getElementById('btn-confirm-reject-declaration');
+      const btnCancel = document.getElementById('btn-cancel-reject-modal');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-80', 'cursor-wait');
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Đang xử lý...`;
+      }
+      if (btnConfirm) btnConfirm.disabled = true;
+      if (btnCancel) btnCancel.disabled = true;
       try {
         await saveTeacherRejectionState(sub, teacher, null);
         closeRejectDeclarationModal();
@@ -16854,7 +16878,13 @@ function handleGetAllGdtcData() {
       } catch (err) {
         showToast("Lỗi hủy từ chối: " + err.message, "error");
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-80', 'cursor-wait');
+          btn.innerHTML = prevHtml || `<i class="fa-solid fa-rotate-left mr-1"></i>Hủy Từ Chối`;
+        }
+        if (btnConfirm) btnConfirm.disabled = false;
+        if (btnCancel) btnCancel.disabled = false;
       }
     }
 
@@ -17133,9 +17163,8 @@ function handleGetAllGdtcData() {
                   <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </button>
                 <button onclick="openRejectDeclarationModal('p1', '${escapeJs(t.taiKhoan)}')" title="${isRejectedRow ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}"
-                  class="px-2 h-7 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[11px] font-bold shadow-2xs active:scale-95">
+                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center text-xs shadow-2xs active:scale-95">
                   <i class="fa-solid fa-ban"></i>
-                  <span class="hidden xl:inline">${isRejectedRow ? 'Đã từ chối' : 'Từ chối'}</span>
                 </button>
                 ${isSuperAdmin(currentUser.quyen) ? `
                   <button onclick="openResetDeclarationModal('${escapeJs(t.taiKhoan)}')" title="Xóa dữ liệu kê khai tiết"
@@ -17293,9 +17322,8 @@ function handleGetAllGdtcData() {
                   <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </button>
                 <button onclick="openRejectDeclarationModal('p1', '${escapeJs(t.taiKhoan)}')" title="${isRejectedRow ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}"
-                  class="px-2 h-7 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[11px] font-bold shadow-2xs active:scale-95">
+                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center text-xs shadow-2xs active:scale-95">
                   <i class="fa-solid fa-ban"></i>
-                  <span class="hidden xl:inline">${isRejectedRow ? 'Đã từ chối' : 'Từ chối'}</span>
                 </button>
                 ${isSuperAdmin(currentUser.quyen) ? `
                   <button onclick="openResetDeclarationModal('${escapeJs(t.taiKhoan)}')" title="Xóa dữ liệu kê khai tiết"
