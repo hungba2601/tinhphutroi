@@ -23,25 +23,73 @@
 /**
  * KIỂM TRA TRẠNG THÁI KHÓA KÊ KHAI TOÀN TRƯỜNG
  */
-function isSystemLocked() {
+function isSystemLocked(moduleKey) {
   try {
-    const val = PropertiesService.getScriptProperties().getProperty("IS_SYSTEM_LOCKED");
-    return val === "true";
+    const props = PropertiesService.getScriptProperties();
+    const key = (moduleKey === "p1" || moduleKey === "p2" || moduleKey === "p3")
+      ? ("IS_SYSTEM_LOCKED_" + moduleKey.toUpperCase())
+      : "IS_SYSTEM_LOCKED";
+    const specificVal = props.getProperty(key);
+    if (specificVal !== null && specificVal !== undefined) {
+      return specificVal === "true";
+    }
+    if (key !== "IS_SYSTEM_LOCKED") {
+      const legacyVal = props.getProperty("IS_SYSTEM_LOCKED");
+      return legacyVal === "true";
+    }
+    return false;
   } catch (e) {
     return false;
   }
 }
 
+function getModuleLocksObject() {
+  return {
+    p1: isSystemLocked("p1"),
+    p2: isSystemLocked("p2"),
+    p3: isSystemLocked("p3")
+  };
+}
+
 /**
- * THIẾT LẬP TRẠNG THÁI KHÓA KÊ KHAI TOÀN TRƯỜNG
+ * THIẾT LẬP TRẠNG THÁI KHÓA KÊ KHAI TOÀN TRƯỜNG THEO TỪNG PHÂN HỆ
  */
-function setSystemLocked(isLocked) {
+function setSystemLocked(isLocked, moduleKey) {
   try {
-    PropertiesService.getScriptProperties().setProperty("IS_SYSTEM_LOCKED", isLocked ? "true" : "false");
+    const props = PropertiesService.getScriptProperties();
+    const valStr = isLocked ? "true" : "false";
+    if (moduleKey === "p1" || moduleKey === "p2" || moduleKey === "p3") {
+      props.setProperty("IS_SYSTEM_LOCKED_" + moduleKey.toUpperCase(), valStr);
+    } else {
+      props.setProperty("IS_SYSTEM_LOCKED", valStr);
+      props.setProperty("IS_SYSTEM_LOCKED_P1", valStr);
+      props.setProperty("IS_SYSTEM_LOCKED_P2", valStr);
+      props.setProperty("IS_SYSTEM_LOCKED_P3", valStr);
+    }
     return true;
   } catch (e) {
     return false;
   }
+}
+
+function isTeacherRowRejectedInSheet(sheet, taiKhoan, jsonColIndex) {
+  if (!sheet || !taiKhoan) return false;
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return false;
+  const vals = sheet.getRange(2, 1, lastRow - 1, jsonColIndex).getValues();
+  const disp = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  for (let i = 0; i < vals.length; i++) {
+    const tk = String(disp[i][0] || vals[i][0] || "").trim();
+    if (isUsernameMatch(tk, taiKhoan)) {
+      const rawJson = vals[i][jsonColIndex - 1];
+      if (!rawJson) return false;
+      try {
+        const parsed = typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson;
+        if (parsed && parsed._rejected && parsed._rejected.status === "rejected") return true;
+      } catch (e) { }
+    }
+  }
+  return false;
 }
 
 /**
@@ -322,18 +370,22 @@ function doGet(e) {
     }
 
     if (action === "getLockStatus") {
-      const locked = isSystemLocked();
-      return jsonResponse({ success: true, isLocked: locked, isSystemLocked: locked, schoolYear: getSchoolYearFromSheet() });
+      const moduleKey = params.module || "";
+      const locked = isSystemLocked(moduleKey || "p1");
+      return jsonResponse({ success: true, isLocked: locked, isSystemLocked: locked, locks: getModuleLocksObject(), schoolYear: getSchoolYearFromSheet() });
     }
 
     if (action === "setLock" || action === "toggleLock" || action === "setLockStatus") {
       const lockVal = params.isLocked === true || params.isLocked === "true";
-      setSystemLocked(lockVal);
+      const moduleKey = params.module || "";
+      setSystemLocked(lockVal, moduleKey);
       return jsonResponse({
         success: true,
+        module: moduleKey || "all",
         isLocked: lockVal,
         isSystemLocked: lockVal,
-        message: lockVal ? "Đã khóa sổ kê khai toàn trường thành công!" : "Đã mở khóa kê khai cho toàn bộ giáo viên thành công!"
+        locks: getModuleLocksObject(),
+        message: lockVal ? "Đã khóa sổ kê khai thành công!" : "Đã mở khóa kê khai thành công!"
       });
     }
 
@@ -483,11 +535,14 @@ function doPost(e) {
       case "toggleLock":
       case "setLockStatus": {
         const lockVal = payload.isLocked === true || payload.isLocked === "true";
-        setSystemLocked(lockVal);
+        const moduleKey = payload.module || "";
+        setSystemLocked(lockVal, moduleKey);
         return jsonResponse({
           success: true,
+          module: moduleKey || "all",
           isLocked: lockVal,
-          message: lockVal ? "Đã khóa sổ kê khai toàn trường thành công!" : "Đã mở khóa kê khai cho toàn bộ giáo viên thành công!"
+          locks: getModuleLocksObject(),
+          message: lockVal ? "Đã khóa sổ kê khai thành công!" : "Đã mở khóa kê khai thành công!"
         });
       }
 
@@ -499,7 +554,7 @@ function doPost(e) {
         return jsonResponse({ success: true, message: capNhatNamHocSheetData(payload.namHoc || payload.schoolYear) });
 
       case "getLockStatus":
-        return jsonResponse({ success: true, isLocked: isSystemLocked(), schoolYear: getSchoolYearFromSheet() });
+        return jsonResponse({ success: true, isLocked: isSystemLocked(payload.module || "p1"), locks: getModuleLocksObject(), schoolYear: getSchoolYearFromSheet() });
 
       case "getColumnConfig":
         return jsonResponse({ success: true, columnConfig: getColumnConfig() });
@@ -1376,20 +1431,20 @@ function handleSaveHoaNhapData(taiKhoan, dataJson, isAdmin) {
     return jsonResponse({ success: true, message: "Tài khoản Quản trị / BGH không tham gia kê khai tiết dạy." });
   }
 
-  // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin)
-  const isUserAdmin = isAdmin === true;
-  if (isSystemLocked() && !isUserAdmin) {
-    return jsonResponse({
-      success: false,
-      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
-    });
-  }
-
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheetDuLieuHN = getSheetFlexible(ss, SHEET_DULIEU_HOA_NHAP, ["dulieu_hoanhap", "DULIEU_HOANHAP"]);
   if (!sheetDuLieuHN) {
     syncDuLieuHoaNhapWithData(true);
     sheetDuLieuHN = getSheetFlexible(ss, SHEET_DULIEU_HOA_NHAP, ["dulieu_hoanhap", "DULIEU_HOANHAP"]);
+  }
+
+  // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin hoặc GV đang bị từ chối nộp lại)
+  const isUserAdmin = isAdmin === true;
+  if (isSystemLocked("p2") && !isUserAdmin && !isTeacherRowRejectedInSheet(sheetDuLieuHN, taiKhoan, 3)) {
+    return jsonResponse({
+      success: false,
+      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
+    });
   }
 
   const lastRow = sheetDuLieuHN.getLastRow();
@@ -1773,6 +1828,7 @@ function handleLogin(taiKhoan, matKhau, clientVersion) {
     schoolInfo: schoolInfo,
     data: teacherDataJson,
     isSystemLocked: isSystemLocked(),
+    locks: getModuleLocksObject(),
     columnConfig: getColumnConfig(),
     matchedSchool: matchedSchool,
     backendVersion: BACKEND_VERSION,
@@ -1793,15 +1849,6 @@ function handleSaveData(taiKhoan, tenGv, dataJson, isAdmin, lopDay) {
     return jsonResponse({ success: false, message: "Thiếu thông tin tài khoản để lưu!" });
   }
 
-  // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin)
-  const isUserAdmin = isAdmin === true || String(taiKhoan).trim().toLowerCase() === "admin";
-  if (isSystemLocked() && !isUserAdmin) {
-    return jsonResponse({
-      success: false,
-      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
-    });
-  }
-
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheetDuLieu = ss.getSheetByName(SHEET_DULIEU);
   if (!sheetDuLieu) {
@@ -1809,6 +1856,15 @@ function handleSaveData(taiKhoan, tenGv, dataJson, isAdmin, lopDay) {
     sheetDuLieu.appendRow(["TK", "TÊN GV", "DỮ LIỆU GV NHẬP DANG JSON", "LỚP DẠY"]);
     const duLieuHeader = sheetDuLieu.getRange(1, 1, 1, 4);
     duLieuHeader.setFontWeight("bold").setBackground("#0d9488").setFontColor("#ffffff");
+  }
+
+  // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin hoặc GV đang bị từ chối nộp lại)
+  const isUserAdmin = isAdmin === true || String(taiKhoan).trim().toLowerCase() === "admin";
+  if (isSystemLocked("p1") && !isUserAdmin && !isTeacherRowRejectedInSheet(sheetDuLieu, taiKhoan, 3)) {
+    return jsonResponse({
+      success: false,
+      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
+    });
   }
 
   const tkClean = String(taiKhoan).trim();
@@ -2100,6 +2156,7 @@ function handleGetData(taiKhoan) {
     lopDay: teacherLopDay,
     user: userProfile,
     isSystemLocked: isSystemLocked(),
+    locks: getModuleLocksObject(),
     columnConfig: getColumnConfig(),
     schoolYear: getSchoolYearFromSheet(ss)
   });
@@ -2366,6 +2423,7 @@ function handleGetAdminSummary(adminTaiKhoan) {
     success: true,
     list: list,
     isSystemLocked: isSystemLocked(),
+    locks: getModuleLocksObject(),
     columnConfig: getColumnConfig(),
     schoolYear: getSchoolYearFromSheet(ss)
   });
@@ -3600,19 +3658,19 @@ function handleSaveGdtcData(taiKhoan, dataJson, isAdmin) {
     return jsonResponse({ success: true, message: "Tài khoản Quản trị / BGH không tham gia kê khai tiết dạy." });
   }
 
-  const isUserAdmin = isAdmin === true;
-  if (isSystemLocked() && !isUserAdmin) {
-    return jsonResponse({
-      success: false,
-      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
-    });
-  }
-
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheetGdtc = ss.getSheetByName(SHEET_DATA_GDTC);
   if (!sheetGdtc) {
     syncDataGdtcWithData(true);
     sheetGdtc = ss.getSheetByName(SHEET_DATA_GDTC);
+  }
+
+  const isUserAdmin = isAdmin === true;
+  if (isSystemLocked("p3") && !isUserAdmin && !isTeacherRowRejectedInSheet(sheetGdtc, taiKhoan, 3)) {
+    return jsonResponse({
+      success: false,
+      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
+    });
   }
 
   const lastRow = sheetGdtc.getLastRow();

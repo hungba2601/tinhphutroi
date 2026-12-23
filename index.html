@@ -5561,6 +5561,7 @@ function handleLogin(taiKhoan, matKhau) {
     user: foundUser,
     data: teacherDataJson,
     isSystemLocked: isSystemLocked(),
+    locks: getModuleLocksObject(),
     columnConfig: getColumnConfig(),
     matchedSchool: matchedSchool,
     backendVersion: BACKEND_VERSION
@@ -5886,6 +5887,7 @@ function handleGetData(taiKhoan) {
     lopDay: teacherLopDay,
     user: userProfile,
     isSystemLocked: isSystemLocked(),
+    locks: getModuleLocksObject(),
     columnConfig: getColumnConfig()
   });
 }
@@ -6151,6 +6153,7 @@ function handleGetAdminSummary(adminTaiKhoan) {
     success: true,
     list: list,
     isSystemLocked: isSystemLocked(),
+    locks: getModuleLocksObject(),
     columnConfig: getColumnConfig()
   });
 }
