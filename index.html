@@ -21872,7 +21872,7 @@ function handleGetAllGdtcData() {
     }
 
     function confirmHoaNhapGradeClassesSelection() {
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      if (isHoaNhapLockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể thay đổi lớp giảng dạy!", "warning");
         return;
       }
@@ -21900,7 +21900,7 @@ function handleGetAllGdtcData() {
     }
 
     function removeHoaNhapTeacherClass(cls) {
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      if (isHoaNhapLockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể thay đổi lớp giảng dạy!", "warning");
         return;
       }
@@ -22938,7 +22938,7 @@ function handleGetAllGdtcData() {
 
     function confirmAddHoaNhapRow(e) {
       if (e) e.preventDefault();
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      if (isHoaNhapLockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể thêm lớp/học sinh mới!", "warning");
         return;
       }
