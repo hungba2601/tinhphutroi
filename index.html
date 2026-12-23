@@ -17076,7 +17076,7 @@ function handleGetAllGdtcData() {
               <th class="py-3 px-2 text-center min-w-[78px] bg-slate-50">ĐM ${semLabelShort}</th>
               <th class="py-3 px-2 text-center min-w-[92px] bg-blue-50/60 text-blue-900 font-black">Thực dạy ${semLabelShort}</th>
               <th class="py-3 px-2 text-center min-w-[88px] bg-emerald-100/70 text-emerald-950 font-black">Vượt ${semLabelShort}</th>
-              <th class="py-3 px-2 text-center min-w-[78px] sticky right-0 z-20 bg-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">Thao Tác</th>
+              <th class="py-3 px-2 text-center min-w-[148px] w-[148px] sticky right-0 z-20 bg-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">Thao Tác</th>
             </tr>
           `;
         }
@@ -17156,15 +17156,16 @@ function handleGetAllGdtcData() {
             <td class="py-2.5 px-2 text-center font-black text-xs sm:text-sm ${isMissing ? 'text-rose-900 bg-rose-200/80 font-black' : (semOvertime >= 0 ? 'text-emerald-950 bg-emerald-100/70' : 'text-rose-600')}">
               ${semOvertime > 0 ? '+' + formatNumber(semOvertime) : formatNumber(semOvertime)}
             </td>
-            <td class="py-2.5 px-2 text-center whitespace-nowrap sticky right-0 z-10 ${rowBgSticky} shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
+            <td class="py-2.5 px-2 text-center whitespace-nowrap min-w-[148px] w-[148px] sticky right-0 z-10 ${rowBgSticky} shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
               <div class="flex items-center justify-center gap-1.5">
                 <button onclick="openAdminTeacherEditModal('${escapeJs(t.taiKhoan)}')" title="Xem chi tiết sổ kê khai"
-                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 transition flex items-center justify-center text-xs shadow-2xs active:scale-95">
+                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 transition flex items-center justify-center text-xs shadow-2xs active:scale-95 shrink-0">
                   <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </button>
                 <button onclick="openRejectDeclarationModal('p1', '${escapeJs(t.taiKhoan)}')" title="${isRejectedRow ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}"
-                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center text-xs shadow-2xs active:scale-95">
+                  class="px-2.5 h-7 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[11px] font-bold shadow-2xs active:scale-95 shrink-0">
                   <i class="fa-solid fa-ban"></i>
+                  <span>${isRejectedRow ? 'Đã từ chối' : 'Từ chối'}</span>
                 </button>
                 ${isSuperAdmin(currentUser.quyen) ? `
                   <button onclick="openResetDeclarationModal('${escapeJs(t.taiKhoan)}')" title="Xóa dữ liệu kê khai tiết"
@@ -24444,7 +24445,7 @@ function handleGetAllGdtcData() {
                   class="px-2 h-7 rounded-lg ${r.isRejected ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[10.5px] font-bold"
                   title="${r.isRejected ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}">
                   <i class="fa-solid fa-ban"></i>
-                  <span class="hidden xl:inline">${r.isRejected ? 'Đã từ chối' : 'Từ chối'}</span>
+                  <span>${r.isRejected ? 'Đã từ chối' : 'Từ chối'}</span>
                 </button>
               </div>
             ` : `--`}
