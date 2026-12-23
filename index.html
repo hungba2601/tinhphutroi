@@ -2239,6 +2239,7 @@
                   <th colspan="3" class="border border-slate-300 px-4 py-2.5 bg-amber-50 text-amber-950 font-black">
                     Số tiết dạy trong học kỳ
                   </th>
+                  <th rowspan="2" class="border border-slate-300 px-3 py-3 w-36">Thao tác</th>
                 </tr>
                 <!-- Hàng tiêu đề 2 theo Hình H4 -->
                 <tr class="bg-slate-50 text-slate-800 font-bold text-center">
@@ -2272,6 +2273,7 @@
                     id="gdtc-summary-sum-phucap">
                     0
                   </td>
+                  <td class="border border-slate-300 px-3 py-3 bg-slate-100"></td>
                 </tr>
               </tfoot>
             </table>
@@ -5137,6 +5139,26 @@ function handleGetAllHoaNhapData() {
   }
 }
 
+function isTeacherRowRejectedInSheet(sheet, taiKhoan, jsonColIndex) {
+  if (!sheet || !taiKhoan) return false;
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt;= 1) return false;
+  const vals = sheet.getRange(2, 1, lastRow - 1, jsonColIndex).getValues();
+  const disp = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  for (let i = 0; i &lt; vals.length; i++) {
+    const tk = String(disp[i][0] || vals[i][0] || "").trim();
+    if (isUsernameMatch(tk, taiKhoan)) {
+      const rawJson = vals[i][jsonColIndex - 1];
+      if (!rawJson) return false;
+      try {
+        const parsed = typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson;
+        if (parsed &amp;&amp; parsed._rejected &amp;&amp; parsed._rejected.status === "rejected") return true;
+      } catch (e) { }
+    }
+  }
+  return false;
+}
+
 function handleSaveHoaNhapData(taiKhoan, dataJson, isAdmin) {
   if (!taiKhoan) return jsonResponse({ success: false, message: "Thiếu tài khoản!" });
 
@@ -5146,20 +5168,20 @@ function handleSaveHoaNhapData(taiKhoan, dataJson, isAdmin) {
     return jsonResponse({ success: true, message: "Tài khoản Quản trị / BGH không tham gia kê khai tiết dạy." });
   }
 
-  // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin)
-  const isUserAdmin = isAdmin === true;
-  if (isSystemLocked() &amp;&amp; !isUserAdmin) {
-    return jsonResponse({
-      success: false,
-      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
-    });
-  }
-
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheetDuLieuHN = getSheetFlexible(ss, SHEET_DULIEU_HOA_NHAP, ["dulieu_hoanhap", "DULIEU_HOANHAP"]);
   if (!sheetDuLieuHN) {
     syncDuLieuHoaNhapWithData(true);
     sheetDuLieuHN = getSheetFlexible(ss, SHEET_DULIEU_HOA_NHAP, ["dulieu_hoanhap", "DULIEU_HOANHAP"]);
+  }
+
+  // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin hoặc GV đang bị từ chối nộp lại)
+  const isUserAdmin = isAdmin === true;
+  if (isSystemLocked() &amp;&amp; !isUserAdmin &amp;&amp; !isTeacherRowRejectedInSheet(sheetDuLieuHN, taiKhoan, 3)) {
+    return jsonResponse({
+      success: false,
+      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
+    });
   }
 
   const lastRow = sheetDuLieuHN.getLastRow();
@@ -5511,15 +5533,6 @@ function handleSaveData(taiKhoan, tenGv, dataJson, isAdmin, lopDay) {
     return jsonResponse({ success: false, message: "Thiếu thông tin tài khoản để lưu!" });
   }
 
-  // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin)
-  const isUserAdmin = isAdmin === true || String(taiKhoan).trim().toLowerCase() === "admin";
-  if (isSystemLocked() &amp;&amp; !isUserAdmin) {
-    return jsonResponse({
-      success: false,
-      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
-    });
-  }
-
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheetDuLieu = ss.getSheetByName(SHEET_DULIEU);
   if (!sheetDuLieu) {
@@ -5527,6 +5540,15 @@ function handleSaveData(taiKhoan, tenGv, dataJson, isAdmin, lopDay) {
     sheetDuLieu.appendRow(["TK", "TÊN GV", "DỮ LIỆU GV NHẬP DANG JSON", "LỚP DẠY"]);
     const duLieuHeader = sheetDuLieu.getRange(1, 1, 1, 4);
     duLieuHeader.setFontWeight("bold").setBackground("#0d9488").setFontColor("#ffffff");
+  }
+
+  // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin hoặc GV đang bị từ chối nộp lại)
+  const isUserAdmin = isAdmin === true || String(taiKhoan).trim().toLowerCase() === "admin";
+  if (isSystemLocked() &amp;&amp; !isUserAdmin &amp;&amp; !isTeacherRowRejectedInSheet(sheetDuLieu, taiKhoan, 3)) {
+    return jsonResponse({
+      success: false,
+      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
+    });
   }
 
   const tkClean = String(taiKhoan).trim();
@@ -6779,19 +6801,19 @@ function handleSaveGdtcData(taiKhoan, dataJson, isAdmin) {
     return jsonResponse({ success: true, message: "Tài khoản Quản trị / BGH không tham gia kê khai tiết dạy." });
   }
 
-  const isUserAdmin = isAdmin === true;
-  if (isSystemLocked() &amp;&amp; !isUserAdmin) {
-    return jsonResponse({
-      success: false,
-      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
-    });
-  }
-
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheetGdtc = ss.getSheetByName(SHEET_DATA_GDTC);
   if (!sheetGdtc) {
     syncDataGdtcWithData(true);
     sheetGdtc = ss.getSheetByName(SHEET_DATA_GDTC);
+  }
+
+  const isUserAdmin = isAdmin === true;
+  if (isSystemLocked() &amp;&amp; !isUserAdmin &amp;&amp; !isTeacherRowRejectedInSheet(sheetGdtc, taiKhoan, 3)) {
+    return jsonResponse({
+      success: false,
+      message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
+    });
   }
 
   const lastRow = sheetGdtc.getLastRow();
@@ -7914,6 +7936,97 @@ function handleGetAllGdtcData() {
     class="fixed bottom-6 right-6 z-[120] flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 text-white shadow-xl transition-all duration-300 translate-y-20 opacity-0 pointer-events-none text-xs sm:text-sm font-semibold max-w-sm">
     <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
     <span id="toast-msg">Thông báo</span>
+  </div>
+
+  <!-- ========================================================
+       8.0 MODAL TỪ CHỐI KÊ KHAI (ADMIN / BGH) & THÔNG BÁO TỪ CHỐI (GV)
+       ======================================================== -->
+  <div id="reject-declaration-modal"
+    class="fixed inset-0 z-[96] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full border border-rose-200 p-6 sm:p-7 relative overflow-hidden">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-ban"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-slate-900">Từ Chối Kê Khai Giáo Viên</h3>
+            <p id="reject-modal-sub-label" class="text-xs font-semibold text-rose-600 mt-0.5">Phân hệ 1</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeRejectDeclarationModal()"
+          class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-4 text-xs space-y-1">
+        <p><span class="text-slate-500 font-semibold">Giáo viên:</span> <strong id="reject-modal-teacher-name" class="text-slate-900">--</strong></p>
+        <p><span class="text-slate-500 font-semibold">Tài khoản:</span> <code id="reject-modal-teacher-tk" class="font-mono text-slate-700">--</code></p>
+      </div>
+
+      <div class="mb-4">
+        <label for="reject-modal-reason-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+          Nội dung kê khai sai / Lý do từ chối <span class="text-slate-400 font-normal">(không bắt buộc)</span>
+        </label>
+        <textarea id="reject-modal-reason-input" rows="3"
+          placeholder="Nhập nội dung kê khai sai để giáo viên biết và chỉnh sửa lại (VD: Sai số tuần tuần 1-12, thiếu minh chứng...)..."
+          class="w-full rounded-2xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none"></textarea>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 mb-5 text-[11.5px] text-amber-900 leading-relaxed flex items-start gap-2">
+        <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
+        <span>Khi xác nhận từ chối: giáo viên sẽ chuyển sang trạng thái <strong>Đã từ chối</strong>, <strong>không được tính vào thống kê/báo cáo</strong>, và được <strong>mở khóa kê khai riêng</strong> để sửa và nộp lại (các giáo viên khác vẫn giữ nguyên trạng thái khóa).</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2.5">
+        <button type="button" id="btn-cancel-reject-modal" onclick="closeRejectDeclarationModal()"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+          Hủy
+        </button>
+        <button type="button" id="btn-unreject-declaration" onclick="confirmUnrejectTeacherDeclaration()"
+          class="hidden px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs sm:text-sm transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i>Hủy Từ Chối
+        </button>
+        <button type="button" id="btn-confirm-reject-declaration" onclick="confirmRejectTeacherDeclaration()"
+          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-rose-600/30 transition flex items-center gap-2">
+          <i class="fa-solid fa-ban"></i>
+          <span>Xác Nhận Từ Chối</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="teacher-rejected-notice-modal"
+    class="fixed inset-0 z-[97] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full border-2 border-rose-300 p-6 sm:p-7 relative overflow-hidden">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md shadow-rose-600/30">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-rose-950">Kê Khai Đã Bị Từ Chối</h3>
+          <p id="teacher-rejected-modal-sub" class="text-xs font-bold text-rose-600 mt-0.5">Ban Giám hiệu / Quản trị đã trả lại hồ sơ</p>
+        </div>
+      </div>
+
+      <div id="teacher-rejected-modal-reason-box" class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 mb-4 text-xs sm:text-sm text-rose-950">
+        <p class="font-bold text-rose-800 mb-1">Nội dung kê khai sai / Lý do từ chối:</p>
+        <p id="teacher-rejected-modal-reason-text" class="whitespace-pre-line leading-relaxed font-medium"></p>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-5 text-xs text-emerald-900 leading-relaxed flex items-start gap-2">
+        <i class="fa-solid fa-lock-open text-emerald-600 mt-0.5 shrink-0"></i>
+        <span>Hệ thống đã <strong>mở khóa kê khai riêng cho Thầy/Cô</strong> ở phân hệ này. Vui lòng kiểm tra, chỉnh sửa lại số liệu cho đúng rồi nhấn <strong>Lưu Lên Google Sheet</strong> để nộp lại.</span>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="closeTeacherRejectedNoticeModal()"
+          class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md transition">
+          Đã Hiểu, Tiến Hành Sửa Lại
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================
@@ -11560,6 +11673,7 @@ function handleGetAllGdtcData() {
       targetStore.hk2_declared = (parsed.hk2_declared !== undefined) ? !!parsed.hk2_declared : stats.hasDeclaredHk2;
       targetStore.hk1_saved = !!(parsed.hk1_saved !== undefined ? parsed.hk1_saved : targetStore.hk1_declared);
       targetStore.hk2_saved = !!(parsed.hk2_saved !== undefined ? parsed.hk2_saved : targetStore.hk2_declared);
+      targetStore._rejected = (parsed._rejected && typeof parsed._rejected === 'object') ? Object.assign({}, parsed._rejected) : null;
       return true;
     }
 
@@ -16457,8 +16571,295 @@ function handleGetAllGdtcData() {
     let adminSummarySemester = 'hk1'; // 'hk1' | 'hk2' | 'all'
     let adminSummaryOvertimeFilter = 'all'; // 'all' | 'overtime' | 'no_overtime'
 
+    /* =======================================================
+       HỆ THỐNG TỪ CHỐI KÊ KHAI & MỞ KHÓA RIÊNG (DÙNG CHUNG 3 PHÂN HỆ)
+       ======================================================= */
+    let currentRejectContext = null; // { sub: 'p1'|'p2'|'p3', taiKhoan: '...' }
+    const _shownRejectionNoticeSession = {};
+
+    function parseTeacherStoreSafe(raw) {
+      if (!raw) return null;
+      if (typeof raw === 'object') return raw;
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function isStoreRejected(store) {
+      const s = parseTeacherStoreSafe(store);
+      return !!(s && s._rejected && s._rejected.status === 'rejected');
+    }
+
+    function getStoreRejectionInfo(store) {
+      const s = parseTeacherStoreSafe(store);
+      return (s && s._rejected && s._rejected.status === 'rejected') ? s._rejected : null;
+    }
+
+    function isTeacherRejectedInP1(teacher) {
+      return !!(teacher && isStoreRejected(teacher.dataJson));
+    }
+
+    function isTeacherRejectedInP2(teacher) {
+      if (!teacher) return false;
+      return isStoreRejected(teacher._hnStore || teacher.dataHoaNhapJson);
+    }
+
+    function isTeacherRejectedInP3(teacher) {
+      if (!teacher) return false;
+      const store = typeof getTeacherGdtcStore === 'function' ? getTeacherGdtcStore(teacher) : null;
+      return isStoreRejected(store);
+    }
+
+    function isP1LockedForCurrentUser() {
+      if (isSystemLocked !== true) return false;
+      if (currentUser && isRoleAdmin(currentUser.quyen)) return false;
+      if (typeof dataStore !== 'undefined' && isStoreRejected(dataStore)) return false;
+      return true;
+    }
+
+    function isHoaNhapLockedForCurrentUser() {
+      if (isSystemLocked !== true) return false;
+      if (currentUser && isRoleAdmin(currentUser.quyen)) return false;
+      if (typeof hoaNhapDataStore !== 'undefined' && isStoreRejected(hoaNhapDataStore)) return false;
+      return true;
+    }
+
+    function isGdtcLockedForCurrentUser() {
+      if (!checkSystemLocked()) return false;
+      if (currentUser && (isRoleAdmin(currentUser.quyen) || isRoleBgh(currentUser.quyen) || currentUser.isLoggedInAsAdmin)) return false;
+      if (typeof gdtcTeacherStore !== 'undefined' && isStoreRejected(gdtcTeacherStore)) return false;
+      return true;
+    }
+
+    function getTeacherRejectionBannerHtml(store, subLabel, saveFnExpr) {
+      const rej = getStoreRejectionInfo(store);
+      if (!rej) return '';
+      const reasonText = (rej.reason || '').trim();
+      return `
+        <div class="mb-4 p-4 sm:p-5 rounded-3xl bg-rose-50 border-2 border-rose-400 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md shadow-rose-600/30">
+              <i class="fa-solid fa-ban"></i>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-black text-sm sm:text-base text-rose-950 uppercase tracking-tight">
+                  KÊ KHAI ĐÃ BỊ TỪ CHỐI (${escapeHtml(subLabel)})
+                </h4>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-600 text-white shadow-2xs">
+                  <i class="fa-solid fa-lock-open mr-1"></i>Đã mở khóa riêng để sửa &amp; nộp lại
+                </span>
+              </div>
+              ${reasonText
+                ? `<p class="text-xs sm:text-sm text-rose-900 font-semibold"><strong>Lý do từ chối:</strong> ${escapeHtml(reasonText)}</p>`
+                : `<p class="text-xs text-rose-800">Ban Giám hiệu / Quản trị đã yêu cầu Thầy/Cô kiểm tra và kê khai lại số liệu.</p>`}
+            </div>
+          </div>
+          ${saveFnExpr ? `
+            <button type="button" onclick="${saveFnExpr}"
+              class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-md transition flex items-center gap-2 shrink-0">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Lưu Nộp Lại Google Sheet</span>
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function checkAndShowTeacherRejectionNotice(sub, store) {
+      if (!currentUser || !currentUser.taiKhoan) return;
+      if (isRoleAdmin(currentUser.quyen) || isRoleBgh(currentUser.quyen) || currentUser.isLoggedInAsAdmin) return;
+      const rej = getStoreRejectionInfo(store);
+      if (!rej) return;
+      const sessionKey = `${sub}_${normalizeUsername(currentUser.taiKhoan)}_${rej.rejectedAt || '1'}`;
+      if (_shownRejectionNoticeSession[sessionKey]) return;
+      _shownRejectionNoticeSession[sessionKey] = true;
+
+      const subNames = {
+        p1: 'Phân hệ 1: Sổ Tính Tiết Vượt Định Mức',
+        p2: 'Phân hệ 2: Sổ Tính Phụ Trội Dạy Hòa Nhập',
+        p3: 'Phân hệ 3: Tiết Dạy Thực Hành Thể Dục (GDTC)'
+      };
+      const modal = document.getElementById('teacher-rejected-notice-modal');
+      const subEl = document.getElementById('teacher-rejected-modal-sub');
+      const reasonBox = document.getElementById('teacher-rejected-modal-reason-box');
+      const reasonTextEl = document.getElementById('teacher-rejected-modal-reason-text');
+      if (!modal) return;
+      if (subEl) subEl.textContent = subNames[sub] || '';
+      const reason = (rej.reason || '').trim();
+      if (reason) {
+        if (reasonBox) reasonBox.classList.remove('hidden');
+        if (reasonTextEl) reasonTextEl.textContent = reason;
+      } else {
+        if (reasonBox) reasonBox.classList.add('hidden');
+        if (reasonTextEl) reasonTextEl.textContent = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeTeacherRejectedNoticeModal() {
+      const modal = document.getElementById('teacher-rejected-notice-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openRejectDeclarationModal(sub, taiKhoan) {
+      const teacher = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, taiKhoan));
+      if (!teacher) {
+        showToast("Không tìm thấy thông tin giáo viên!", "error");
+        return;
+      }
+      currentRejectContext = { sub, taiKhoan: teacher.taiKhoan };
+      const subNames = {
+        p1: 'Phân hệ 1: Sổ Tính Tiết Vượt Định Mức',
+        p2: 'Phân hệ 2: Sổ Tính Phụ Trội Dạy Hòa Nhập',
+        p3: 'Phân hệ 3: Tiết Dạy Thực Hành Thể Dục (GDTC)'
+      };
+      let existingRej = null;
+      if (sub === 'p1') existingRej = getStoreRejectionInfo(teacher.dataJson);
+      else if (sub === 'p2') existingRej = getStoreRejectionInfo(teacher._hnStore || teacher.dataHoaNhapJson);
+      else if (sub === 'p3') existingRej = getStoreRejectionInfo(typeof getTeacherGdtcStore === 'function' ? getTeacherGdtcStore(teacher) : null);
+
+      const modal = document.getElementById('reject-declaration-modal');
+      const subEl = document.getElementById('reject-modal-sub-label');
+      const nameEl = document.getElementById('reject-modal-teacher-name');
+      const tkEl = document.getElementById('reject-modal-teacher-tk');
+      const reasonInput = document.getElementById('reject-modal-reason-input');
+      const btnUnreject = document.getElementById('btn-unreject-declaration');
+
+      if (subEl) subEl.textContent = subNames[sub] || '';
+      if (nameEl) nameEl.textContent = teacher.tenGv || teacher.taiKhoan;
+      if (tkEl) tkEl.textContent = normalizeUsername(teacher.taiKhoan);
+      if (reasonInput) reasonInput.value = existingRej ? (existingRej.reason || '') : '';
+      if (btnUnreject) {
+        if (existingRej) btnUnreject.classList.remove('hidden');
+        else btnUnreject.classList.add('hidden');
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeRejectDeclarationModal() {
+      const modal = document.getElementById('reject-declaration-modal');
+      if (modal) modal.classList.add('hidden');
+      currentRejectContext = null;
+    }
+
+    async function saveTeacherRejectionState(sub, teacher, rejectedObjOrNull) {
+      const isNotConfigured = !GOOGLE_APPS_SCRIPT_URL || GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE");
+      if (sub === 'p1') {
+        let store = parseTeacherStoreSafe(teacher.dataJson) || initEmptyDataStore();
+        if (rejectedObjOrNull) store._rejected = rejectedObjOrNull;
+        else delete store._rejected;
+        const jsonStr = JSON.stringify(store);
+        if (!isNotConfigured) {
+          const res = await callGasBackend({
+            action: "saveData",
+            taiKhoan: teacher.taiKhoan,
+            tenGv: teacher.tenGv || teacher.taiKhoan,
+            dataJson: jsonStr,
+            lopDay: teacher.lopDay || "",
+            isAdmin: true
+          });
+          if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái từ chối (Phân hệ 1)");
+        }
+        teacher.dataJson = jsonStr;
+        localStorage.setItem(`offline_data_${normalizeUsername(teacher.taiKhoan)}`, jsonStr);
+        if (typeof updateAdminSummaryFilterButtons === 'function') updateAdminSummaryFilterButtons();
+        if (typeof renderAdminSummaryTable === 'function') renderAdminSummaryTable();
+        if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
+      } else if (sub === 'p2') {
+        let store = parseTeacherStoreSafe(teacher._hnStore || teacher.dataHoaNhapJson) || { hk1: [], hk2: [], monGv: teacher.monGv || "" };
+        if (rejectedObjOrNull) store._rejected = rejectedObjOrNull;
+        else delete store._rejected;
+        const jsonStr = JSON.stringify(store);
+        if (!isNotConfigured) {
+          const res = await callGasBackend({
+            action: "saveHoaNhapData",
+            taiKhoan: teacher.taiKhoan,
+            dataJson: jsonStr,
+            isAdmin: true
+          });
+          if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái từ chối (Phân hệ 2)");
+        }
+        teacher._hnStore = store;
+        teacher.dataHoaNhapJson = jsonStr;
+        localStorage.setItem(`offline_hoanhap_data_${teacher.taiKhoan}`, jsonStr);
+        if (typeof renderHoaNhapAdminView === 'function') renderHoaNhapAdminView();
+      } else if (sub === 'p3') {
+        const baseStore = (typeof getTeacherGdtcStore === 'function' ? getTeacherGdtcStore(teacher) : null) || { classes: [], hk1: [], hk2: [] };
+        const store = JSON.parse(JSON.stringify(baseStore));
+        if (rejectedObjOrNull) store._rejected = rejectedObjOrNull;
+        else delete store._rejected;
+        const jsonStr = JSON.stringify(store);
+        if (!isNotConfigured) {
+          const res = await callGasBackend({
+            action: "saveGdtcData",
+            taiKhoan: teacher.taiKhoan,
+            dataJson: jsonStr,
+            isAdmin: true
+          });
+          if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái từ chối (Phân hệ 3)");
+        }
+        teacher._gdtcStore = store;
+        teacher.dataGdtcJson = jsonStr;
+        if (typeof gdtcAllDataMap === 'object' && gdtcAllDataMap) {
+          const cleanTk = String(teacher.taiKhoan || '').replace(/^'+/, '').toLowerCase();
+          gdtcAllDataMap[cleanTk] = jsonStr;
+        }
+        localStorage.setItem('gdtc_data_' + teacher.taiKhoan, jsonStr);
+        if (typeof renderGdtcAdminTeachersTable === 'function') renderGdtcAdminTeachersTable();
+        if (typeof renderGdtcAdminSummaryTable === 'function') renderGdtcAdminSummaryTable();
+      }
+    }
+
+    async function confirmRejectTeacherDeclaration() {
+      if (!currentRejectContext) return;
+      const { sub, taiKhoan } = currentRejectContext;
+      const teacher = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, taiKhoan));
+      if (!teacher) return;
+
+      const reason = (document.getElementById('reject-modal-reason-input')?.value || '').trim();
+      const btn = document.getElementById('btn-confirm-reject-declaration');
+      if (btn) btn.disabled = true;
+      try {
+        const rejObj = {
+          status: 'rejected',
+          reason: reason,
+          rejectedBy: (currentUser && (currentUser.tenGv || currentUser.taiKhoan)) || 'BGH/Admin',
+          rejectedAt: new Date().toISOString()
+        };
+        await saveTeacherRejectionState(sub, teacher, rejObj);
+        closeRejectDeclarationModal();
+        showToast(`Đã từ chối kê khai của ${teacher.tenGv || teacher.taiKhoan} và mở khóa riêng cho giáo viên sửa lại!`, "warning");
+      } catch (err) {
+        showToast("Lỗi từ chối: " + err.message, "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function confirmUnrejectTeacherDeclaration() {
+      if (!currentRejectContext) return;
+      const { sub, taiKhoan } = currentRejectContext;
+      const teacher = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, taiKhoan));
+      if (!teacher) return;
+
+      const btn = document.getElementById('btn-unreject-declaration');
+      if (btn) btn.disabled = true;
+      try {
+        await saveTeacherRejectionState(sub, teacher, null);
+        closeRejectDeclarationModal();
+        showToast(`Đã hủy trạng thái từ chối của ${teacher.tenGv || teacher.taiKhoan}.`, "success");
+      } catch (err) {
+        showToast("Lỗi hủy từ chối: " + err.message, "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function getTeacherOvertimeBySemester(teacher, semester) {
-      if (!teacher) return 0;
+      if (!teacher || isTeacherRejectedInP1(teacher)) return 0;
       const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
       if (semester === 'hk1') return stats.hasDeclaredHk1 ? (stats.hk1Overtime || 0) : 0;
       if (semester === 'hk2') return stats.hasDeclaredHk2 ? (stats.hk2Overtime || 0) : 0;
@@ -16577,6 +16978,7 @@ function handleGetAllGdtcData() {
       let hasAnyBothDeclared = false;
 
       filteredTeachers.forEach(t => {
+        if (isTeacherRejectedInP1(t)) return;
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
         if (stats.hasDeclaredHk1) submittedTeachersHk1++;
         if (stats.hasDeclaredHk2) submittedTeachersHk2++;
@@ -16663,21 +17065,25 @@ function handleGetAllGdtcData() {
         }
 
         filteredTeachers.forEach((t, idx) => {
+          const isRejectedRow = isTeacherRejectedInP1(t);
+          const rejInfo = isRejectedRow ? getStoreRejectionInfo(t.dataJson) : null;
           const stats = calculateTeacherOvertimeTotals(t.dataJson);
           const missSem = checkTeacherMissingWeeks(t.dataJson, semKey);
-          const isMissing = missSem.isMissing;
+          const isMissing = !isRejectedRow && missSem.isMissing;
           const dmSem = isHk1 ? stats.hk1Quota : stats.hk2Quota;
-          const semActual = isHk1 ? stats.hk1Actual : stats.hk2Actual;
-          const semOvertime = isHk1 ? stats.hk1Overtime : stats.hk2Overtime;
+          const semActual = isRejectedRow ? 0 : (isHk1 ? stats.hk1Actual : stats.hk2Actual);
+          const semOvertime = isRejectedRow ? 0 : (isHk1 ? stats.hk1Overtime : stats.hk2Overtime);
           const weeklyList = (isHk1 ? stats.hk1WeeklyActuals : stats.hk2WeeklyActuals) || [];
-          const rowBgSticky = isMissing ? 'bg-rose-50' : (idx % 2 === 0 ? 'bg-white' : 'bg-slate-50');
+          const rowBgSticky = isRejectedRow ? 'bg-rose-50' : (isMissing ? 'bg-rose-50' : (idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'));
 
           const weekCellsHtml = weeksCfg.map((w, wIdx) => {
             const wInfo = weeklyList[wIdx] || { actual: 0, quota: 0, overtime: 0, hasActivity: false };
-            sumWeekTotals[wIdx] += Number(wInfo.actual || 0);
+            if (!isRejectedRow) sumWeekTotals[wIdx] += Number(wInfo.actual || 0);
             const isCellMissing = isMissing && !wInfo.hasActivity;
             let cellCls = 'text-slate-300 font-normal';
-            if (isCellMissing) {
+            if (isRejectedRow) {
+              cellCls = 'text-rose-400 line-through font-normal';
+            } else if (isCellMissing) {
               cellCls = 'bg-rose-100/70 text-rose-600 font-bold';
             } else if (wInfo.hasActivity) {
               if (wInfo.overtime > 0) cellCls = 'text-emerald-700 font-extrabold bg-emerald-100/60';
@@ -16691,14 +17097,19 @@ function handleGetAllGdtcData() {
           }).join('');
 
           const tr = document.createElement('tr');
-          tr.className = isMissing
+          tr.className = (isRejectedRow || isMissing)
             ? "bg-rose-50 hover:bg-rose-100/90 text-rose-950 font-medium border-l-4 border-l-rose-500 shadow-2xs"
             : (idx % 2 === 0 ? "bg-white hover:bg-slate-50 transition" : "bg-slate-50/60 hover:bg-slate-100 transition");
           tr.innerHTML = `
-            <td class="py-2.5 px-2 text-center font-bold sticky left-0 z-10 ${rowBgSticky} ${isMissing ? 'text-rose-700' : 'text-slate-500'}">${idx + 1}</td>
-            <td class="py-2.5 px-3 font-bold sticky left-10 z-10 ${rowBgSticky} shadow-[4px_0_6px_-2px_rgba(0,0,0,0.06)] ${isMissing ? 'text-rose-950' : 'text-slate-900'}">
+            <td class="py-2.5 px-2 text-center font-bold sticky left-0 z-10 ${rowBgSticky} ${isMissing || isRejectedRow ? 'text-rose-700' : 'text-slate-500'}">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-bold sticky left-10 z-10 ${rowBgSticky} shadow-[4px_0_6px_-2px_rgba(0,0,0,0.06)] ${isMissing || isRejectedRow ? 'text-rose-950' : 'text-slate-900'}">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span>${t.tenGv || t.taiKhoan}</span>
+                ${isRejectedRow ? `
+                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-2xs" title="${escapeHtml(rejInfo && rejInfo.reason ? 'Lý do: ' + rejInfo.reason : 'Đã từ chối kê khai')}">
+                    <i class="fa-solid fa-ban"></i>Đã từ chối
+                  </span>
+                ` : ''}
                 ${isMissing ? `
                   <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs" title="Thiếu tại: ${missSem.missingWeekLabels.join(', ')}">
                     <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>Thiếu ${missSem.missingWeeks.length}t
@@ -16720,6 +17131,11 @@ function handleGetAllGdtcData() {
                 <button onclick="openAdminTeacherEditModal('${escapeJs(t.taiKhoan)}')" title="Xem chi tiết sổ kê khai"
                   class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 transition flex items-center justify-center text-xs shadow-2xs active:scale-95">
                   <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </button>
+                <button onclick="openRejectDeclarationModal('p1', '${escapeJs(t.taiKhoan)}')" title="${isRejectedRow ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}"
+                  class="px-2 h-7 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[11px] font-bold shadow-2xs active:scale-95">
+                  <i class="fa-solid fa-ban"></i>
+                  <span class="hidden xl:inline">${isRejectedRow ? 'Đã từ chối' : 'Từ chối'}</span>
                 </button>
                 ${isSuperAdmin(currentUser.quyen) ? `
                   <button onclick="openResetDeclarationModal('${escapeJs(t.taiKhoan)}')" title="Xóa dữ liệu kê khai tiết"
@@ -16823,19 +17239,26 @@ function handleGetAllGdtcData() {
 
         // Tbody Cả Năm
         filteredTeachers.forEach((t, idx) => {
+          const isRejectedRow = isTeacherRejectedInP1(t);
+          const rejInfo = isRejectedRow ? getStoreRejectionInfo(t.dataJson) : null;
           const stats = calculateTeacherOvertimeTotals(t.dataJson);
           const missHk1 = checkTeacherMissingWeeks(t.dataJson, 'hk1');
           const missHk2 = checkTeacherMissingWeeks(t.dataJson, 'hk2');
-          const isMissing = missHk1.isMissing || missHk2.isMissing;
+          const isMissing = !isRejectedRow && (missHk1.isMissing || missHk2.isMissing);
           const tr = document.createElement('tr');
-          tr.className = isMissing
+          tr.className = (isRejectedRow || isMissing)
             ? "bg-rose-50 hover:bg-rose-100/90 text-rose-950 font-medium border-l-4 border-l-rose-500 shadow-2xs"
             : (idx % 2 === 0 ? "bg-white hover:bg-slate-50 transition" : "bg-slate-50/60 hover:bg-slate-100 transition");
           tr.innerHTML = `
-            <td class="py-3 px-2 text-center font-bold ${isMissing ? 'text-rose-700' : 'text-slate-500'}">${idx + 1}</td>
-            <td class="py-3 px-3 font-bold ${isMissing ? 'text-rose-950' : 'text-slate-900'}">
+            <td class="py-3 px-2 text-center font-bold ${isMissing || isRejectedRow ? 'text-rose-700' : 'text-slate-500'}">${idx + 1}</td>
+            <td class="py-3 px-3 font-bold ${isMissing || isRejectedRow ? 'text-rose-950' : 'text-slate-900'}">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span>${t.tenGv || t.taiKhoan}</span>
+                ${isRejectedRow ? `
+                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10.5px] font-black bg-rose-600 text-white shadow-2xs" title="${escapeHtml(rejInfo && rejInfo.reason ? 'Lý do: ' + rejInfo.reason : 'Đã từ chối kê khai')}">
+                    <i class="fa-solid fa-ban"></i>Đã từ chối
+                  </span>
+                ` : ''}
                 ${missHk1.isMissing ? `
                   <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10.5px] font-black bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}">
                     <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t
@@ -16868,6 +17291,11 @@ function handleGetAllGdtcData() {
                 <button onclick="openAdminTeacherEditModal('${escapeJs(t.taiKhoan)}')" title="Xem chi tiết sổ kê khai"
                   class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 transition flex items-center justify-center text-xs shadow-2xs active:scale-95">
                   <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </button>
+                <button onclick="openRejectDeclarationModal('p1', '${escapeJs(t.taiKhoan)}')" title="${isRejectedRow ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}"
+                  class="px-2 h-7 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[11px] font-bold shadow-2xs active:scale-95">
+                  <i class="fa-solid fa-ban"></i>
+                  <span class="hidden xl:inline">${isRejectedRow ? 'Đã từ chối' : 'Từ chối'}</span>
                 </button>
                 ${isSuperAdmin(currentUser.quyen) ? `
                   <button onclick="openResetDeclarationModal('${escapeJs(t.taiKhoan)}')" title="Xóa dữ liệu kê khai tiết"
@@ -17627,7 +18055,7 @@ function handleGetAllGdtcData() {
     let currentSchoolSummaryPdfFileName = "";
 
     function previewSchoolSummaryReport() {
-      const baseTeachers = getSummaryTeachersList();
+      const baseTeachers = getSummaryTeachersList().filter(t => !isTeacherRejectedInP1(t));
       const filteredTeachers = baseTeachers.filter(t => {
         const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
         if (adminSummaryOvertimeFilter === 'overtime') return ov > 0;
@@ -17647,6 +18075,7 @@ function handleGetAllGdtcData() {
       let hasAnyBothDeclared = false;
 
       filteredTeachers.forEach(t => {
+        if (isTeacherRejectedInP1(t)) return;
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
         sumHk1Quota += stats.hk1Quota;
         sumHk2Quota += stats.hk2Quota;
@@ -18035,7 +18464,7 @@ function handleGetAllGdtcData() {
       }
 
       // Lọc danh sách giáo viên chính xác (CHỈ LẤY QUYỀN GV, LOẠI BỎ TRIỆT ĐỂ ADMIN VÀ BGH)
-      const baseTeachers = getSummaryTeachersList();
+      const baseTeachers = getSummaryTeachersList().filter(t => !isTeacherRejectedInP1(t));
       const filteredTeachers = baseTeachers.filter(t => {
         const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
         if (adminSummaryOvertimeFilter === 'overtime') return ov > 0;
@@ -18084,6 +18513,7 @@ function handleGetAllGdtcData() {
       let hasAnyBothDeclared = false;
 
       filteredTeachers.forEach(t => {
+        if (isTeacherRejectedInP1(t)) return;
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
         sumHk1Quota += stats.hk1Quota;
         sumHk2Quota += stats.hk2Quota;
@@ -18353,7 +18783,7 @@ function handleGetAllGdtcData() {
        ======================================================= */
     // Kiểm tra xem hệ thống có đang bị Ban Giám hiệu khóa toàn trường hay không
     function isSemesterLocked(semId) {
-      return isSystemLocked === true;
+      return isP1LockedForCurrentUser();
     }
 
     function updateTeacherDeclarationNotice() {
@@ -18429,8 +18859,15 @@ function handleGetAllGdtcData() {
 
       const currentSemName = isCurrentHk1 ? 'Học Kỳ 1 (18 tuần)' : 'Học Kỳ 2 (17 tuần)';
 
+      // TRƯỜNG HỢP 1A: GIÁO VIÊN ĐÃ BỊ TỪ CHỐI -> MỞ KHÓA RIÊNG ĐỂ SỬA & NỘP LẠI
+      if (isStoreRejected(dataStore)) {
+        noticeBox.className = "mb-5 animate-fade-in";
+        noticeBox.innerHTML = getTeacherRejectionBannerHtml(dataStore, 'Phân hệ 1', 'saveDataToGoogleSheet(true)');
+        return;
+      }
+
       // TRƯỜNG HỢP 1: TOÀN TRƯỜNG ĐANG BỊ KHÓA BỞI ADMIN
-      if (isSystemLocked) {
+      if (isP1LockedForCurrentUser()) {
         noticeBox.className = "mb-5 p-4 sm:p-5 rounded-3xl bg-rose-50 border-2 border-rose-400 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in";
         noticeBox.innerHTML = `
           <div class="flex items-start sm:items-center gap-3.5">
@@ -18717,7 +19154,8 @@ function handleGetAllGdtcData() {
 
     function toggleSubjectDropdown(type, e) {
       if (e) e.stopPropagation();
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      const isLockedSub = type === 'p1' ? isP1LockedForCurrentUser() : isHoaNhapLockedForCurrentUser();
+      if (isLockedSub) {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể thay đổi môn giảng dạy!", "warning");
         return;
       }
@@ -19877,7 +20315,7 @@ function handleGetAllGdtcData() {
       if (!currentUser.taiKhoan) return;
       if (isSavingDataToSheet) return; // Chống bấm nhiều lần khi đang xử lý
 
-      if (isSystemLocked && !isRoleAdmin(currentUser.quyen)) {
+      if (isP1LockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường bởi Ban Giám hiệu. Không thể lưu dữ liệu!", "warning");
         return;
       }
@@ -19926,6 +20364,10 @@ function handleGetAllGdtcData() {
         } else {
           // Chuẩn bị payload lưu với cờ đã khai báo
           const sendStore = Object.assign({}, dataStore);
+          const isResubmitFromReject = isStoreRejected(dataStore);
+          if (isResubmitFromReject) {
+            delete sendStore._rejected;
+          }
           if (activeSemesterId === 'hk1') {
             sendStore.hk1_declared = true;
             sendStore.hk1_saved = true;
@@ -19940,7 +20382,8 @@ function handleGetAllGdtcData() {
             taiKhoan: currentUser.taiKhoan,
             tenGv: currentUser.tenGv,
             dataJson: JSON.stringify(sendStore),
-            lopDay: selectedClassesStr
+            lopDay: selectedClassesStr,
+            isAdmin: isRoleAdmin(currentUser.quyen) || isResubmitFromReject
           });
 
           if (currentUser && currentUser.taiKhoan) {
@@ -19949,6 +20392,10 @@ function handleGetAllGdtcData() {
 
           if (!result || !result.success) {
             throw new Error(result ? result.message : "Không lưu được vào Google Sheet");
+          }
+
+          if (isResubmitFromReject) {
+            delete dataStore._rejected;
           }
 
           // ⭐️ CHỈ KHI LƯU GOOGLE SHEET THÀNH CÔNG THỰC SỰ:
@@ -20655,6 +21102,7 @@ function handleGetAllGdtcData() {
 
               renderCurrentSemesterTable();
               updateTeacherDeclarationNotice();
+              checkAndShowTeacherRejectionNotice('p1', dataStore);
             }
           }
 
@@ -21023,7 +21471,7 @@ function handleGetAllGdtcData() {
     }
 
     function handleHnSubjectToggle(subName, checked) {
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      if (isHoaNhapLockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể thay đổi môn giảng dạy!", "warning");
         return;
       }
@@ -21176,7 +21624,7 @@ function handleGetAllGdtcData() {
     let currentHoaNhapModalSubject = '';
 
     function openSelectHoaNhapGradeClassesModal(grade, targetSub = null) {
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      if (isHoaNhapLockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể thay đổi lớp giảng dạy!", "warning");
         return;
       }
@@ -21726,7 +22174,14 @@ function handleGetAllGdtcData() {
       const noticeBox = document.getElementById('hn-teacher-declaration-notice-box');
       if (!noticeBox) return;
 
-      if (isSystemLocked) {
+      if (isStoreRejected(hoaNhapDataStore)) {
+        noticeBox.classList.remove('hidden');
+        noticeBox.className = "mb-4 animate-fade-in";
+        noticeBox.innerHTML = getTeacherRejectionBannerHtml(hoaNhapDataStore, 'Phân hệ 2', 'saveHoaNhapTeacherDataToCloud()');
+        return;
+      }
+
+      if (isHoaNhapLockedForCurrentUser()) {
         noticeBox.classList.remove('hidden');
         noticeBox.className = "mb-4 p-4 sm:p-5 rounded-2xl bg-rose-50 border-2 border-rose-400 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in";
         noticeBox.innerHTML = `
@@ -21793,7 +22248,7 @@ function handleGetAllGdtcData() {
         displayedRows = rows.filter(r => (r.monDay || '').trim() === hoaNhapActiveSubject.trim());
       }
 
-      const isHnLocked = (isSystemLocked === true);
+      const isHnLocked = isHoaNhapLockedForCurrentUser();
 
       // Cập nhật nút Lưu Lên Google Sheet theo trạng thái khóa
       const btnSaveHn = document.getElementById('btn-save-hoanhap-sheet');
@@ -22150,7 +22605,7 @@ function handleGetAllGdtcData() {
     }
 
     function handleHoaNhapRowChange(sem, rowId, field, val, inputEl) {
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) return;
+      if (isHoaNhapLockedForCurrentUser()) return;
       if (!hoaNhapDataStore[sem]) return;
       const row = hoaNhapDataStore[sem].find(r => r.id === rowId);
       if (!row) return;
@@ -22211,7 +22666,7 @@ function handleGetAllGdtcData() {
     }
 
     function removeHoaNhapRow(sem, rowId) {
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      if (isHoaNhapLockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể xóa dòng!", "warning");
         return;
       }
@@ -22228,7 +22683,7 @@ function handleGetAllGdtcData() {
     }
 
     function quickFillHoaNhapPeriods(val) {
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      if (isHoaNhapLockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể điền nhanh số tiết!", "warning");
         return;
       }
@@ -22293,7 +22748,7 @@ function handleGetAllGdtcData() {
 
     // Modal thêm dòng lớp hòa nhập mới
     function openAddHoaNhapRowModal() {
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      if (isHoaNhapLockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường. Không thể thêm lớp/học sinh mới!", "warning");
         return;
       }
@@ -22390,7 +22845,7 @@ function handleGetAllGdtcData() {
     async function saveHoaNhapTeacherDataToCloud() {
       if (isSavingHoaNhapToCloud) return;
 
-      if (isSystemLocked && !isRoleAdmin(currentUser?.quyen)) {
+      if (isHoaNhapLockedForCurrentUser()) {
         showToast("Hệ thống đang khóa kê khai toàn trường bởi Ban Giám hiệu. Không thể lưu dữ liệu!", "warning");
         return;
       }
@@ -22416,19 +22871,27 @@ function handleGetAllGdtcData() {
         hoaNhapDataStore.subjects = currentHnSubjects;
         hoaNhapDataStore.monGv = currentHnSubjects.join(", ");
         hoaNhapDataStore._isSaved = true;
-        localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
-        localStorage.setItem(`offline_hoanhap_data_${normalizeUsername(currentUser.taiKhoan)}`, JSON.stringify(hoaNhapDataStore));
+        const isResubmitFromReject = isStoreRejected(hoaNhapDataStore);
+        const sendStore = JSON.parse(JSON.stringify(hoaNhapDataStore));
+        if (isResubmitFromReject) {
+          delete sendStore._rejected;
+        }
+        localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(sendStore));
+        localStorage.setItem(`offline_hoanhap_data_${normalizeUsername(currentUser.taiKhoan)}`, JSON.stringify(sendStore));
 
         // Cập nhật ngay trong adminTeachersList nếu đã tải
         if (Array.isArray(adminTeachersList)) {
           const myT = adminTeachersList.find(t => isUsernameMatch(t.taiKhoan, currentUser.taiKhoan));
           if (myT) {
-            myT._hnStore = JSON.parse(JSON.stringify(hoaNhapDataStore));
-            myT.dataHoaNhapJson = JSON.stringify(hoaNhapDataStore);
+            myT._hnStore = JSON.parse(JSON.stringify(sendStore));
+            myT.dataHoaNhapJson = JSON.stringify(sendStore);
           }
         }
 
         if (!GOOGLE_APPS_SCRIPT_URL || GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE")) {
+          if (isResubmitFromReject) delete hoaNhapDataStore._rejected;
+          updateHoaNhapTeacherDeclarationNotice();
+          renderHoaNhapTeacherTable();
           savedSuccess = true;
           showToast("Đã lưu dữ liệu vào bộ nhớ máy (Chế độ offline/demo)!", "success");
           return;
@@ -22437,12 +22900,17 @@ function handleGetAllGdtcData() {
         const payload = {
           action: "saveHoaNhapData",
           taiKhoan: currentUser.taiKhoan,
-          dataJson: JSON.stringify(hoaNhapDataStore),
-          isAdmin: isRoleAdmin(currentUser?.quyen)
+          dataJson: JSON.stringify(sendStore),
+          isAdmin: isRoleAdmin(currentUser?.quyen) || isResubmitFromReject
         };
 
         const res = await callGasBackend(payload);
         if (res && res.success) {
+          if (isResubmitFromReject) {
+            delete hoaNhapDataStore._rejected;
+            updateHoaNhapTeacherDeclarationNotice();
+            renderHoaNhapTeacherTable();
+          }
           savedSuccess = true;
           showToast("Đã lưu bảng kê khai dạy hòa nhập lên Google Sheet thành công!", "success");
         } else {
@@ -22525,6 +22993,7 @@ function handleGetAllGdtcData() {
               }
               if (parsed._isSaved !== undefined) hoaNhapDataStore._isSaved = !!parsed._isSaved;
               if (parsed.updatedAt) hoaNhapDataStore.updatedAt = parsed.updatedAt;
+              hoaNhapDataStore._rejected = (parsed._rejected && typeof parsed._rejected === 'object') ? Object.assign({}, parsed._rejected) : null;
               localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
               renderHnSubjectMultiSelect();
               renderHoaNhapSubjectTabs();
@@ -22533,7 +23002,9 @@ function handleGetAllGdtcData() {
               syncTeacherHoaNhapRowsWithClasses('hk2');
             }
           }
+          updateHoaNhapTeacherDeclarationNotice();
           renderHoaNhapTeacherTable();
+          checkAndShowTeacherRejectionNotice('p2', hoaNhapDataStore);
         }
       } catch (e) {
         console.warn("Lỗi syncTeacherHoaNhapDataFromCloud:", e);
@@ -23042,21 +23513,25 @@ function handleGetAllGdtcData() {
 
       const hasBothDeclared = !!(hasHk1Declared && hasHk2Declared);
       const yearTotal = hasBothDeclared ? (hk1Total + hk2Total) : 0;
+      const rejectionInfo = getStoreRejectionInfo(store);
+      const isRejected = !!rejectionInfo;
 
       // Giáo viên được tính là ĐÃ KÊ KHAI Phân hệ 2 khi và chỉ khi:
-      // Có dữ liệu hợp lệ trên sheet dulieu_hoanhap VÀ (có dòng kê khai tiết > 0 HOẶC có cờ đã lưu _isSaved)
-      const isDeclared = hasActualData && (hasHk1Declared || hasHk2Declared || hk1Total > 0 || hk2Total > 0 || store._isSaved === true);
+      // Có dữ liệu hợp lệ trên sheet dulieu_hoanhap VÀ (có dòng kê khai tiết > 0 HOẶC có cờ đã lưu _isSaved) và KHÔNG bị từ chối
+      const isDeclared = !isRejected && hasActualData && (hasHk1Declared || hasHk2Declared || hk1Total > 0 || hk2Total > 0 || store._isSaved === true);
 
       return {
         hasHnClasses,
         hnClassesList,
-        hk1Total,
-        hk2Total,
-        yearTotal,
-        hasHk1Declared,
-        hasHk2Declared,
-        hasBothDeclared,
+        hk1Total: isRejected ? 0 : hk1Total,
+        hk2Total: isRejected ? 0 : hk2Total,
+        yearTotal: isRejected ? 0 : yearTotal,
+        hasHk1Declared: isRejected ? false : hasHk1Declared,
+        hasHk2Declared: isRejected ? false : hasHk2Declared,
+        hasBothDeclared: isRejected ? false : hasBothDeclared,
         isDeclared,
+        isRejected,
+        rejectionInfo,
         store
       };
     }
@@ -23428,7 +23903,7 @@ function handleGetAllGdtcData() {
     function buildHoaNhapSummaryRows(sem, mode = hoaNhapSummaryViewMode) {
       let list = getHoaNhapTeachersList().filter(t => {
         const stats = getTeacherHoaNhapStats(t);
-        return stats.hasHnClasses || stats.isDeclared;
+        return stats.hasHnClasses || stats.isDeclared || stats.isRejected;
       });
       const defaultSoTuan = sem === 'hk2' ? 17 : 18;
       const getSemRowEntries = (store) => {
@@ -23455,7 +23930,22 @@ function handleGetAllGdtcData() {
           const store = stats.store;
           const semEntries = getSemRowEntries(store);
 
-          if (stats.isDeclared && semEntries.length > 0) {
+          if (stats.isRejected) {
+            if (hoaNhapSummaryStatusFilter === 'declared') return;
+            rows.push({
+              teacherTk: t.taiKhoan,
+              teacherName: t.tenGv,
+              monGv: t.monGv || t.subject || "--",
+              lop: (stats.hnClassesList && stats.hnClassesList[0]) || "--",
+              students: [],
+              tietTuan: 0,
+              soTuan: 0,
+              tongTiet: 0,
+              isDeclared: false,
+              isRejected: true,
+              rejectionInfo: stats.rejectionInfo
+            });
+          } else if (stats.isDeclared && semEntries.length > 0) {
             // Giáo viên đã kê khai -> hiển thị các dòng thực dạy
             semEntries.forEach(({ r, rowSem }) => {
               const rawTietTuan = parseFloat(r.tietTuan) || 0;
@@ -23563,7 +24053,24 @@ function handleGetAllGdtcData() {
           const store = stats.store;
           const semEntries = getSemRowEntries(store);
 
-          if (stats.isDeclared && semEntries.length > 0) {
+          if (stats.isRejected) {
+            const targetLop = (stats.hnClassesList && stats.hnClassesList.find(c => isSameClass(c, clsItem.rawClass))) || ((semEntries[0] && isSameClass(semEntries[0].r.lop, clsItem.rawClass)) ? clsItem.rawClass : null);
+            if (targetLop) {
+              undeclaredRows.push({
+                teacherTk: t.taiKhoan,
+                teacherName: t.tenGv,
+                monGv: t.monGv || t.subject || "--",
+                lop: clsItem.rawClass,
+                students: clsItem.students,
+                tietTuan: 0,
+                soTuan: 0,
+                tongTiet: 0,
+                isDeclared: false,
+                isRejected: true,
+                rejectionInfo: stats.rejectionInfo
+              });
+            }
+          } else if (stats.isDeclared && semEntries.length > 0) {
             semEntries.forEach(({ r, rowSem }) => {
               if (isSameClass(r.lop, clsItem.rawClass)) {
                 const rawTietTuan = parseFloat(r.tietTuan) || 0;
@@ -23856,9 +24363,11 @@ function handleGetAllGdtcData() {
           ? `<span class="font-bold text-slate-900">${escapeHtml(r.teacherName)}</span>`
           : `<span class="text-xs text-slate-400 italic">${escapeHtml(r.teacherName)}</span>`;
 
-        const notDeclaredBadge = !r.isDeclared && r.teacherTk
-          ? `<span class="text-[10px] font-semibold text-amber-600 block">(Chưa kê khai)</span>`
-          : '';
+        const notDeclaredBadge = r.isRejected
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white mt-0.5" title="${escapeHtml(r.rejectionInfo && r.rejectionInfo.reason ? 'Lý do: ' + r.rejectionInfo.reason : 'Đã từ chối kê khai')}"><i class="fa-solid fa-ban"></i>Đã từ chối</span>`
+          : (!r.isDeclared && r.teacherTk
+            ? `<span class="text-[10px] font-semibold text-amber-600 block">(Chưa kê khai)</span>`
+            : '');
 
         tr.innerHTML = `
           <td class="py-3 px-2 text-center font-bold text-slate-500 border-r border-slate-200">${idx + 1}</td>
@@ -23895,13 +24404,21 @@ function handleGetAllGdtcData() {
           <td class="py-3 px-3 text-center font-black text-indigo-950 bg-indigo-50/30 border-r border-slate-200">${formatNumber(r.tietTuan)}</td>
           <td class="py-3 px-3 text-center text-slate-700 border-r border-slate-200">${formatNumber(r.soTuan)}</td>
           <td class="py-3 px-3 text-center font-black ${r.isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50/50' : 'text-purple-950 bg-purple-100/40'} text-sm border-r border-slate-200">${r.isIncompleteYear ? '--' : formatNumber(r.tongTiet)}</td>
-          <td class="py-3 px-2 text-center">
+          <td class="py-3 px-2 text-center whitespace-nowrap">
             ${r.teacherTk ? `
-              <button type="button" onclick="openAdminViewTeacherHoaNhapModal('${safeTk}')"
-                class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white transition flex items-center justify-center mx-auto"
-                title="Xem chi tiết sổ của giáo viên này">
-                <i class="fa-solid fa-eye text-xs"></i>
-              </button>
+              <div class="inline-flex items-center justify-center gap-1">
+                <button type="button" onclick="openAdminViewTeacherHoaNhapModal('${safeTk}')"
+                  class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white transition flex items-center justify-center"
+                  title="Xem chi tiết sổ của giáo viên này">
+                  <i class="fa-solid fa-eye text-xs"></i>
+                </button>
+                <button type="button" onclick="openRejectDeclarationModal('p2', '${safeTk}')"
+                  class="px-2 h-7 rounded-lg ${r.isRejected ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[10.5px] font-bold"
+                  title="${r.isRejected ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}">
+                  <i class="fa-solid fa-ban"></i>
+                  <span class="hidden xl:inline">${r.isRejected ? 'Đã từ chối' : 'Từ chối'}</span>
+                </button>
+              </div>
             ` : `--`}
           </td>
         `;
@@ -25053,7 +25570,7 @@ function handleGetAllGdtcData() {
       const todayYear = printDate.getFullYear();
 
       let summaryRows = getFilteredHoaNhapSummaryRows(sem, hoaNhapSummaryViewMode).filter(r => {
-        if (!r) return false;
+        if (!r || r.isRejected) return false;
         if (!r.teacherTk && (!r.teacherName || r.teacherName === 'Chưa có GV kê khai')) return true; // Lớp chưa có GV
         const cleanTk = String(r.teacherTk || '').trim().toLowerCase().replace(/^'+/, '');
         if (cleanTk === 'admin' || cleanTk === 'blt' || cleanTk === 'bgh' || cleanTk === 'quantri') return false;
@@ -25693,7 +26210,7 @@ function handleGetAllGdtcData() {
       const sem = hoaNhapAdminActiveSem;
       const semLabel = sem === 'hk1' ? 'Học Kỳ 1' : (sem === 'hk2' ? 'Học Kỳ 2' : 'Cả Năm');
       const semUpper = sem === 'hk1' ? 'HỌC KỲ 1 (18 TUẦN THỰC HỌC)' : (sem === 'hk2' ? 'HỌC KỲ 2 (17 TUẦN THỰC HỌC)' : 'CẢ NĂM HỌC');
-      let summaryRows = getFilteredHoaNhapSummaryRows(sem, hoaNhapSummaryViewMode);
+      let summaryRows = getFilteredHoaNhapSummaryRows(sem, hoaNhapSummaryViewMode).filter(r => r && !r.isRejected);
 
       // Loại bỏ hoàn toàn tài khoản Admin và BGH, chỉ giữ lại GV
       summaryRows = summaryRows.filter(r => {
@@ -26198,8 +26715,7 @@ function handleGetAllGdtcData() {
       const weeks = gdtcActiveSemester === 'hk1' ? gdtcTeacherStore.hk1 : gdtcTeacherStore.hk2;
       const defaultClassesStr = (gdtcTeacherStore.classes || []).join(', ');
 
-      const isAdmin = isRoleAdmin(currentUser?.quyen) || isRoleBgh(currentUser?.quyen) || currentUser?.isLoggedInAsAdmin;
-      const isLocked = checkSystemLocked() && !isAdmin;
+      const isLocked = isGdtcLockedForCurrentUser();
 
       // Trạng thái khóa của 2 ô input điền nhanh trên header
       const quickDayInput = document.getElementById('quick-fill-gdtc-day-input');
@@ -26338,8 +26854,7 @@ function handleGetAllGdtcData() {
      * Điền nhanh số tiết cho tất cả các tuần (tương tự Phân hệ 1)
      */
     function quickFillGdtcPeriods(field, val) {
-      const isAdmin = isRoleAdmin(currentUser?.quyen) || isRoleBgh(currentUser?.quyen) || currentUser?.isLoggedInAsAdmin;
-      if (checkSystemLocked() && !isAdmin) {
+      if (isGdtcLockedForCurrentUser()) {
         showToast("Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban Giám Hiệu nhà trường!", "warning");
         return;
       }
@@ -26685,7 +27200,7 @@ function handleGetAllGdtcData() {
 
       // Kiểm tra khóa
       const isAdmin = isRoleAdmin(currentUser.quyen) || isRoleBgh(currentUser.quyen) || currentUser.isLoggedInAsAdmin;
-      if (checkSystemLocked() && !isAdmin) {
+      if (isGdtcLockedForCurrentUser()) {
         showToast("Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban Giám Hiệu nhà trường!", "error");
         return;
       }
@@ -26708,15 +27223,24 @@ function handleGetAllGdtcData() {
 
       let savedSuccess = false;
       try {
+        const isResubmitFromReject = isStoreRejected(gdtcTeacherStore);
+        const sendStore = JSON.parse(JSON.stringify(gdtcTeacherStore));
+        if (isResubmitFromReject) {
+          delete sendStore._rejected;
+        }
         const payload = {
           action: "saveGdtcData",
           taiKhoan: currentUser.taiKhoan,
-          dataJson: JSON.stringify(gdtcTeacherStore),
-          isAdmin: isAdmin
+          dataJson: JSON.stringify(sendStore),
+          isAdmin: isAdmin || isResubmitFromReject
         };
 
         const res = await callGasBackend(payload);
         if (res && res.success) {
+          if (isResubmitFromReject) {
+            delete gdtcTeacherStore._rejected;
+            renderGdtcTeacherTable();
+          }
           savedSuccess = true;
           localStorage.setItem('gdtc_data_' + currentUser.taiKhoan, JSON.stringify(gdtcTeacherStore));
           updateGdtcTeacherSemesterBadges();
@@ -26779,6 +27303,7 @@ function handleGetAllGdtcData() {
             renderGdtcTeacherGradeBadges();
             renderGdtcSelectedClassesChips();
             renderGdtcTeacherTable();
+            checkAndShowTeacherRejectionNotice('p3', gdtcTeacherStore);
           }
         }
       } catch (err) {
@@ -27011,7 +27536,7 @@ function handleGetAllGdtcData() {
     function isTeacherGdtcDeclared(teacher, sem = 'all') {
       if (!teacher) return false;
       const store = getTeacherGdtcStore(teacher);
-      if (!store) return false;
+      if (!store || isStoreRejected(store)) return false;
 
       const sumHk1 = (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
       const sumHk2 = (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
@@ -27147,8 +27672,10 @@ function handleGetAllGdtcData() {
         headingEl.textContent = `Bảng Kê Tổng Hợp Tiết Dạy Thực Hành Thể Dục - ${semName}`;
       }
 
-      // CHỈ LẤY GIÁO VIÊN ĐÃ KHAI BÁO
+      // CHỈ LẤY GIÁO VIÊN ĐÃ KHAI BÁO (và hiển thị thêm GV đã bị từ chối ở cuối với trạng thái Từ chối, không cộng vào tổng)
       const declaredTeachers = getGdtcDeclaredTeachers(sem);
+      const rejectedTeachers = getGdtcTeachersList().filter(t => isTeacherRejectedInP3(t));
+      const summaryDisplayTeachers = declaredTeachers.concat(rejectedTeachers);
 
       const badgeCount = document.getElementById('badge-gdtc-admin-summary-count');
       if (badgeCount) badgeCount.textContent = declaredTeachers.length;
@@ -27158,8 +27685,8 @@ function handleGetAllGdtcData() {
       let sumColPhucap = 0;
       let hasAnyCompleteYearGdtc = false;
 
-      if (declaredTeachers.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400 italic">Chưa có giáo viên nào kê khai dữ liệu cho ${semName}</td></tr>`;
+      if (summaryDisplayTeachers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400 italic">Chưa có giáo viên nào kê khai dữ liệu cho ${semName}</td></tr>`;
         const sumDayEl = document.getElementById('gdtc-summary-sum-day-tuan');
         if (sumDayEl) sumDayEl.textContent = 0;
         const sumThucHanhEl = document.getElementById('gdtc-summary-sum-thuchanh-tuan');
@@ -27169,8 +27696,10 @@ function handleGetAllGdtcData() {
         return;
       }
 
-      declaredTeachers.forEach((t, idx) => {
+      summaryDisplayTeachers.forEach((t, idx) => {
         const store = getTeacherGdtcStore(t);
+        const isRejectedRow = isStoreRejected(store);
+        const rejInfo = isRejectedRow ? getStoreRejectionInfo(store) : null;
         const isIncompleteYear = (sem === 'all') && !(isTeacherGdtcDeclared(t, 'hk1') && isTeacherGdtcDeclared(t, 'hk2'));
         let weeks = [];
         if (sem === 'hk1') {
@@ -27200,21 +27729,43 @@ function handleGetAllGdtcData() {
         const tietThucHanhTuan = totalThucHanh > 0 ? Math.round((totalThucHanh / divisor) * 10) / 10 : 0;
         const tietPhucap = totalThucHanh; // Số tiết được hưởng phụ cấp = tổng tiết thực hành
 
-        if (!isIncompleteYear) {
+        if (!isRejectedRow && !isIncompleteYear) {
           hasAnyCompleteYearGdtc = true;
           sumColDayTuan += tietDayTuan;
           sumColThucHanhTuan += tietThucHanhTuan;
           sumColPhucap += tietPhucap;
         }
 
+        const safeTk = escapeJs(t.taiKhoan || '');
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-amber-50/20 transition text-center text-xs sm:text-sm";
+        tr.className = isRejectedRow
+          ? "bg-rose-50 hover:bg-rose-100/70 transition text-center text-xs sm:text-sm"
+          : "hover:bg-amber-50/20 transition text-center text-xs sm:text-sm";
         tr.innerHTML = `
-      <td class="border border-slate-300 py-2.5 px-3 font-semibold text-slate-700">${idx + 1}</td>
-      <td class="border border-slate-300 py-2.5 px-4 text-left font-bold text-slate-900">${t.tenGv || t.taiKhoan}</td>
-      <td class="border border-slate-300 py-2.5 px-3 font-medium ${isIncompleteYear ? 'text-slate-400 italic' : 'text-slate-800'}">${isIncompleteYear ? '--' : tietDayTuan}</td>
-      <td class="border border-slate-300 py-2.5 px-3 font-medium ${isIncompleteYear ? 'text-slate-400 italic' : 'text-slate-800'}">${isIncompleteYear ? '--' : tietThucHanhTuan}</td>
-      <td class="border border-slate-300 py-2.5 px-4 font-black ${isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50/50' : 'text-amber-900 bg-amber-50/40'}">${isIncompleteYear ? '--' : tietPhucap}</td>
+      <td class="border border-slate-300 py-2.5 px-3 font-semibold ${isRejectedRow ? 'text-rose-700' : 'text-slate-700'}">${idx + 1}</td>
+      <td class="border border-slate-300 py-2.5 px-4 text-left font-bold ${isRejectedRow ? 'text-rose-950' : 'text-slate-900'}">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span>${t.tenGv || t.taiKhoan}</span>
+          ${isRejectedRow ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white" title="${escapeHtml(rejInfo && rejInfo.reason ? 'Lý do: ' + rejInfo.reason : 'Đã từ chối kê khai')}"><i class="fa-solid fa-ban"></i>Đã từ chối</span>` : ''}
+        </div>
+      </td>
+      <td class="border border-slate-300 py-2.5 px-3 font-medium ${isRejectedRow || isIncompleteYear ? 'text-slate-400 italic' : 'text-slate-800'}">${isRejectedRow || isIncompleteYear ? '--' : tietDayTuan}</td>
+      <td class="border border-slate-300 py-2.5 px-3 font-medium ${isRejectedRow || isIncompleteYear ? 'text-slate-400 italic' : 'text-slate-800'}">${isRejectedRow || isIncompleteYear ? '--' : tietThucHanhTuan}</td>
+      <td class="border border-slate-300 py-2.5 px-4 font-black ${isRejectedRow || isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50/50' : 'text-amber-900 bg-amber-50/40'}">${isRejectedRow || isIncompleteYear ? '--' : tietPhucap}</td>
+      <td class="border border-slate-300 py-2.5 px-3 text-center whitespace-nowrap">
+        <div class="inline-flex items-center justify-center gap-1">
+          <button type="button" onclick="openAdminViewTeacherGdtcModal('${safeTk}')" title="Xem chi tiết sổ"
+            class="w-7 h-7 rounded-lg bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white transition flex items-center justify-center">
+            <i class="fa-solid fa-eye text-xs"></i>
+          </button>
+          <button type="button" onclick="openRejectDeclarationModal('p3', '${safeTk}')"
+            class="px-2 h-7 rounded-lg ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[10.5px] font-bold"
+            title="${isRejectedRow ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}">
+            <i class="fa-solid fa-ban"></i>
+            <span>${isRejectedRow ? 'Đã từ chối' : 'Từ chối'}</span>
+          </button>
+        </div>
+      </td>
     `;
         tbody.appendChild(tr);
       });
