@@ -21765,7 +21765,24 @@ function handleGetAllGdtcData() {
 
       let rows = [];
       if (hoaNhapActiveSem === 'all') {
-        rows = mergeHoaNhapAllSemesterRows(hoaNhapDataStore.hk1 || [], hoaNhapDataStore.hk2 || []);
+        const classMap = {};
+        (hoaNhapDataStore.hk1 || []).forEach(r => {
+          const key = (r.lop || '') + '__' + (r.monDay || '');
+          if (!classMap[key]) classMap[key] = { lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat, mucDo: r.mucDo, students: r.students, monDay: r.monDay, hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0 };
+          classMap[key].hk1Tiet = r.tongTiet || 0;
+          classMap[key].hk1TietTuan = r.tietTuan || 0;
+          classMap[key].hk1Tuan = r.soTuan || 0;
+          if (r.students && !classMap[key].students) classMap[key].students = r.students;
+        });
+        (hoaNhapDataStore.hk2 || []).forEach(r => {
+          const key = (r.lop || '') + '__' + (r.monDay || '');
+          if (!classMap[key]) classMap[key] = { lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat, mucDo: r.mucDo, students: r.students, monDay: r.monDay, hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0 };
+          classMap[key].hk2Tiet = r.tongTiet || 0;
+          classMap[key].hk2TietTuan = r.tietTuan || 0;
+          classMap[key].hk2Tuan = r.soTuan || 0;
+          if (r.students && !classMap[key].students) classMap[key].students = r.students;
+        });
+        rows = Object.values(classMap);
       } else {
         rows = hoaNhapDataStore[hoaNhapActiveSem] || [];
       }
@@ -21936,7 +21953,7 @@ function handleGetAllGdtcData() {
               HK1: ${formatNumber(r.hk1Tiet)}t | HK2: ${formatNumber(r.hk2Tiet)}t
             </td>
             <td class="py-2.5 px-3 text-center text-slate-600 border-r border-slate-200 align-middle">
-              HK1: ${formatNumber(r.hk1Tuan ?? 0)}t | HK2: ${formatNumber(r.hk2Tuan ?? 0)}t
+              HK1: ${r.hk1Tuan || 18}t | HK2: ${r.hk2Tuan || 17}t
             </td>
             <td class="py-2.5 px-3 text-center font-black text-purple-900 bg-purple-50/40 text-sm border-r border-slate-200 align-middle">
               ${formatNumber(totalYearPeriods)} tiết
@@ -22109,19 +22126,11 @@ function handleGetAllGdtcData() {
       const badgeHk2 = document.getElementById('badge-hn-sem-hk2-status');
       if (!badgeHk1 || !badgeHk2) return;
 
-      const hk1Rows = hoaNhapDataStore.hk1 || [];
-      const hk2Rows = hoaNhapDataStore.hk2 || [];
-      const hasHk1 = hk1Rows.some(r => {
-        const m = resolveHoaNhapDeclaredRowMetrics(r, 'hk1', r.students);
-        return m.tongTiet > 0 || m.tietTuan > 0;
-      });
-      const sumHk1 = hk1Rows.reduce((acc, r) => acc + resolveHoaNhapDeclaredRowMetrics(r, 'hk1', r.students).tongTiet, 0);
+      const hasHk1 = (hoaNhapDataStore.hk1 || []).some(r => (parseFloat(r.tongTiet) || parseFloat(r.tietTuan)) > 0);
+      const sumHk1 = (hoaNhapDataStore.hk1 || []).reduce((acc, r) => acc + (parseFloat(r.tongTiet) || ((parseFloat(r.tietTuan) || 0) * (parseFloat(r.soTuan) || 18))), 0);
 
-      const hasHk2 = hk2Rows.some(r => {
-        const m = resolveHoaNhapDeclaredRowMetrics(r, 'hk2', r.students);
-        return m.tongTiet > 0 || m.tietTuan > 0;
-      });
-      const sumHk2 = hk2Rows.reduce((acc, r) => acc + resolveHoaNhapDeclaredRowMetrics(r, 'hk2', r.students).tongTiet, 0);
+      const hasHk2 = (hoaNhapDataStore.hk2 || []).some(r => (parseFloat(r.tongTiet) || parseFloat(r.tietTuan)) > 0);
+      const sumHk2 = (hoaNhapDataStore.hk2 || []).reduce((acc, r) => acc + (parseFloat(r.tongTiet) || ((parseFloat(r.tietTuan) || 0) * (parseFloat(r.soTuan) || 17))), 0);
 
       if (hasHk1) {
         badgeHk1.className = "px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-950 border border-emerald-300 flex items-center gap-1 shadow-2xs ml-1";
@@ -22260,25 +22269,18 @@ function handleGetAllGdtcData() {
       const defaultWeeks = hoaNhapActiveSem === 'hk2' ? 17 : 18;
       targetRows.forEach(r => {
         r.tietTuan = num;
-        const hasManualWeeks = !!(r.soTuanManual || (r.isCustomRow && r.soTuan !== undefined && r.soTuan !== null && String(r.soTuan).trim() !== ''));
-        let targetWeeks;
-        if (hasManualWeeks) {
-          targetWeeks = Math.min(defaultWeeks, Math.max(0, parseFloat(r.soTuan) || 0));
-        } else {
-          const normLop = normalizeClassName(r.lop);
-          const matched = (hoaNhapStudentsList || []).filter(s => normalizeClassName(s.lop) === normLop);
-          const sourceStudents = (matched.length > 0) ? matched : (r.students || []);
-          let classWeeks = defaultWeeks;
-          if (sourceStudents.length > 0) {
-            const weeksList = sourceStudents.map(s => calculateHoaNhapStudentWeeks(s.thoiGian, hoaNhapActiveSem).weeks);
-            classWeeks = Math.max(...weeksList);
-          } else if (r.soTuan !== undefined && r.soTuan !== null && String(r.soTuan).trim() !== '') {
-            classWeeks = Math.min(defaultWeeks, Math.max(0, parseFloat(r.soTuan) || 0));
-          }
-          targetWeeks = classWeeks;
+        const normLop = normalizeClassName(r.lop);
+        const matched = (hoaNhapStudentsList || []).filter(s => normalizeClassName(s.lop) === normLop);
+        const sourceStudents = (matched.length > 0) ? matched : (r.students || []);
+        let classWeeks = defaultWeeks;
+        if (sourceStudents.length > 0) {
+          const weeksList = sourceStudents.map(s => calculateHoaNhapStudentWeeks(s.thoiGian, hoaNhapActiveSem).weeks);
+          classWeeks = Math.max(...weeksList);
+        } else if (r.soTuan) {
+          classWeeks = parseFloat(r.soTuan) || defaultWeeks;
         }
-        r.soTuan = targetWeeks;
-        r.tongTiet = num * targetWeeks;
+        r.soTuan = classWeeks;
+        r.tongTiet = num * classWeeks;
       });
 
       if (currentUser && currentUser.taiKhoan) {
@@ -22573,7 +22575,22 @@ function handleGetAllGdtcData() {
       const isIncompleteYear = (sem === 'all') && !(hasHk1InStore && hasHk2InStore);
       let rows = [];
       if (sem === 'all') {
-        rows = mergeHoaNhapAllSemesterRows(validHk1Rows, validHk2Rows);
+        const classMap = {};
+        validHk1Rows.forEach(r => {
+          const key = (r.lop || '') + '__' + (r.monDay || '');
+          if (!classMap[key]) classMap[key] = { lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat, mucDo: r.mucDo, monDay: r.monDay, hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0 };
+          classMap[key].hk1Tiet = r.tongTiet || 0;
+          classMap[key].hk1TietTuan = r.tietTuan || 0;
+          classMap[key].hk1Tuan = r.soTuan || 0;
+        });
+        validHk2Rows.forEach(r => {
+          const key = (r.lop || '') + '__' + (r.monDay || '');
+          if (!classMap[key]) classMap[key] = { lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat, mucDo: r.mucDo, monDay: r.monDay, hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0 };
+          classMap[key].hk2Tiet = r.tongTiet || 0;
+          classMap[key].hk2TietTuan = r.tietTuan || 0;
+          classMap[key].hk2Tuan = r.soTuan || 0;
+        });
+        rows = Object.values(classMap);
       } else {
         rows = sem === 'hk1' ? validHk1Rows : validHk2Rows;
       }
@@ -22583,10 +22600,9 @@ function handleGetAllGdtcData() {
       let rowsHtml = "";
 
       rows.forEach((r, idx) => {
-        const singleMetrics = sem === 'all' ? null : resolveHoaNhapDeclaredRowMetrics(r, sem, r.students);
-        const tietTuan = sem === 'all' ? (parseFloat(r.hk1TietTuan) || 0) : singleMetrics.tietTuan;
-        const soTuan = sem === 'all' ? (r.hk1Tuan ?? 0) : singleMetrics.soTuan;
-        const rawTongTiet = sem === 'all' ? ((r.hk1Tiet || 0) + (r.hk2Tiet || 0)) : singleMetrics.tongTiet;
+        const tietTuan = parseFloat(r.tietTuan) || (r.hk1TietTuan || 0);
+        const soTuan = parseFloat(r.soTuan) || (r.hk1Tuan || 18);
+        const rawTongTiet = sem === 'all' ? ((r.hk1Tiet || 0) + (r.hk2Tiet || 0)) : ((parseFloat(r.tongTiet) || (tietTuan * soTuan)));
         const tongTiet = isIncompleteYear ? 0 : rawTongTiet;
 
         totalTietTuan += tietTuan;
@@ -22612,7 +22628,7 @@ function handleGetAllGdtcData() {
             </td>
             <td class="py-1.5 px-1 border border-slate-300 font-semibold text-[9px] leading-tight align-middle break-words">${escapeHtml(r.monDay || 'Tin học')}</td>
             <td class="py-1.5 px-0.5 border border-slate-300 font-bold text-slate-800 align-middle">${formatNumber(tietTuan)}</td>
-            <td class="py-1.5 px-0.5 border border-slate-300 align-middle">${sem === 'all' ? `HK1:${formatNumber(r.hk1Tuan ?? 0)}<br>HK2:${formatNumber(r.hk2Tuan ?? 0)}` : formatNumber(soTuan)}</td>
+            <td class="py-1.5 px-0.5 border border-slate-300 align-middle">${sem === 'all' ? `HK1:${r.hk1Tuan || 18}<br>HK2:${r.hk2Tuan || 17}` : formatNumber(soTuan)}</td>
             <td class="py-1.5 px-0.5 border border-slate-300 font-black ${isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50' : 'text-slate-900 bg-slate-100'} align-middle">${isIncompleteYear ? '--' : formatNumber(tongTiet)}</td>
           </tr>
         `;
@@ -23007,17 +23023,21 @@ function handleGetAllGdtcData() {
       let hk1Total = 0;
       let hasHk1Declared = false;
       (store.hk1 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk1')).forEach(r => {
-        const m = resolveHoaNhapDeclaredRowMetrics(r, 'hk1', r.students);
-        hk1Total += m.tongTiet;
-        if (m.tietTuan > 0 || m.tongTiet > 0) hasHk1Declared = true;
+        const tTuan = parseFloat(r.tietTuan) || 0;
+        const sTuan = parseFloat(r.soTuan) || 0;
+        const tTiet = parseFloat(r.tongTiet) || (tTuan * sTuan);
+        hk1Total += tTiet;
+        if (tTuan > 0 || tTiet > 0) hasHk1Declared = true;
       });
 
       let hk2Total = 0;
       let hasHk2Declared = false;
       (store.hk2 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk2')).forEach(r => {
-        const m = resolveHoaNhapDeclaredRowMetrics(r, 'hk2', r.students);
-        hk2Total += m.tongTiet;
-        if (m.tietTuan > 0 || m.tongTiet > 0) hasHk2Declared = true;
+        const tTuan = parseFloat(r.tietTuan) || 0;
+        const sTuan = parseFloat(r.soTuan) || 0;
+        const tTiet = parseFloat(r.tongTiet) || (tTuan * sTuan);
+        hk2Total += tTiet;
+        if (tTuan > 0 || tTiet > 0) hasHk2Declared = true;
       });
 
       const hasBothDeclared = !!(hasHk1Declared && hasHk2Declared);
@@ -23357,6 +23377,28 @@ function handleGetAllGdtcData() {
       return normalizeClassKey(c1) === normalizeClassKey(c2);
     }
 
+    function getHoaNhapSiblingCampusTagForClass(lop) {
+      if (!lop) return '';
+      const sibling = typeof getSiblingCampusSchool === 'function' ? getSiblingCampusSchool() : null;
+      if (!sibling) return '';
+      const primarySchool = typeof getCurrentHubSchool === 'function' ? getCurrentHubSchool() : null;
+      const primaryKhoiLop = (primarySchool && primarySchool.khoiLop) ? String(primarySchool.khoiLop) : '';
+      const siblingKhoiLop = sibling.khoiLop ? String(sibling.khoiLop) : '';
+
+      const inPrimaryConfig = primaryKhoiLop
+        ? ['6', '7', '8', '9'].some(g => (parseClassesForGrade(primaryKhoiLop, g) || []).some(c => isSameClass(c, lop)))
+        : false;
+      const inSiblingConfig = siblingKhoiLop
+        ? ['6', '7', '8', '9'].some(g => (parseClassesForGrade(siblingKhoiLop, g) || []).some(c => isSameClass(c, lop)))
+        : false;
+      const inPrimaryStudents = (hoaNhapStudentsList || []).some(s => isSameClass(s.lop, lop));
+      const inBranchStudents = Array.isArray(hoaNhapBranchStudentsList) && hoaNhapBranchStudentsList.some(s => isSameClass(s.lop, lop));
+
+      const isSiblingClass = (inSiblingConfig && !inPrimaryConfig) || (inBranchStudents && !inPrimaryStudents);
+      if (!isSiblingClass) return '';
+      return typeof getCampusShortLabel === 'function' ? getCampusShortLabel(sibling) : 'Phân hiệu';
+    }
+
     // Tạo danh sách dòng tổng hợp chuẩn 11 cột:
     // STT | Tên Giáo Viên | Môn Dạy | Lớp Dạy | Danh Sách Học Sinh Hòa Nhập | Dạng Khuyết Tật | Mức Độ | Số tiết/tuần | Số tuần | Tổng tiết dạy | Thao tác
     // Quy tắc:
@@ -23364,49 +23406,6 @@ function handleGetAllGdtcData() {
     // 2. Sắp xếp thứ tự từ lớp 6A1 đến 9A14
     // 3. Với mỗi lớp: liệt kê từng dòng giáo viên dạy hòa nhập lớp đó (ghi rõ lớp đó trên từng dòng cho đến hết GV dạy lớp đó)
     // 4. Lớp có từ 2, 3 HS thì tên HS, dạng tật, mức độ được ghi xuống dòng riêng
-    function mergeHoaNhapAllSemesterRows(hk1Rows, hk2Rows) {
-      const classMap = {};
-      const hk1Occ = {};
-      const hk2Occ = {};
-      const buildKey = (r, occMap) => {
-        const base = `${normalizeClassName(r.lop || '')}__${String(r.monDay || '').trim()}`;
-        const idx = occMap[base] || 0;
-        occMap[base] = idx + 1;
-        return `${base}#${idx}`;
-      };
-      (hk1Rows || []).forEach(r => {
-        const key = buildKey(r, hk1Occ);
-        const m = resolveHoaNhapDeclaredRowMetrics(r, 'hk1', r.students);
-        if (!classMap[key]) {
-          classMap[key] = {
-            lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat,
-            mucDo: r.mucDo, students: r.students, monDay: r.monDay,
-            hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0
-          };
-        }
-        classMap[key].hk1Tiet = m.tongTiet;
-        classMap[key].hk1TietTuan = m.tietTuan;
-        classMap[key].hk1Tuan = m.soTuan;
-        if (r.students && !classMap[key].students) classMap[key].students = r.students;
-      });
-      (hk2Rows || []).forEach(r => {
-        const key = buildKey(r, hk2Occ);
-        const m = resolveHoaNhapDeclaredRowMetrics(r, 'hk2', r.students);
-        if (!classMap[key]) {
-          classMap[key] = {
-            lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat,
-            mucDo: r.mucDo, students: r.students, monDay: r.monDay,
-            hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0
-          };
-        }
-        classMap[key].hk2Tiet = m.tongTiet;
-        classMap[key].hk2TietTuan = m.tietTuan;
-        classMap[key].hk2Tuan = m.soTuan;
-        if (r.students && !classMap[key].students) classMap[key].students = r.students;
-      });
-      return Object.values(classMap);
-    }
-
     function resolveHoaNhapDeclaredRowMetrics(r, rowSem, fallbackStudents) {
       const maxSemWeeks = rowSem === 'hk2' ? 17 : 18;
       const tietTuan = parseFloat(r && r.tietTuan) || 0;
@@ -23869,9 +23868,17 @@ function handleGetAllGdtcData() {
           </td>
           <td class="py-3 px-3 text-center text-xs font-bold text-slate-700 border-r border-slate-200">${escapeHtml(r.monGv || '--')}</td>
           <td class="py-3 px-3 text-center border-r border-slate-200">
-            <span class="inline-block px-2.5 py-1 rounded-xl font-black bg-indigo-100 text-indigo-950 border border-indigo-200 text-xs shadow-2xs">
-              ${escapeHtml(r.lop || '--')}
-            </span>
+            <div class="inline-flex flex-col items-center gap-1">
+              <span class="inline-block px-2.5 py-1 rounded-xl font-black bg-indigo-100 text-indigo-950 border border-indigo-200 text-xs shadow-2xs">
+                ${escapeHtml(r.lop || '--')}
+              </span>
+              ${(() => {
+                const campusTag = getHoaNhapSiblingCampusTagForClass(r.lop);
+                return campusTag
+                  ? `<span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">${escapeHtml(campusTag)}</span>`
+                  : '';
+              })()}
+            </div>
           </td>
           <td class="py-3 px-3 text-left font-bold text-slate-800 border-r border-slate-200 leading-snug">
             ${studentNamesHtml}
@@ -24832,7 +24839,24 @@ function handleGetAllGdtcData() {
 
       let rows = [];
       if (adminModalViewingHoaNhapSem === 'all') {
-        rows = mergeHoaNhapAllSemesterRows(store.hk1 || [], store.hk2 || []);
+        const classMap = {};
+        (store.hk1 || []).forEach(r => {
+          const key = (r.lop || '') + '__' + (r.monDay || '');
+          if (!classMap[key]) classMap[key] = { lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat, mucDo: r.mucDo, students: r.students, monDay: r.monDay, hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0 };
+          classMap[key].hk1Tiet = r.tongTiet || 0;
+          classMap[key].hk1TietTuan = r.tietTuan || 0;
+          classMap[key].hk1Tuan = r.soTuan || 0;
+          if (r.students && !classMap[key].students) classMap[key].students = r.students;
+        });
+        (store.hk2 || []).forEach(r => {
+          const key = (r.lop || '') + '__' + (r.monDay || '');
+          if (!classMap[key]) classMap[key] = { lop: r.lop, tenHs: r.tenHs, namSinh: r.namSinh, dangKhuyetTat: r.dangKhuyetTat, mucDo: r.mucDo, students: r.students, monDay: r.monDay, hk1Tiet: 0, hk2Tiet: 0, hk1TietTuan: 0, hk2TietTuan: 0, hk1Tuan: 0, hk2Tuan: 0 };
+          classMap[key].hk2Tiet = r.tongTiet || 0;
+          classMap[key].hk2TietTuan = r.tietTuan || 0;
+          classMap[key].hk2Tuan = r.soTuan || 0;
+          if (r.students && !classMap[key].students) classMap[key].students = r.students;
+        });
+        rows = Object.values(classMap);
       } else {
         rows = store[adminModalViewingHoaNhapSem] || [];
       }
@@ -24844,12 +24868,11 @@ function handleGetAllGdtcData() {
         tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400 italic">Giáo viên chưa có dữ liệu kê khai dạy hòa nhập trong kỳ này</td></tr>`;
       } else {
         rows.forEach((r, idx) => {
-          const singleMetrics = adminModalViewingHoaNhapSem === 'all' ? null : resolveHoaNhapDeclaredRowMetrics(r, adminModalViewingHoaNhapSem, r.students);
-          const tietTuan = adminModalViewingHoaNhapSem === 'all' ? (parseFloat(r.hk1TietTuan) || 0) : singleMetrics.tietTuan;
-          const soTuan = adminModalViewingHoaNhapSem === 'all' ? (r.hk1Tuan ?? 0) : singleMetrics.soTuan;
+          const tietTuan = parseFloat(r.tietTuan) || (r.hk1TietTuan || 0);
+          const soTuan = parseFloat(r.soTuan) || (r.hk1Tuan || 18);
           const tongTiet = adminModalViewingHoaNhapSem === 'all'
             ? ((r.hk1Tiet || 0) + (r.hk2Tiet || 0))
-            : singleMetrics.tongTiet;
+            : (parseFloat(r.tongTiet) || (tietTuan * soTuan));
 
           totalTietTuan += tietTuan;
           totalTongTiet += tongTiet;
@@ -24902,7 +24925,7 @@ function handleGetAllGdtcData() {
             </td>
             <td class="py-2.5 px-3 text-center font-semibold text-slate-800 border-r border-slate-200 align-middle">${escapeHtml(r.monDay || 'Tin học')}</td>
             <td class="py-2.5 px-3 text-center font-black text-indigo-950 border-r border-slate-200 bg-indigo-50/20 align-middle">${formatNumber(tietTuan)}</td>
-            <td class="py-2.5 px-3 text-center text-slate-700 border-r border-slate-200 align-middle">${adminModalViewingHoaNhapSem === 'all' ? `HK1: ${formatNumber(r.hk1Tuan ?? 0)} | HK2: ${formatNumber(r.hk2Tuan ?? 0)}` : formatNumber(soTuan)}</td>
+            <td class="py-2.5 px-3 text-center text-slate-700 border-r border-slate-200 align-middle">${adminModalViewingHoaNhapSem === 'all' ? `HK1: ${r.hk1Tuan || 18} | HK2: ${r.hk2Tuan || 17}` : formatNumber(soTuan)}</td>
             <td class="py-2.5 px-3 text-center font-black text-purple-900 bg-purple-50/40 text-sm align-middle">${formatNumber(tongTiet)} tiết</td>
           `;
           tbody.appendChild(tr);
@@ -25155,7 +25178,10 @@ function handleGetAllGdtcData() {
               <td class="py-0.5 px-0.5 border border-slate-300 font-bold align-middle">${globalIdx}</td>
               <td class="py-0.5 px-0.5 border border-slate-300 text-left font-bold text-slate-800 align-middle truncate">${escapeHtml(r.teacherName || '--')}</td>
               <td class="py-0.5 px-0.5 border border-slate-300 align-middle truncate">${escapeHtml(r.monGv || '--')}</td>
-              <td class="py-0.5 px-0.5 border border-slate-300 font-black text-indigo-950 align-middle bg-slate-50">${escapeHtml(r.lop || '--')}</td>
+              <td class="py-0.5 px-0.5 border border-slate-300 font-black text-indigo-950 align-middle bg-slate-50">${(() => {
+                const campusTag = getHoaNhapSiblingCampusTagForClass(r.lop);
+                return `${escapeHtml(r.lop || '--')}${campusTag ? `<div class="text-[7.5px] font-semibold text-amber-800 leading-tight mt-0.5">(${escapeHtml(campusTag)})</div>` : ''}`;
+              })()}</td>
               <td class="py-0.5 px-0.5 border border-slate-300 text-left leading-tight align-middle">${hsNames}</td>
               <td class="py-0.5 px-0.5 border border-slate-300 text-center leading-tight align-middle">${hsBirths}</td>
               <td class="py-0.5 px-0.5 border border-slate-300 text-left text-[8px] leading-tight align-middle">${hsKts}</td>
@@ -25746,8 +25772,7 @@ function handleGetAllGdtcData() {
       summaryRows.forEach((r, idx) => {
         const tietTuan = parseFloat(r.tietTuan) || 0;
         const soTuan = parseFloat(r.soTuan) || 0;
-        const hasTongTiet = r.tongTiet !== undefined && r.tongTiet !== null && String(r.tongTiet).trim() !== '';
-        const tongTiet = r.isIncompleteYear ? "--" : (hasTongTiet ? (parseFloat(r.tongTiet) || 0) : (tietTuan * soTuan));
+        const tongTiet = r.isIncompleteYear ? "--" : (parseFloat(r.tongTiet) || (tietTuan * soTuan));
 
         totalTietTuan += tietTuan;
         if (!r.isIncompleteYear) totalTongTiet += tongTiet;
@@ -25778,11 +25803,13 @@ function handleGetAllGdtcData() {
           mucDoText = details.levels.join('\n');
         }
 
+        const campusTag = getHoaNhapSiblingCampusTagForClass(r.lop);
+        const lopDisplayExcel = campusTag ? `${r.lop || ""} (${campusTag})` : (r.lop || "");
         aoa.push([
           idx + 1,
           r.teacherName || "",
           r.monGv || "Tin học",
-          r.lop || "",
+          lopDisplayExcel,
           hsText,
           birthText,
           ktText,
