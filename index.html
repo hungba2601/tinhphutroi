@@ -23384,12 +23384,46 @@ function handleGetAllGdtcData() {
     // 2. Sắp xếp thứ tự từ lớp 6A1 đến 9A14
     // 3. Với mỗi lớp: liệt kê từng dòng giáo viên dạy hòa nhập lớp đó (ghi rõ lớp đó trên từng dòng cho đến hết GV dạy lớp đó)
     // 4. Lớp có từ 2, 3 HS thì tên HS, dạng tật, mức độ được ghi xuống dòng riêng
+    function resolveHoaNhapDeclaredRowMetrics(r, rowSem, fallbackStudents) {
+      const maxSemWeeks = rowSem === 'hk2' ? 17 : 18;
+      const tietTuan = parseFloat(r && r.tietTuan) || 0;
+      const rawSoTuan = (r && r.soTuan !== undefined && r.soTuan !== null && String(r.soTuan).trim() !== '')
+        ? parseFloat(r.soTuan)
+        : NaN;
+      let soTuan;
+      if (!Number.isNaN(rawSoTuan)) {
+        soTuan = Math.min(maxSemWeeks, Math.max(0, rawSoTuan));
+      } else if (Array.isArray(fallbackStudents) && fallbackStudents.length > 0) {
+        const classWeeksList = fallbackStudents.map(s => calculateHoaNhapStudentWeeks(s.thoiGian, rowSem).weeks);
+        soTuan = Math.min(maxSemWeeks, Math.max(0, Math.max(...classWeeksList)));
+      } else {
+        soTuan = maxSemWeeks;
+      }
+      const tongTiet = tietTuan * soTuan;
+      return { tietTuan, soTuan, tongTiet };
+    }
+
     function buildHoaNhapSummaryRows(sem, mode = hoaNhapSummaryViewMode) {
       let list = getHoaNhapTeachersList().filter(t => {
         const stats = getTeacherHoaNhapStats(t);
         return stats.hasHnClasses || stats.isDeclared;
       });
       const defaultSoTuan = sem === 'hk2' ? 17 : 18;
+      const getSemRowEntries = (store) => {
+        if (sem === 'all') {
+          return (store.hk1 || [])
+            .filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk1'))
+            .map(r => ({ r, rowSem: 'hk1' }))
+            .concat(
+              (store.hk2 || [])
+                .filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk2'))
+                .map(r => ({ r, rowSem: 'hk2' }))
+            );
+        }
+        return (store[sem] || [])
+          .filter(r => isValidHoaNhapRowAgainstStudents(r, sem))
+          .map(r => ({ r, rowSem: sem }));
+      };
 
       // Chế độ 1: Xem theo Giáo Viên (sắp xếp theo giáo viên)
       if (mode === 'by_teacher') {
@@ -23397,31 +23431,23 @@ function handleGetAllGdtcData() {
         list.forEach(t => {
           const stats = getTeacherHoaNhapStats(t);
           const store = stats.store;
-          const semRows = sem === 'all'
-            ? (store.hk1 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk1')).concat((store.hk2 || []).filter(r => isValidHoaNhapRowAgainstStudents(r, 'hk2')))
-            : (store[sem] || []).filter(r => isValidHoaNhapRowAgainstStudents(r, sem));
+          const semEntries = getSemRowEntries(store);
 
-          if (stats.isDeclared && semRows.length > 0) {
+          if (stats.isDeclared && semEntries.length > 0) {
             // Giáo viên đã kê khai -> hiển thị các dòng thực dạy
-            semRows.forEach(r => {
-              const tietTuan = parseFloat(r.tietTuan) || 0;
-              if (tietTuan <= 0 && (!r.tongTiet || parseFloat(r.tongTiet) <= 0)) return;
+            semEntries.forEach(({ r, rowSem }) => {
+              const rawTietTuan = parseFloat(r.tietTuan) || 0;
+              if (rawTietTuan <= 0 && (!r.tongTiet || parseFloat(r.tongTiet) <= 0)) return;
 
               // Bộ lọc trạng thái: nếu chọn 'not_declared' thì bỏ qua dòng đã kê khai
               if (hoaNhapSummaryStatusFilter === 'not_declared') return;
 
               const normLop = normalizeClassName(r.lop);
               const matchedStudents = (hoaNhapStudentsList || []).filter(s => normalizeClassName(s.lop) === normLop);
-              const sourceStudents = matchedStudents.length > 0 ? matchedStudents : (r.students || []);
-              let expectedWeeks = defaultSoTuan;
-              if (sourceStudents.length > 0) {
-                const classWeeksList = sourceStudents.map(s => calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks);
-                expectedWeeks = Math.max(...classWeeksList);
-              } else if (r.soTuan) {
-                expectedWeeks = parseFloat(r.soTuan) || defaultSoTuan;
-              }
-              const soTuan = expectedWeeks;
-              const tongTiet = tietTuan * soTuan;
+              const sourceStudents = (Array.isArray(r.students) && r.students.length > 0)
+                ? r.students
+                : matchedStudents;
+              const { tietTuan, soTuan, tongTiet } = resolveHoaNhapDeclaredRowMetrics(r, rowSem, sourceStudents);
 
               const isIncompleteYear = (sem === 'all' && !stats.hasBothDeclared);
               rows.push({
@@ -23430,6 +23456,7 @@ function handleGetAllGdtcData() {
                 monGv: r.monDay || t.monGv || t.subject || "Tin học",
                 lop: r.lop,
                 tenHs: r.tenHs,
+                namSinh: r.namSinh,
                 dangKhuyetTat: r.dangKhuyetTat,
                 mucDo: r.mucDo || "Nhẹ",
                 students: sourceStudents,
@@ -23512,20 +23539,18 @@ function handleGetAllGdtcData() {
         list.forEach(t => {
           const stats = getTeacherHoaNhapStats(t);
           const store = stats.store;
-          const semRows = sem === 'all'
-            ? (store.hk1 || []).concat(store.hk2 || [])
-            : (store[sem] || []);
+          const semEntries = getSemRowEntries(store);
 
-          if (stats.isDeclared && semRows.length > 0) {
-            semRows.forEach(r => {
+          if (stats.isDeclared && semEntries.length > 0) {
+            semEntries.forEach(({ r, rowSem }) => {
               if (isSameClass(r.lop, clsItem.rawClass)) {
-                const tietTuan = parseFloat(r.tietTuan) || 0;
-                if (tietTuan <= 0 && (!r.tongTiet || parseFloat(r.tongTiet) <= 0)) return;
+                const rawTietTuan = parseFloat(r.tietTuan) || 0;
+                if (rawTietTuan <= 0 && (!r.tongTiet || parseFloat(r.tongTiet) <= 0)) return;
 
-                const classWeeksList = (clsItem.students || []).map(s => calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks);
-                const expectedWeeks = classWeeksList.length > 0 ? Math.max(...classWeeksList) : (parseFloat(r.soTuan) || defaultSoTuan);
-                const soTuan = expectedWeeks;
-                const tongTiet = tietTuan * soTuan;
+                const fallbackStudents = (Array.isArray(r.students) && r.students.length > 0)
+                  ? r.students
+                  : (clsItem.students || []);
+                const { tietTuan, soTuan, tongTiet } = resolveHoaNhapDeclaredRowMetrics(r, rowSem, fallbackStudents);
 
                 const isIncompleteYear = (sem === 'all' && !stats.hasBothDeclared);
                 declaredRows.push({
@@ -23533,7 +23558,11 @@ function handleGetAllGdtcData() {
                   teacherName: t.tenGv,
                   monGv: r.monDay || t.monGv || t.subject || "Tin học",
                   lop: clsItem.rawClass,
-                  students: clsItem.students,
+                  tenHs: r.tenHs,
+                  namSinh: r.namSinh,
+                  dangKhuyetTat: r.dangKhuyetTat,
+                  mucDo: r.mucDo || "Nhẹ",
+                  students: fallbackStudents,
                   tietTuan: tietTuan,
                   soTuan: soTuan,
                   tongTiet: isIncompleteYear ? 0 : tongTiet,
