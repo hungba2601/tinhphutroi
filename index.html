@@ -1449,7 +1449,7 @@
 
             <div class="flex items-center gap-2 flex-wrap">
               <!-- Nút 1: Khóa Kê Khai Toàn Trường -->
-              <button type="button" onclick="toggleGlobalDeclarationLock()" id="btn-hn-global-declaration-lock"
+              <button type="button" onclick="toggleGlobalDeclarationLock('p2')" id="btn-hn-global-declaration-lock"
                 title="Khóa hoặc mở khóa quyền kê khai và lưu số liệu cho toàn bộ giáo viên trong trường"
                 class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-2">
                 <i id="btn-hn-global-lock-icon" class="fa-solid fa-lock text-sm"></i>
@@ -2096,7 +2096,7 @@
 
           <!-- Nút Khóa kê khai & Xuất báo cáo danh sách GV -->
           <div class="flex items-center flex-wrap gap-2">
-            <button type="button" id="btn-gdtc-admin-lock-toggle" onclick="toggleGlobalDeclarationLock()"
+            <button type="button" id="btn-gdtc-admin-lock-toggle" onclick="toggleGlobalDeclarationLock('p3')"
               class="px-3.5 py-2 rounded-xl font-bold text-xs transition flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 shadow-2xs">
               <i class="fa-solid fa-lock"></i>
               <span id="gdtc-admin-lock-label">Khóa Kê Khai Toàn Trường</span>
@@ -3042,7 +3042,7 @@
                 số liệu và xuất file PDF, không thể chỉnh sửa hoặc lưu dữ liệu mới.</p>
             </div>
           </div>
-          <button type="button" onclick="toggleGlobalDeclarationLock()"
+          <button type="button" onclick="toggleGlobalDeclarationLock('p1')"
             class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl text-xs transition shrink-0 flex items-center gap-1.5 shadow-sm">
             <i class="fa-solid fa-lock-open"></i>
             <span>Mở Khóa Cho Toàn Trường</span>
@@ -3062,7 +3062,7 @@
 
             <div class="flex items-center gap-2 flex-wrap">
               <!-- NÚT KHÓA / MỞ KHÓA KÊ KHAI TOÀN TRƯỜNG -->
-              <button type="button" onclick="toggleGlobalDeclarationLock()" id="btn-global-declaration-lock"
+              <button type="button" onclick="toggleGlobalDeclarationLock('p1')" id="btn-global-declaration-lock"
                 title="Khóa hoặc mở khóa quyền kê khai và lưu số liệu cho toàn bộ giáo viên trong trường"
                 class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-2">
                 <i id="btn-global-lock-icon" class="fa-solid fa-lock text-sm"></i>
@@ -4014,21 +4014,49 @@
 /**
  * KIỂM TRA TRẠNG THÁI KHÓA KÊ KHAI TOÀN TRƯỜNG
  */
-function isSystemLocked() {
+function isSystemLocked(moduleKey) {
   try {
-    const val = PropertiesService.getScriptProperties().getProperty("IS_SYSTEM_LOCKED");
-    return val === "true";
+    const props = PropertiesService.getScriptProperties();
+    const key = (moduleKey === "p1" || moduleKey === "p2" || moduleKey === "p3")
+      ? ("IS_SYSTEM_LOCKED_" + moduleKey.toUpperCase())
+      : "IS_SYSTEM_LOCKED";
+    const specificVal = props.getProperty(key);
+    if (specificVal !== null &amp;&amp; specificVal !== undefined) {
+      return specificVal === "true";
+    }
+    if (key !== "IS_SYSTEM_LOCKED") {
+      const legacyVal = props.getProperty("IS_SYSTEM_LOCKED");
+      return legacyVal === "true";
+    }
+    return false;
   } catch (e) {
     return false;
   }
 }
 
+function getModuleLocksObject() {
+  return {
+    p1: isSystemLocked("p1"),
+    p2: isSystemLocked("p2"),
+    p3: isSystemLocked("p3")
+  };
+}
+
 /**
- * THIẾT LẬP TRẠNG THÁI KHÓA KÊ KHAI TOÀN TRƯỜNG
+ * THIẾT LẬP TRẠNG THÁI KHÓA KÊ KHAI TOÀN TRƯỜNG THEO TỪNG PHÂN HỆ
  */
-function setSystemLocked(isLocked) {
+function setSystemLocked(isLocked, moduleKey) {
   try {
-    PropertiesService.getScriptProperties().setProperty("IS_SYSTEM_LOCKED", isLocked ? "true" : "false");
+    const props = PropertiesService.getScriptProperties();
+    const valStr = isLocked ? "true" : "false";
+    if (moduleKey === "p1" || moduleKey === "p2" || moduleKey === "p3") {
+      props.setProperty("IS_SYSTEM_LOCKED_" + moduleKey.toUpperCase(), valStr);
+    } else {
+      props.setProperty("IS_SYSTEM_LOCKED", valStr);
+      props.setProperty("IS_SYSTEM_LOCKED_P1", valStr);
+      props.setProperty("IS_SYSTEM_LOCKED_P2", valStr);
+      props.setProperty("IS_SYSTEM_LOCKED_P3", valStr);
+    }
     return true;
   } catch (e) {
     return false;
@@ -4141,18 +4169,22 @@ function doGet(e) {
     }
 
     if (action === "getLockStatus") {
-      const locked = isSystemLocked();
-      return jsonResponse({ success: true, isLocked: locked, isSystemLocked: locked });
+      const moduleKey = params.module || "";
+      const locked = isSystemLocked(moduleKey || "p1");
+      return jsonResponse({ success: true, isLocked: locked, isSystemLocked: locked, locks: getModuleLocksObject() });
     }
 
     if (action === "setLock" || action === "toggleLock" || action === "setLockStatus") {
       const lockVal = params.isLocked === true || params.isLocked === "true";
-      setSystemLocked(lockVal);
+      const moduleKey = params.module || "";
+      setSystemLocked(lockVal, moduleKey);
       return jsonResponse({
         success: true,
+        module: moduleKey || "all",
         isLocked: lockVal,
         isSystemLocked: lockVal,
-        message: lockVal ? "Đã khóa sổ kê khai toàn trường thành công!" : "Đã mở khóa kê khai cho toàn bộ giáo viên thành công!"
+        locks: getModuleLocksObject(),
+        message: lockVal ? "Đã khóa sổ kê khai thành công!" : "Đã mở khóa kê khai thành công!"
       });
     }
 
@@ -4288,16 +4320,19 @@ function doPost(e) {
       case "toggleLock":
       case "setLockStatus": {
         const lockVal = payload.isLocked === true || payload.isLocked === "true";
-        setSystemLocked(lockVal);
+        const moduleKey = payload.module || "";
+        setSystemLocked(lockVal, moduleKey);
         return jsonResponse({
           success: true,
+          module: moduleKey || "all",
           isLocked: lockVal,
-          message: lockVal ? "Đã khóa sổ kê khai toàn trường thành công!" : "Đã mở khóa kê khai cho toàn bộ giáo viên thành công!"
+          locks: getModuleLocksObject(),
+          message: lockVal ? "Đã khóa sổ kê khai thành công!" : "Đã mở khóa kê khai thành công!"
         });
       }
 
       case "getLockStatus":
-        return jsonResponse({ success: true, isLocked: isSystemLocked() });
+        return jsonResponse({ success: true, isLocked: isSystemLocked(payload.module || "p1"), locks: getModuleLocksObject() });
 
       case "getColumnConfig":
         return jsonResponse({ success: true, columnConfig: getColumnConfig() });
@@ -5188,7 +5223,7 @@ function handleSaveHoaNhapData(taiKhoan, dataJson, isAdmin) {
 
   // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin hoặc GV đang bị từ chối nộp lại)
   const isUserAdmin = isAdmin === true;
-  if (isSystemLocked() &amp;&amp; !isUserAdmin &amp;&amp; !isTeacherRowRejectedInSheet(sheetDuLieuHN, taiKhoan, 3)) {
+  if (isSystemLocked("p2") &amp;&amp; !isUserAdmin &amp;&amp; !isTeacherRowRejectedInSheet(sheetDuLieuHN, taiKhoan, 3)) {
     return jsonResponse({
       success: false,
       message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
@@ -5555,7 +5590,7 @@ function handleSaveData(taiKhoan, tenGv, dataJson, isAdmin, lopDay) {
 
   // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin hoặc GV đang bị từ chối nộp lại)
   const isUserAdmin = isAdmin === true || String(taiKhoan).trim().toLowerCase() === "admin";
-  if (isSystemLocked() &amp;&amp; !isUserAdmin &amp;&amp; !isTeacherRowRejectedInSheet(sheetDuLieu, taiKhoan, 3)) {
+  if (isSystemLocked("p1") &amp;&amp; !isUserAdmin &amp;&amp; !isTeacherRowRejectedInSheet(sheetDuLieu, taiKhoan, 3)) {
     return jsonResponse({
       success: false,
       message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
@@ -6820,7 +6855,7 @@ function handleSaveGdtcData(taiKhoan, dataJson, isAdmin) {
   }
 
   const isUserAdmin = isAdmin === true;
-  if (isSystemLocked() &amp;&amp; !isUserAdmin &amp;&amp; !isTeacherRowRejectedInSheet(sheetGdtc, taiKhoan, 3)) {
+  if (isSystemLocked("p3") &amp;&amp; !isUserAdmin &amp;&amp; !isTeacherRowRejectedInSheet(sheetGdtc, taiKhoan, 3)) {
     return jsonResponse({
       success: false,
       message: "Hệ thống hiện đang bị KHÓA KÊ KHAI bởi Ban giám hiệu nhà trường. Quý thầy cô chỉ có thể xem số liệu, không thể lưu dữ liệu mới lúc này!"
@@ -12146,9 +12181,8 @@ function handleGetAllGdtcData() {
         // Lưu vào localStorage ngay khi đăng nhập thành công
         localStorage.setItem(`offline_data_${currentUser.taiKhoan}`, JSON.stringify(dataStore));
 
-        if (loginResult.isSystemLocked !== undefined) {
-          isSystemLocked = !!loginResult.isSystemLocked;
-          localStorage.setItem('system_locked_status', isSystemLocked ? 'true' : 'false');
+        if (loginResult.locks || loginResult.isSystemLocked !== undefined) {
+          applyLockStatusResponse(loginResult);
         }
 
         if (loginResult.columnConfig) {
@@ -12760,9 +12794,8 @@ function handleGetAllGdtcData() {
             throw new Error(res ? res.message : "Không lấy được danh sách giáo viên");
           }
 
-          if (res.isSystemLocked !== undefined) {
-            isSystemLocked = !!res.isSystemLocked;
-            localStorage.setItem('system_locked_status', isSystemLocked ? 'true' : 'false');
+          if (res.locks || res.isSystemLocked !== undefined) {
+            applyLockStatusResponse(res);
             updateGlobalLockUI();
           }
 
@@ -13358,7 +13391,35 @@ function handleGetAllGdtcData() {
     /* =======================================================
        KHÓA / MỞ KHÓA KÊ KHAI TOÀN TRƯỜNG (ADMIN GLOBAL LOCK)
        ======================================================= */
-    let isSystemLocked = localStorage.getItem('system_locked_status') === 'true';
+    function readInitialModuleLock(key) {
+      const specific = localStorage.getItem('system_locked_' + key);
+      if (specific !== null) return specific === 'true';
+      return localStorage.getItem('system_locked_status') === 'true';
+    }
+    let moduleLocks = {
+      p1: readInitialModuleLock('p1'),
+      p2: readInitialModuleLock('p2'),
+      p3: readInitialModuleLock('p3')
+    };
+
+    function applyLockStatusResponse(res) {
+      if (!res || typeof res !== 'object') return;
+      if (res.locks && typeof res.locks === 'object') {
+        if (res.locks.p1 !== undefined) moduleLocks.p1 = !!res.locks.p1;
+        if (res.locks.p2 !== undefined) moduleLocks.p2 = !!res.locks.p2;
+        if (res.locks.p3 !== undefined) moduleLocks.p3 = !!res.locks.p3;
+      } else {
+        const legacyVal = res.isLocked !== undefined ? res.isLocked : res.isSystemLocked;
+        if (legacyVal !== undefined) {
+          moduleLocks.p1 = !!legacyVal;
+          moduleLocks.p2 = !!legacyVal;
+          moduleLocks.p3 = !!legacyVal;
+        }
+      }
+      localStorage.setItem('system_locked_p1', moduleLocks.p1 ? 'true' : 'false');
+      localStorage.setItem('system_locked_p2', moduleLocks.p2 ? 'true' : 'false');
+      localStorage.setItem('system_locked_p3', moduleLocks.p3 ? 'true' : 'false');
+    }
 
     function updateGlobalLockUI() {
       const btn = document.getElementById('btn-global-declaration-lock');
@@ -13367,46 +13428,46 @@ function handleGetAllGdtcData() {
       const banner = document.getElementById('admin-global-lock-banner');
 
       if (btn && icon && text) {
-        if (isSystemLocked) {
+        if (moduleLocks.p1) {
           btn.className = "px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2";
           icon.className = "fa-solid fa-lock-open text-sm";
-          text.textContent = "Mở Khóa Kê Khai Toàn Trường";
-          btn.title = "Đang KHÓA kê khai toàn trường. Nhấp để MỞ KHÓA cho toàn thể giáo viên tiếp tục kê khai.";
+          text.textContent = "Mở Khóa Kê Khai (PH1)";
+          btn.title = "Phân hệ 1 đang KHÓA. Nhấp để MỞ KHÓA riêng Phân hệ 1.";
         } else {
           btn.className = "px-3.5 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-2";
           icon.className = "fa-solid fa-lock text-sm";
-          text.textContent = "Khóa Kê Khai Toàn Trường";
-          btn.title = "Đang MỞ kê khai. Nhấp để KHÓA toàn bộ giáo viên không cho chỉnh sửa số liệu.";
+          text.textContent = "Khóa Kê Khai (PH1)";
+          btn.title = "Phân hệ 1 đang MỞ. Nhấp để KHÓA riêng Phân hệ 1.";
         }
       }
 
-      // Đồng bộ nút khóa của Phân hệ 2
+      // Đồng bộ nút khóa riêng của Phân hệ 2
       const btnHN = document.getElementById('btn-hn-global-declaration-lock');
       const iconHN = document.getElementById('btn-hn-global-lock-icon');
       const textHN = document.getElementById('btn-hn-global-lock-text');
       if (btnHN && iconHN && textHN) {
-        if (isSystemLocked) {
+        if (moduleLocks.p2) {
           btnHN.className = "px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2";
           iconHN.className = "fa-solid fa-lock-open text-sm";
-          textHN.textContent = "Mở Khóa Kê Khai Toàn Trường";
-          btnHN.title = "Đang KHÓA kê khai toàn trường. Nhấp để MỞ KHÓA cho toàn thể giáo viên tiếp tục kê khai.";
+          textHN.textContent = "Mở Khóa Kê Khai (PH2)";
+          btnHN.title = "Phân hệ 2 đang KHÓA. Nhấp để MỞ KHÓA riêng Phân hệ 2.";
         } else {
           btnHN.className = "px-3.5 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-2";
           iconHN.className = "fa-solid fa-lock text-sm";
-          textHN.textContent = "Khóa Kê Khai Toàn Trường";
-          btnHN.title = "Đang MỞ kê khai. Nhấp để KHÓA toàn bộ giáo viên không cho chỉnh sửa số liệu.";
+          textHN.textContent = "Khóa Kê Khai (PH2)";
+          btnHN.title = "Phân hệ 2 đang MỞ. Nhấp để KHÓA riêng Phân hệ 2.";
         }
       }
 
       if (banner) {
-        if (isSystemLocked) {
+        if (moduleLocks.p1) {
           banner.classList.remove('hidden');
         } else {
           banner.classList.add('hidden');
         }
       }
 
-      // Đồng bộ nút khóa của Phân hệ 3
+      // Đồng bộ nút khóa riêng của Phân hệ 3
       if (typeof updateGdtcAdminLockUI === 'function') {
         updateGdtcAdminLockUI();
       }
@@ -13414,11 +13475,18 @@ function handleGetAllGdtcData() {
 
     let isGlobalLockSubmitting = false;
 
-    function toggleGlobalDeclarationLock() {
-      const willLock = !isSystemLocked;
+    function getModuleLockDisplayName(moduleKey) {
+      if (moduleKey === 'p2') return 'Phân hệ 2 (Hòa nhập)';
+      if (moduleKey === 'p3') return 'Phân hệ 3 (Thể dục thực hành)';
+      return 'Phân hệ 1 (Vượt tiết & Quy đổi)';
+    }
+
+    function toggleGlobalDeclarationLock(moduleKey = 'p1') {
+      const mKey = (moduleKey === 'p2' || moduleKey === 'p3') ? moduleKey : 'p1';
+      const willLock = !moduleLocks[mKey];
       const modal = document.getElementById('global-lock-confirm-modal');
       if (!modal) {
-        executeGlobalDeclarationLock(willLock);
+        executeGlobalDeclarationLock(willLock, mKey);
         return;
       }
 
@@ -13432,6 +13500,7 @@ function handleGetAllGdtcData() {
       const confirmBtn = document.getElementById('btn-confirm-global-lock-modal');
       const confirmIcon = document.getElementById('btn-confirm-global-lock-icon');
       const confirmText = document.getElementById('btn-confirm-global-lock-text');
+      const modName = getModuleLockDisplayName(mKey);
 
       if (schoolEl) {
         schoolEl.textContent = (typeof getCurrentSchoolName === 'function') ? getCurrentSchoolName() : 'Toàn trường';
@@ -13440,15 +13509,15 @@ function handleGetAllGdtcData() {
       if (willLock) {
         if (iconWrap) iconWrap.className = "w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0 shadow-xs";
         if (iconEl) iconEl.className = "fa-solid fa-lock";
-        if (titleEl) titleEl.textContent = "Khóa Kê Khai Toàn Trường";
-        if (subtitleEl) subtitleEl.textContent = "Áp dụng đồng bộ cho cả 3 Phân hệ";
+        if (titleEl) titleEl.textContent = `Khóa Kê Khai ${modName}`;
+        if (subtitleEl) subtitleEl.textContent = `Chỉ áp dụng độc lập cho ${modName}`;
         if (badgeEl) {
           badgeEl.className = "px-2 py-0.5 rounded-full text-[10.5px] font-black bg-rose-100 text-rose-700";
           badgeEl.textContent = "ĐANG MỞ → KHÓA KÊ KHAI";
         }
         if (descEl) {
           descEl.className = "p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 text-xs text-rose-900 leading-relaxed mb-5";
-          descEl.textContent = "Sau khi khóa, toàn bộ giáo viên chỉ có thể xem số liệu và xuất phiếu PDF, không thể chỉnh sửa hay lưu dữ liệu mới cho đến khi được mở khóa lại.";
+          descEl.textContent = `Sau khi khóa, giáo viên chỉ có thể xem số liệu tại ${modName} (các phân hệ khác không bị ảnh hưởng).`;
         }
         if (confirmBtn) confirmBtn.className = "px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-2";
         if (confirmIcon) confirmIcon.className = "fa-solid fa-lock";
@@ -13456,21 +13525,22 @@ function handleGetAllGdtcData() {
       } else {
         if (iconWrap) iconWrap.className = "w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0 shadow-xs";
         if (iconEl) iconEl.className = "fa-solid fa-lock-open";
-        if (titleEl) titleEl.textContent = "Mở Khóa Kê Khai Toàn Trường";
-        if (subtitleEl) subtitleEl.textContent = "Áp dụng đồng bộ cho cả 3 Phân hệ";
+        if (titleEl) titleEl.textContent = `Mở Khóa Kê Khai ${modName}`;
+        if (subtitleEl) subtitleEl.textContent = `Chỉ áp dụng độc lập cho ${modName}`;
         if (badgeEl) {
           badgeEl.className = "px-2 py-0.5 rounded-full text-[10.5px] font-black bg-emerald-100 text-emerald-700";
           badgeEl.textContent = "ĐANG KHÓA → MỞ KÊ KHAI";
         }
         if (descEl) {
           descEl.className = "p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 leading-relaxed mb-5";
-          descEl.textContent = "Sau khi mở khóa, toàn bộ giáo viên trong trường sẽ có thể tiếp tục nhập liệu, chỉnh sửa và lưu số liệu trên cả 3 phân hệ.";
+          descEl.textContent = `Sau khi mở khóa, giáo viên sẽ tiếp tục nhập liệu và lưu số liệu tại ${modName}.`;
         }
         if (confirmBtn) confirmBtn.className = "px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2";
         if (confirmIcon) confirmIcon.className = "fa-solid fa-lock-open";
         if (confirmText) confirmText.textContent = "Xác Nhận Mở Khóa";
       }
 
+      modal.dataset.moduleKey = mKey;
       modal.dataset.targetLock = willLock ? 'true' : 'false';
       modal.classList.remove('hidden');
     }
@@ -13481,13 +13551,15 @@ function handleGetAllGdtcData() {
       if (modal) modal.classList.add('hidden');
     }
 
-    async function verifyLockStateFromServer(expectedLocked, backendUrl) {
+    async function verifyLockStateFromServer(expectedLocked, backendUrl, moduleKey = 'p1') {
       try {
-        const checkRes = await callGasGet("getLockStatus", {}, backendUrl, 6000);
+        const checkRes = await callGasGet("getLockStatus", { module: moduleKey }, backendUrl, 6000);
         if (checkRes && checkRes.success) {
-          const serverLocked = checkRes.isLocked !== undefined ? checkRes.isLocked : checkRes.isSystemLocked;
+          const serverLocked = (checkRes.locks && checkRes.locks[moduleKey] !== undefined)
+            ? checkRes.locks[moduleKey]
+            : (checkRes.isLocked !== undefined ? checkRes.isLocked : checkRes.isSystemLocked);
           if (serverLocked !== undefined && Boolean(serverLocked) === Boolean(expectedLocked)) {
-            return { success: true, isLocked: Boolean(serverLocked) };
+            return { success: true, isLocked: Boolean(serverLocked), locks: checkRes.locks };
           }
         }
       } catch (verifyErr) {
@@ -13496,7 +13568,7 @@ function handleGetAllGdtcData() {
       return null;
     }
 
-    async function requestGlobalLockChange(willLock) {
+    async function requestGlobalLockChange(willLock, moduleKey = 'p1') {
       const backendUrl = getActiveBackendUrl();
       const getSupportCacheKey = `gas_get_setlock_unsupported:${backendUrl}`;
       let getUnsupported = false;
@@ -13504,10 +13576,9 @@ function handleGetAllGdtcData() {
         getUnsupported = sessionStorage.getItem(getSupportCacheKey) === '1';
       } catch (e) { }
 
-      // 1. Ưu tiên GET nhanh (tránh treo redirect 302 của POST nếu backend đã hỗ trợ GET setLock)
       if (!getUnsupported) {
         try {
-          const getRes = await callGasGet("setLock", { isLocked: willLock ? "true" : "false" }, backendUrl, 7000);
+          const getRes = await callGasGet("setLock", { isLocked: willLock ? "true" : "false", module: moduleKey }, backendUrl, 7000);
           if (getRes && getRes.success) {
             return getRes;
           }
@@ -13516,17 +13587,17 @@ function handleGetAllGdtcData() {
           }
         } catch (getErr) {
           console.warn("GET setLock chậm/lỗi, kiểm tra trạng thái và chuyển sang POST:", getErr);
-          const verifiedAfterGet = await verifyLockStateFromServer(willLock, backendUrl);
+          const verifiedAfterGet = await verifyLockStateFromServer(willLock, backendUrl, moduleKey);
           if (verifiedAfterGet) return verifiedAfterGet;
         }
       }
 
-      // 2. Gọi POST có timeout và tự xác minh lại bằng getLockStatus nếu redirect bị treo sau khi server đã lưu
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           const postRes = await callGasBackend({
             action: "setLock",
-            isLocked: willLock
+            isLocked: willLock,
+            module: moduleKey
           }, backendUrl, { timeoutMs: 9000 });
           if (postRes && postRes.success) {
             return postRes;
@@ -13536,7 +13607,7 @@ function handleGetAllGdtcData() {
           }
         } catch (postErr) {
           console.warn(`POST setLock lần ${attempt + 1} gặp lỗi/timeout:`, postErr);
-          const verified = await verifyLockStateFromServer(willLock, backendUrl);
+          const verified = await verifyLockStateFromServer(willLock, backendUrl, moduleKey);
           if (verified) return verified;
           if (attempt === 1) {
             throw new Error(postErr && postErr.name === 'AbortError'
@@ -13549,12 +13620,13 @@ function handleGetAllGdtcData() {
       throw new Error("Không nhận được phản hồi xác nhận từ máy chủ.");
     }
 
-    async function executeGlobalDeclarationLock(explicitTarget) {
+    async function executeGlobalDeclarationLock(explicitTarget, explicitModuleKey) {
       if (isGlobalLockSubmitting) return;
       const modal = document.getElementById('global-lock-confirm-modal');
+      const mKey = explicitModuleKey || (modal && modal.dataset && modal.dataset.moduleKey) || 'p1';
       const willLock = (typeof explicitTarget === 'boolean')
         ? explicitTarget
-        : (modal && modal.dataset && modal.dataset.targetLock !== undefined ? modal.dataset.targetLock === 'true' : !isSystemLocked);
+        : (modal && modal.dataset && modal.dataset.targetLock !== undefined ? modal.dataset.targetLock === 'true' : !moduleLocks[mKey]);
 
       const confirmBtn = document.getElementById('btn-confirm-global-lock-modal');
       const confirmIcon = document.getElementById('btn-confirm-global-lock-icon');
@@ -13573,61 +13645,71 @@ function handleGetAllGdtcData() {
       if (confirmIcon) confirmIcon.className = "fa-solid fa-circle-notch fa-spin";
       if (confirmText) confirmText.textContent = "Đang cập nhật...";
 
-      const lockBtnPairs = [
-        ['btn-global-declaration-lock', 'btn-global-lock-text'],
-        ['btn-hn-global-declaration-lock', 'btn-hn-global-lock-text'],
-        ['btn-gdtc-admin-lock-toggle', 'gdtc-admin-lock-label']
-      ].map(([btnId, labelId]) => {
-        const b = document.getElementById(btnId);
-        const l = document.getElementById(labelId);
-        const prevText = l ? l.textContent : "";
-        if (b) b.disabled = true;
-        if (l) l.textContent = "Đang cập nhật...";
-        return { b, l, prevText };
-      });
+      const targetBtnMap = {
+        p1: ['btn-global-declaration-lock', 'btn-global-lock-text'],
+        p2: ['btn-hn-global-declaration-lock', 'btn-hn-global-lock-text'],
+        p3: ['btn-gdtc-admin-lock-toggle', 'gdtc-admin-lock-label']
+      };
+      const [tBtnId, tLabelId] = targetBtnMap[mKey] || targetBtnMap.p1;
+      const tBtn = document.getElementById(tBtnId);
+      const tLabel = document.getElementById(tLabelId);
+      const prevBtnText = tLabel ? tLabel.textContent : "";
+      if (tBtn) tBtn.disabled = true;
+      if (tLabel) tLabel.textContent = "Đang cập nhật...";
 
       try {
-        const res = await requestGlobalLockChange(willLock);
+        const res = await requestGlobalLockChange(willLock, mKey);
 
         if (!res || !res.success) {
           throw new Error(res ? res.message : "Không nhận được phản hồi từ máy chủ");
         }
 
-        const resolvedLock = res.isLocked !== undefined ? !!res.isLocked : (res.isSystemLocked !== undefined ? !!res.isSystemLocked : willLock);
-        isSystemLocked = resolvedLock;
-        localStorage.setItem('system_locked_status', isSystemLocked ? 'true' : 'false');
+        if (res.locks && typeof res.locks === 'object') {
+          applyLockStatusResponse(res);
+        } else {
+          const resolvedLock = res.isLocked !== undefined ? !!res.isLocked : (res.isSystemLocked !== undefined ? !!res.isSystemLocked : willLock);
+          moduleLocks[mKey] = resolvedLock;
+          localStorage.setItem('system_locked_' + mKey, resolvedLock ? 'true' : 'false');
+        }
         updateGlobalLockUI();
 
-        [
-          () => { if (typeof renderCurrentSemesterTable === 'function') renderCurrentSemesterTable(); },
-          () => { if (typeof updateTeacherDeclarationNotice === 'function') updateTeacherDeclarationNotice(); },
-          () => { if (typeof renderHoaNhapTeacherTable === 'function') renderHoaNhapTeacherTable(); },
-          () => { if (typeof updateHoaNhapTeacherDeclarationNotice === 'function') updateHoaNhapTeacherDeclarationNotice(); },
-          () => { if (typeof renderHoaNhapSelectedClassesChips === 'function') renderHoaNhapSelectedClassesChips(); },
-          () => { if (typeof renderGdtcTeacherTable === 'function') renderGdtcTeacherTable(); }
-        ].forEach(fn => {
+        const moduleRenderers = {
+          p1: [
+            () => { if (typeof renderCurrentSemesterTable === 'function') renderCurrentSemesterTable(); },
+            () => { if (typeof updateTeacherDeclarationNotice === 'function') updateTeacherDeclarationNotice(); }
+          ],
+          p2: [
+            () => { if (typeof renderHoaNhapTeacherTable === 'function') renderHoaNhapTeacherTable(); },
+            () => { if (typeof updateHoaNhapTeacherDeclarationNotice === 'function') updateHoaNhapTeacherDeclarationNotice(); },
+            () => { if (typeof renderHoaNhapSelectedClassesChips === 'function') renderHoaNhapSelectedClassesChips(); }
+          ],
+          p3: [
+            () => { if (typeof renderGdtcTeacherTable === 'function') renderGdtcTeacherTable(); }
+          ]
+        };
+        (moduleRenderers[mKey] || []).forEach(fn => {
           try { fn(); } catch (uiErr) { console.warn("Lỗi cập nhật giao diện sau khi khóa/mở khóa:", uiErr); }
         });
 
         succeeded = true;
+        const isNowLocked = !!moduleLocks[mKey];
+        const modName = getModuleLockDisplayName(mKey);
         if (confirmIcon) confirmIcon.className = "fa-solid fa-circle-check";
-        if (confirmText) confirmText.textContent = isSystemLocked ? "Đã khóa thành công!" : "Đã mở khóa thành công!";
+        if (confirmText) confirmText.textContent = isNowLocked ? "Đã khóa thành công!" : "Đã mở khóa thành công!";
         if (confirmBtn) {
           confirmBtn.className = "px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2";
         }
         showToast(
-          isSystemLocked ? "Đã KHÓA kê khai toàn trường thành công!" : "Đã MỞ KHÓA kê khai toàn trường thành công!",
-          isSystemLocked ? "warning" : "success"
+          isNowLocked ? `Đã KHÓA kê khai ${modName} thành công!` : `Đã MỞ KHÓA kê khai ${modName} thành công!`,
+          isNowLocked ? "warning" : "success"
         );
 
         await new Promise(resolve => setTimeout(resolve, 550));
         if (modal) modal.classList.add('hidden');
       } catch (err) {
-        console.error("Lỗi cập nhật trạng thái khóa toàn trường:", err);
+        console.error("Lỗi cập nhật trạng thái khóa:", err);
         showToast("Lỗi: " + err.message, "error");
-        lockBtnPairs.forEach(({ l, prevText }) => {
-          if (l) l.textContent = prevText;
-        });
+        if (tLabel) tLabel.textContent = prevBtnText;
       } finally {
         isGlobalLockSubmitting = false;
         if (confirmBtn) {
@@ -13638,10 +13720,7 @@ function handleGetAllGdtcData() {
         if (confirmText && prevConfirmText) confirmText.textContent = prevConfirmText;
         if (cancelBtn) cancelBtn.disabled = false;
         if (closeBtn) closeBtn.disabled = false;
-        ['btn-global-declaration-lock', 'btn-hn-global-declaration-lock', 'btn-gdtc-admin-lock-toggle'].forEach(btnId => {
-          const b = document.getElementById(btnId);
-          if (b) b.disabled = false;
-        });
+        if (tBtn) tBtn.disabled = false;
         if (succeeded) {
           updateGlobalLockUI();
         }
@@ -16647,21 +16726,21 @@ function handleGetAllGdtcData() {
     }
 
     function isP1LockedForCurrentUser() {
-      if (isSystemLocked !== true) return false;
+      if (moduleLocks.p1 !== true) return false;
       if (currentUser && isRoleAdmin(currentUser.quyen)) return false;
       if (typeof dataStore !== 'undefined' && isStoreRejected(dataStore)) return false;
       return true;
     }
 
     function isHoaNhapLockedForCurrentUser() {
-      if (isSystemLocked !== true) return false;
+      if (moduleLocks.p2 !== true) return false;
       if (currentUser && isRoleAdmin(currentUser.quyen)) return false;
       if (typeof hoaNhapDataStore !== 'undefined' && isStoreRejected(hoaNhapDataStore)) return false;
       return true;
     }
 
     function isGdtcLockedForCurrentUser() {
-      if (!checkSystemLocked()) return false;
+      if (moduleLocks.p3 !== true) return false;
       if (currentUser && (isRoleAdmin(currentUser.quyen) || isRoleBgh(currentUser.quyen) || currentUser.isLoggedInAsAdmin)) return false;
       if (typeof gdtcTeacherStore !== 'undefined' && isStoreRejected(gdtcTeacherStore)) return false;
       return true;
@@ -23003,7 +23082,7 @@ function handleGetAllGdtcData() {
       } finally {
         isSavingHoaNhapToCloud = false;
         if (spin) spin.classList.add('hidden');
-        if (isSystemLocked === true) {
+        if (isHoaNhapLockedForCurrentUser()) {
           if (typeof updateHoaNhapTeacherDeclarationNotice === 'function') updateHoaNhapTeacherDeclarationNotice();
         } else if (savedSuccess && btn) {
           btn.disabled = false;
@@ -23014,7 +23093,7 @@ function handleGetAllGdtcData() {
           }
           if (text) text.textContent = "Đã lưu thành công!";
           setTimeout(() => {
-            if (!isSavingHoaNhapToCloud && isSystemLocked !== true) {
+            if (!isSavingHoaNhapToCloud && !isHoaNhapLockedForCurrentUser()) {
               btn.className = "px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-indigo-600/30 transition flex items-center gap-2";
               if (icon) icon.className = "fa-solid fa-cloud-arrow-up";
               if (text) text.textContent = "Lưu Lên Google Sheet";
@@ -23040,9 +23119,8 @@ function handleGetAllGdtcData() {
       try {
         const res = await callGasBackend({ action: "getHoaNhapData", taiKhoan: currentUser.taiKhoan });
         if (res && res.success) {
-          if (res.isSystemLocked !== undefined) {
-            isSystemLocked = !!res.isSystemLocked;
-            localStorage.setItem('system_locked_status', isSystemLocked ? 'true' : 'false');
+          if (res.locks || res.isSystemLocked !== undefined) {
+            applyLockStatusResponse(res);
             updateGlobalLockUI();
           }
           if (res.data) {
@@ -26604,10 +26682,7 @@ function handleGetAllGdtcData() {
      * Hàm kiểm tra trạng thái khóa hệ thống toàn trường an toàn
      */
     function checkSystemLocked() {
-      if (typeof isSystemLocked === 'function') {
-        try { return isSystemLocked(); } catch (e) { return false; }
-      }
-      return isSystemLocked === true;
+      return moduleLocks.p3 === true;
     }
 
     /**
@@ -29202,9 +29277,8 @@ function handleGetAllGdtcData() {
       if (GOOGLE_APPS_SCRIPT_URL && !GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE")) {
         callGasGet("getLockStatus", {}, null, 7000).then(res => {
           const serverLocked = res ? (res.isSystemLocked !== undefined ? res.isSystemLocked : res.isLocked) : undefined;
-          if (res && res.success && serverLocked !== undefined) {
-            isSystemLocked = !!serverLocked;
-            localStorage.setItem('system_locked_status', isSystemLocked ? 'true' : 'false');
+          if (res && res.success && (res.locks || serverLocked !== undefined)) {
+            applyLockStatusResponse(res);
             updateGlobalLockUI();
             if (currentUser && !currentUser.isLoggedInAsAdmin) {
               if (typeof renderCurrentSemesterTable === 'function') renderCurrentSemesterTable();
