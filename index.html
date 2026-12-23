@@ -2897,7 +2897,7 @@
     </header>
 
     <!-- Thân Phân Hệ Quản Trị -->
-    <main class="max-w-[1600px] mx-auto px-3 sm:px-6 mt-4 sm:mt-6 w-full flex-grow">
+    <main class="max-w-full mx-auto px-2 sm:px-5 mt-4 sm:mt-6 w-full flex-grow">
 
       <!-- SUB-TABS TRONG QUẢN TRỊ: 1. QUẢN LÝ GIÁO VIÊN | 2. TỔNG HỢP TOÀN TRƯỜNG -->
       <div class="bg-white p-2.5 sm:p-3 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap gap-2">
@@ -3201,50 +3201,61 @@
           </div>
         </div>
 
-        <!-- Thẻ Thống Kê Tổng Quan -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Thẻ Thống Kê Tổng Quan (5 thẻ gọn gàng) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
 
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2.5">
             <div
-              class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
+              class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-users"></i>
             </div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-400 uppercase">Tổng Giáo Viên</p>
-              <h4 id="stat-total-teachers" class="text-lg sm:text-2xl font-black text-slate-800">0</h4>
+            <div class="min-w-0">
+              <p class="text-[10.5px] font-bold text-slate-400 uppercase truncate">Tổng Giáo Viên</p>
+              <h4 id="stat-total-teachers" class="text-base sm:text-xl font-black text-slate-800">0</h4>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2.5">
             <div
-              class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+              class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-file-circle-check"></i>
             </div>
-            <div>
-              <p id="stat-submitted-label" class="text-[11px] font-bold text-slate-400 uppercase">Đã Kê Khai (HK1)</p>
-              <h4 id="stat-submitted-teachers" class="text-lg sm:text-2xl font-black text-emerald-700">0</h4>
+            <div class="min-w-0">
+              <p id="stat-submitted-label" class="text-[10.5px] font-bold text-slate-400 uppercase truncate">Đã Kê Khai (HK1)</p>
+              <h4 id="stat-submitted-teachers" class="text-base sm:text-xl font-black text-emerald-700">0</h4>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div class="bg-white p-3 rounded-2xl border border-rose-200 shadow-sm flex items-center gap-2.5 bg-rose-50/40">
+            <div
+              class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-ban"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10.5px] font-bold text-rose-500 uppercase truncate">TK Từ Chối</p>
+              <h4 id="stat-rejected-teachers" class="text-base sm:text-xl font-black text-rose-700">0</h4>
+            </div>
+          </div>
+
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2.5">
             <div id="stat-card3-icon-wrap"
-              class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl shrink-0">
+              class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-calendar-day"></i>
             </div>
-            <div>
-              <p id="stat-card3-label" class="text-[11px] font-bold text-slate-400 uppercase">Tổng Thực Dạy HK1</p>
-              <h4 id="stat-card3-val" class="text-lg sm:text-2xl font-black text-teal-700">0 tiết</h4>
+            <div class="min-w-0">
+              <p id="stat-card3-label" class="text-[10.5px] font-bold text-slate-400 uppercase truncate">Tổng Thực Dạy HK1</p>
+              <h4 id="stat-card3-val" class="text-base sm:text-xl font-black text-teal-700">0 tiết</h4>
             </div>
           </div>
 
           <div
-            class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-white/20 text-white flex items-center justify-center text-xl shrink-0">
+            class="col-span-2 sm:col-span-1 bg-white p-3 rounded-2xl border border-emerald-200 shadow-sm bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-award"></i>
             </div>
-            <div>
-              <p id="stat-card4-label" class="text-[11px] font-black uppercase text-emerald-100">Tổng Vượt Tiết HK1</p>
-              <h4 id="stat-card4-val" class="text-lg sm:text-2xl font-black text-amber-300">0 tiết</h4>
+            <div class="min-w-0">
+              <p id="stat-card4-label" class="text-[10.5px] font-black uppercase text-emerald-100 truncate">Tổng Vượt Tiết HK1</p>
+              <h4 id="stat-card4-val" class="text-base sm:text-xl font-black text-amber-300">0 tiết</h4>
             </div>
           </div>
 
@@ -17044,6 +17055,11 @@ function handleGetAllGdtcData() {
           totalTeachersEl.innerHTML = `<span class="text-emerald-700">${filteredTeachers.length}</span><span class="text-xs text-slate-400 font-semibold"> / ${totalTeachers} GV</span>`;
         }
       }
+      const rejectedTeachersEl = document.getElementById('stat-rejected-teachers');
+      if (rejectedTeachersEl) {
+        const rejCount = activeList.filter(t => isTeacherRejectedInP1(t)).length;
+        rejectedTeachersEl.textContent = rejCount;
+      }
 
       let filterSubtitleTag = "";
       let filterFooterTag = "";
@@ -17061,22 +17077,22 @@ function handleGetAllGdtcData() {
         const weeksCfg = (SEMESTER_CONFIG[semKey] && Array.isArray(SEMESTER_CONFIG[semKey].weeks)) ? SEMESTER_CONFIG[semKey].weeks : [];
         const weekCount = weeksCfg.length;
         const semLabelShort = isHk1 ? 'HK1' : 'HK2';
-        const weekHeadersHtml = weeksCfg.map((_, i) => `<th class="py-3 px-1.5 text-center min-w-[42px] bg-slate-100/90 text-slate-700 border-x border-slate-200/70">T ${i + 1}</th>`).join('');
+        const weekHeadersHtml = weeksCfg.map((_, i) => `<th class="py-3 px-1 text-center min-w-[34px] bg-slate-100/90 text-slate-700 border-x border-slate-200/70">T${i + 1}</th>`).join('');
         const sumWeekTotals = new Array(weekCount).fill(0);
         const totalColsCount = 8 + weekCount;
 
         if (thead) {
           thead.innerHTML = `
             <tr class="bg-slate-100 text-slate-700 font-extrabold text-center border-b text-xs">
-              <th class="py-3 px-2 text-center w-10 sticky left-0 z-20 bg-slate-100">STT</th>
-              <th class="py-3 px-3 text-left min-w-[165px] sticky left-10 z-20 bg-slate-100 shadow-[4px_0_6px_-2px_rgba(0,0,0,0.06)]">Tên Giáo Viên</th>
-              <th class="py-3 px-2 text-center min-w-[90px]">Ngày Sinh</th>
-              <th class="py-3 px-2 text-center min-w-[110px]">Môn</th>
+              <th class="py-3 px-1.5 text-center w-9 sticky left-0 z-20 bg-slate-100">STT</th>
+              <th class="py-3 px-2.5 text-left min-w-[150px] sticky left-9 z-20 bg-slate-100 shadow-[4px_0_6px_-2px_rgba(0,0,0,0.06)]">Tên Giáo Viên</th>
+              <th class="py-3 px-1.5 text-center min-w-[82px]">Ngày Sinh</th>
+              <th class="py-3 px-1.5 text-center min-w-[95px]">Môn</th>
               ${weekHeadersHtml}
-              <th class="py-3 px-2 text-center min-w-[78px] bg-slate-50">ĐM ${semLabelShort}</th>
-              <th class="py-3 px-2 text-center min-w-[92px] bg-blue-50/60 text-blue-900 font-black">Thực dạy ${semLabelShort}</th>
-              <th class="py-3 px-2 text-center min-w-[88px] bg-emerald-100/70 text-emerald-950 font-black">Vượt ${semLabelShort}</th>
-              <th class="py-3 px-2 text-center min-w-[148px] w-[148px] sticky right-0 z-20 bg-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">Thao Tác</th>
+              <th class="py-3 px-1.5 text-center min-w-[64px] bg-slate-50">ĐM ${semLabelShort}</th>
+              <th class="py-3 px-1.5 text-center min-w-[78px] bg-blue-50/60 text-blue-900 font-black">Thực dạy ${semLabelShort}</th>
+              <th class="py-3 px-1.5 text-center min-w-[70px] bg-emerald-100/70 text-emerald-950 font-black">Vượt ${semLabelShort}</th>
+              <th class="py-3 px-2 text-center min-w-[144px] bg-slate-100">Thao Tác</th>
             </tr>
           `;
         }
@@ -17131,8 +17147,8 @@ function handleGetAllGdtcData() {
             ? "bg-rose-50 hover:bg-rose-100/90 text-rose-950 font-medium border-l-4 border-l-rose-500 shadow-2xs"
             : (idx % 2 === 0 ? "bg-white hover:bg-slate-50 transition" : "bg-slate-50/60 hover:bg-slate-100 transition");
           tr.innerHTML = `
-            <td class="py-2.5 px-2 text-center font-bold sticky left-0 z-10 ${rowBgSticky} ${isMissing || isRejectedRow ? 'text-rose-700' : 'text-slate-500'}">${idx + 1}</td>
-            <td class="py-2.5 px-3 font-bold sticky left-10 z-10 ${rowBgSticky} shadow-[4px_0_6px_-2px_rgba(0,0,0,0.06)] ${isMissing || isRejectedRow ? 'text-rose-950' : 'text-slate-900'}">
+            <td class="py-2.5 px-1.5 text-center font-bold sticky left-0 z-10 ${rowBgSticky} ${isMissing || isRejectedRow ? 'text-rose-700' : 'text-slate-500'}">${idx + 1}</td>
+            <td class="py-2.5 px-2.5 font-bold sticky left-9 z-10 ${rowBgSticky} shadow-[4px_0_6px_-2px_rgba(0,0,0,0.06)] ${isMissing || isRejectedRow ? 'text-rose-950' : 'text-slate-900'}">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span>${t.tenGv || t.taiKhoan}</span>
                 ${isRejectedRow ? `
@@ -17156,7 +17172,7 @@ function handleGetAllGdtcData() {
             <td class="py-2.5 px-2 text-center font-black text-xs sm:text-sm ${isMissing ? 'text-rose-900 bg-rose-200/80 font-black' : (semOvertime >= 0 ? 'text-emerald-950 bg-emerald-100/70' : 'text-rose-600')}">
               ${semOvertime > 0 ? '+' + formatNumber(semOvertime) : formatNumber(semOvertime)}
             </td>
-            <td class="py-2.5 px-2 text-center whitespace-nowrap min-w-[148px] w-[148px] sticky right-0 z-10 ${rowBgSticky} shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
+            <td class="py-2.5 px-2 text-center whitespace-nowrap min-w-[144px] ${rowBgSticky}">
               <div class="flex items-center justify-center gap-1.5">
                 <button onclick="openAdminTeacherEditModal('${escapeJs(t.taiKhoan)}')" title="Xem chi tiết sổ kê khai"
                   class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 transition flex items-center justify-center text-xs shadow-2xs active:scale-95 shrink-0">
