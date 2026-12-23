@@ -2616,7 +2616,7 @@
                 <th colspan="5" class="py-2 px-2 bg-slate-100 text-slate-600 border-r border-slate-200">
                   NHÓM 1: ĐỊNH DANH &amp; ĐỊNH MỨC TUẦN
                 </th>
-                <th colspan="3" class="py-2 px-2 bg-sky-50 text-sky-900 border-r border-sky-200">
+                <th id="th-group-2" colspan="3" class="py-2 px-2 bg-sky-50 text-sky-900 border-r border-sky-200">
                   NHÓM 2: GIẢNG DẠY &amp; TÍNH ĐỦ (ĐIỀU 4, 6, 12)
                 </th>
                 <th id="th-group-3" colspan="5" class="py-2 px-2 bg-amber-50 text-amber-900 border-r border-amber-200">
@@ -2651,7 +2651,7 @@
                     </button>
                   </div>
                 </th>
-                <th class="py-2.5 px-1.5 min-w-[105px] bg-sky-50/80 text-sky-950">
+                <th id="th-col-tinhdu" class="col-tinhdu py-2.5 px-1.5 min-w-[105px] bg-sky-50/80 text-sky-950">
                   <div>(2) Tiết tính đủ</div>
                   <div class="text-[9.5px] text-sky-700 font-medium">Thai sản/Khám/Liên trường</div>
                 </th>
@@ -2714,7 +2714,7 @@
                 <td id="foot-quota"
                   class="py-3 px-1.5 text-orange-950 font-black bg-orange-300/70 border-r border-orange-400">0</td>
                 <td id="foot-t1" class="py-3 px-1.5 text-sky-950 font-bold bg-sky-50/70">0</td>
-                <td id="foot-tinhdu" class="py-3 px-1.5 text-sky-800 font-bold bg-sky-50/70">0</td>
+                <td id="foot-tinhdu" class="col-tinhdu py-3 px-1.5 text-sky-800 font-bold bg-sky-50/70">0</td>
                 <td id="foot-t2" class="py-3 px-1.5 text-rose-600 font-bold bg-sky-50/70 border-r border-sky-200">0</td>
                 <td id="foot-t4" class="col-day-ts10 py-3 px-1.5 text-amber-950 font-bold bg-amber-50/70">0</td>
                 <td id="foot-t3" class="col-bd-hsg py-3 px-1.5 text-amber-950 font-bold bg-amber-50/70">0</td>
@@ -3278,7 +3278,7 @@
                     Trường</span>
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  Tùy chỉnh Ẩn hoặc Hiện 5 cột hoạt động chuyên môn: <strong>(4) TS10/B2</strong>, <strong>(5) BD
+                  Tùy chỉnh Ẩn hoặc Hiện 6 cột: <strong>(2) Tiết tính đủ</strong>, <strong>(4) TS10/B2</strong>, <strong>(5) BD
                     HSG</strong>, <strong>(6) Phụ đạo / Tăng cường</strong>, <strong>(7) SHCM / BCV / HĐTN</strong> và
                   <strong>(8) Tích hợp NN / Khác</strong> trên bảng kê khai và phiếu in PDF của giáo viên toàn trường.
                 </p>
@@ -3297,8 +3297,52 @@
           </div>
         </div>
 
-        <!-- Danh sách Tùy chọn 5 Cột: Cột (4), (5), (6), (7), (8) -->
+        <!-- Danh sách Tùy chọn 6 Cột: Cột (2), (4), (5), (6), (7), (8) -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+          <!-- Card 0: Cột (2) Tiết tính đủ -->
+          <div
+            class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200 flex flex-col justify-between transition-all hover:border-emerald-300">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 border border-sky-200 flex items-center justify-center text-lg font-bold shrink-0">
+                    <i class="fa-solid fa-notes-medical"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-extrabold text-sm sm:text-base text-slate-800">Cột (2) Tiết Tính Đủ</h4>
+                    <span class="text-[11px] font-bold text-sky-700 bg-sky-100/70 px-2 py-0.5 rounded-md">Thai sản / Khám / Liên trường</span>
+                  </div>
+                </div>
+
+                <!-- Custom Toggle Switch -->
+                <label class="relative inline-flex items-center cursor-pointer select-none">
+                  <input type="checkbox" id="admin-config-toggle-tinhdu" class="sr-only peer"
+                    onchange="onAdminConfigToggleChange()">
+                  <div
+                    class="w-14 h-7 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[4px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-600">
+                  </div>
+                </label>
+              </div>
+
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Khi <strong>Bật</strong>: Giáo viên toàn trường thấy và kê khai số tiết tính đủ (thai sản, đi khám, dạy liên trường).
+              </p>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                Khi <strong>Tắt</strong>: Ẩn cột (2) trên bảng kê khai, không cộng vào tổng tiết và ẩn trên phiếu PDF.
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Trạng thái hiện tại:</span>
+              <span id="status-badge-col-tinhdu"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-eye"></i>
+                <span>Đang Hiện Cột</span>
+              </span>
+            </div>
+          </div>
 
           <!-- Card 1: Cột (4) Dạy TS10/B2 -->
           <div
@@ -3549,6 +3593,8 @@
                     <th class="py-3 px-3 text-left w-36">Tuần học</th>
                     <th class="py-3 px-2 bg-slate-50 font-bold text-slate-800">ĐM tuần</th>
                     <th class="py-3 px-2">(1) Chính khóa</th>
+                    <th id="preview-col-tinhdu-th"
+                      class="col-preview-tinhdu py-3 px-2 bg-sky-50/70 text-sky-900 border-x border-sky-200/50">(2) Tính đủ</th>
                     <th class="py-3 px-2">(3) Nghỉ trừ</th>
                     <th id="preview-col-dayts10-th"
                       class="col-preview-dayts10 py-3 px-2 bg-indigo-50/70 text-indigo-900 border-x border-indigo-200/50">
@@ -3574,6 +3620,9 @@
                     <td class="py-2.5 px-3 text-left font-bold text-slate-800">Tuần 1 (HK1)</td>
                     <td class="py-2.5 px-2 font-bold text-slate-700 bg-slate-50/50">19</td>
                     <td class="py-2.5 px-2">21</td>
+                    <td id="preview-col-tinhdu-td1"
+                      class="col-preview-tinhdu py-2.5 px-2 font-bold text-sky-800 bg-sky-50/30 border-x border-sky-200/30">
+                      0</td>
                     <td class="py-2.5 px-2 text-rose-600">0</td>
                     <td id="preview-col-dayts10-td1"
                       class="col-preview-dayts10 py-2.5 px-2 font-bold text-indigo-800 bg-indigo-50/30 border-x border-indigo-200/30">
@@ -3598,6 +3647,9 @@
                     <td class="py-2.5 px-3 text-left font-bold text-slate-800">Tuần 2 (HK1)</td>
                     <td class="py-2.5 px-2 font-bold text-slate-700 bg-slate-50/50">19</td>
                     <td class="py-2.5 px-2">19</td>
+                    <td id="preview-col-tinhdu-td2"
+                      class="col-preview-tinhdu py-2.5 px-2 font-bold text-sky-800 bg-sky-50/30 border-x border-sky-200/30">
+                      0</td>
                     <td class="py-2.5 px-2 text-rose-600">1</td>
                     <td id="preview-col-dayts10-td2"
                       class="col-preview-dayts10 py-2.5 px-2 font-bold text-indigo-800 bg-indigo-50/30 border-x border-indigo-200/30">
@@ -3956,12 +4008,14 @@ function setSystemLocked(isLocked) {
 function getColumnConfig() {
   try {
     const props = PropertiesService.getScriptProperties();
+    const showTinhDu = props.getProperty("CONFIG_SHOW_TINH_DU");
     const showBdHsg = props.getProperty("CONFIG_SHOW_BD_HSG");
     const showDayTs10 = props.getProperty("CONFIG_SHOW_DAY_TS10");
     const showPhuDao = props.getProperty("CONFIG_SHOW_PHU_DAO");
     const showShcm = props.getProperty("CONFIG_SHOW_SHCM");
     const showKhac = props.getProperty("CONFIG_SHOW_KHAC");
     return {
+      showTinhDu: showTinhDu === null || showTinhDu === undefined ? true : showTinhDu === "true",
       showBdHsg: showBdHsg === null || showBdHsg === undefined ? true : showBdHsg === "true",
       showDayTs10: showDayTs10 === null || showDayTs10 === undefined ? true : showDayTs10 === "true",
       showPhuDao: showPhuDao === null || showPhuDao === undefined ? true : showPhuDao === "true",
@@ -3969,16 +4023,17 @@ function getColumnConfig() {
       showKhac: showKhac === null || showKhac === undefined ? true : showKhac === "true"
     };
   } catch (e) {
-    return { showBdHsg: true, showDayTs10: true, showPhuDao: true, showShcm: true, showKhac: true };
+    return { showTinhDu: true, showBdHsg: true, showDayTs10: true, showPhuDao: true, showShcm: true, showKhac: true };
   }
 }
 
 /**
  * THIẾT LẬP CẤU HÌNH HIỂN THỊ CỘT KÊ KHAI
  */
-function setColumnConfig(showBdHsg, showDayTs10, showPhuDao, showShcm, showKhac) {
+function setColumnConfig(showBdHsg, showDayTs10, showPhuDao, showShcm, showKhac, showTinhDu) {
   try {
     const props = PropertiesService.getScriptProperties();
+    props.setProperty("CONFIG_SHOW_TINH_DU", (showTinhDu === undefined ? true : !!showTinhDu) ? "true" : "false");
     props.setProperty("CONFIG_SHOW_BD_HSG", showBdHsg ? "true" : "false");
     props.setProperty("CONFIG_SHOW_DAY_TS10", showDayTs10 ? "true" : "false");
     props.setProperty("CONFIG_SHOW_PHU_DAO", (showPhuDao === undefined ? true : !!showPhuDao) ? "true" : "false");
@@ -4216,15 +4271,16 @@ function doPost(e) {
 
       case "saveColumnConfig":
       case "setColumnConfig": {
+        const showTinhDu = payload.showTinhDu !== false &amp;&amp; payload.showTinhDu !== "false";
         const showBdHsg = payload.showBdHsg !== false &amp;&amp; payload.showBdHsg !== "false";
         const showDayTs10 = payload.showDayTs10 !== false &amp;&amp; payload.showDayTs10 !== "false";
         const showPhuDao = payload.showPhuDao !== false &amp;&amp; payload.showPhuDao !== "false";
         const showShcm = payload.showShcm !== false &amp;&amp; payload.showShcm !== "false";
         const showKhac = payload.showKhac !== false &amp;&amp; payload.showKhac !== "false";
-        setColumnConfig(showBdHsg, showDayTs10, showPhuDao, showShcm, showKhac);
+        setColumnConfig(showBdHsg, showDayTs10, showPhuDao, showShcm, showKhac, showTinhDu);
         return jsonResponse({
           success: true,
-          columnConfig: { showBdHsg: showBdHsg, showDayTs10: showDayTs10, showPhuDao: showPhuDao, showShcm: showShcm, showKhac: showKhac },
+          columnConfig: { showTinhDu: showTinhDu, showBdHsg: showBdHsg, showDayTs10: showDayTs10, showPhuDao: showPhuDao, showShcm: showShcm, showKhac: showKhac },
           message: "Đã lưu cấu hình hiển thị cột kê khai thành công!"
         });
       }
@@ -7632,7 +7688,7 @@ function handleGetAllGdtcData() {
                     </div>
                   </th>
                   <th class="py-2 px-1.5 min-w-[68px] text-center font-bold text-slate-800">(1) Dạy CK</th>
-                  <th class="py-2 px-1.5 min-w-[68px] text-center font-bold text-sky-900">(2) Tính đủ</th>
+                  <th class="col-admin-tinhdu py-2 px-1.5 min-w-[68px] text-center font-bold text-sky-900" id="admin-modal-th-tinhdu">(2) Tính đủ</th>
                   <th class="py-2 px-1.5 min-w-[68px] text-center font-bold text-rose-700">(3) Nghỉ trừ</th>
                   <th class="col-admin-day-ts10 py-2 px-1.5 min-w-[64px]" id="admin-modal-th-dayts10">(4) TS10/B2</th>
                   <th class="col-admin-bd-hsg py-2 px-1.5 min-w-[68px]" id="admin-modal-th-bdhsg">(5) BD HSG</th>
@@ -7656,7 +7712,7 @@ function handleGetAllGdtcData() {
                     class="py-3 px-2 text-center text-xs text-emerald-900 font-bold bg-emerald-50/40">--</td>
                   <td id="admin-modal-foot-quota" class="py-3 px-1.5 text-slate-700 font-black bg-slate-100">0</td>
                   <td id="admin-modal-foot-t1" class="py-3 px-1.5 text-slate-800 font-bold">0</td>
-                  <td id="admin-modal-foot-tinhdu" class="py-3 px-1.5 text-sky-800 font-bold">0</td>
+                  <td id="admin-modal-foot-tinhdu" class="col-admin-tinhdu py-3 px-1.5 text-sky-800 font-bold">0</td>
                   <td id="admin-modal-foot-t2" class="py-3 px-1.5 text-rose-600 font-bold">0</td>
                   <td id="admin-modal-foot-t4" class="col-admin-day-ts10 py-3 px-1.5 text-slate-800 font-bold">0</td>
                   <td id="admin-modal-foot-t3" class="col-admin-bd-hsg py-3 px-1.5 text-slate-800 font-bold">0</td>
@@ -12678,6 +12734,7 @@ function handleGetAllGdtcData() {
       const hk1Quota = getSemesterTotalQuota('hk1', quota, reduction);
       const hk2Quota = getSemesterTotalQuota('hk2', quota, reduction);
 
+      const countTinhDu = (typeof columnConfig !== 'undefined' && columnConfig.showTinhDu !== undefined) ? columnConfig.showTinhDu : true;
       const countBdHsg = (typeof columnConfig !== 'undefined' && columnConfig.showBdHsg !== undefined) ? columnConfig.showBdHsg : true;
       const countDayTs10 = (typeof columnConfig !== 'undefined' && columnConfig.showDayTs10 !== undefined) ? columnConfig.showDayTs10 : true;
       const countPhuDao = (typeof columnConfig !== 'undefined' && columnConfig.showPhuDao !== undefined) ? columnConfig.showPhuDao : true;
@@ -12701,7 +12758,7 @@ function handleGetAllGdtcData() {
             return;
           }
           const assigned = Number(d.assigned || 0);
-          const tinhDu = Number(d.tinhDu || 0);
+          const tinhDu = countTinhDu ? Number(d.tinhDu || 0) : 0;
           const leave = Number(d.leave || 0);
           const rawTs10 = Number(d.ts10 || 0);
           const ts10 = countDayTs10 ? rawTs10 : 0;
@@ -13403,6 +13460,7 @@ function handleGetAllGdtcData() {
        ======================================================= */
     const COLUMN_CONFIG_KEY = "PT_ANNHON_COLUMN_CONFIG";
     let columnConfig = {
+      showTinhDu: true,
       showBdHsg: true,
       showDayTs10: true,
       showPhuDao: true,
@@ -13412,6 +13470,7 @@ function handleGetAllGdtcData() {
 
     function applyColumnConfigObject(cfg) {
       if (!cfg || typeof cfg !== 'object') return;
+      columnConfig.showTinhDu = cfg.showTinhDu !== false;
       columnConfig.showBdHsg = cfg.showBdHsg !== false;
       columnConfig.showDayTs10 = cfg.showDayTs10 !== false;
       columnConfig.showPhuDao = cfg.showPhuDao !== false;
@@ -13426,34 +13485,43 @@ function handleGetAllGdtcData() {
           applyColumnConfigObject(JSON.parse(saved));
         }
       } catch (e) {
-        columnConfig = { showBdHsg: true, showDayTs10: true, showPhuDao: true, showShcm: true, showKhac: true };
+        columnConfig = { showTinhDu: true, showBdHsg: true, showDayTs10: true, showPhuDao: true, showShcm: true, showKhac: true };
       }
     }
 
     function applyColumnConfigUI() {
       // 1. Bảng kê khai giáo viên
+      const thTinhDu = document.getElementById('th-col-tinhdu');
       const thDayts10 = document.getElementById('th-col-dayts10');
       const thBdhsg = document.getElementById('th-col-bdhsg');
       const thPhudao = document.getElementById('th-col-phudao');
       const thShcm = document.getElementById('th-col-shcm');
       const thKhac = document.getElementById('th-col-khac');
+      const footTinhDu = document.getElementById('foot-tinhdu');
       const footDayts10 = document.getElementById('foot-t4');
       const footBdhsg = document.getElementById('foot-t3');
       const footPhudao = document.getElementById('foot-phudao');
       const footShcm = document.getElementById('foot-shcm');
       const footKhac = document.getElementById('foot-khac');
 
+      if (thTinhDu) thTinhDu.classList.toggle('hidden', !columnConfig.showTinhDu);
       if (thDayts10) thDayts10.classList.toggle('hidden', !columnConfig.showDayTs10);
       if (thBdhsg) thBdhsg.classList.toggle('hidden', !columnConfig.showBdHsg);
       if (thPhudao) thPhudao.classList.toggle('hidden', !columnConfig.showPhuDao);
       if (thShcm) thShcm.classList.toggle('hidden', !columnConfig.showShcm);
       if (thKhac) thKhac.classList.toggle('hidden', !columnConfig.showKhac);
 
+      if (footTinhDu) footTinhDu.classList.toggle('hidden', !columnConfig.showTinhDu);
       if (footDayts10) footDayts10.classList.toggle('hidden', !columnConfig.showDayTs10);
       if (footBdhsg) footBdhsg.classList.toggle('hidden', !columnConfig.showBdHsg);
       if (footPhudao) footPhudao.classList.toggle('hidden', !columnConfig.showPhuDao);
       if (footShcm) footShcm.classList.toggle('hidden', !columnConfig.showShcm);
       if (footKhac) footKhac.classList.toggle('hidden', !columnConfig.showKhac);
+
+      const thGroup2 = document.getElementById('th-group-2');
+      if (thGroup2) {
+        thGroup2.colSpan = columnConfig.showTinhDu ? 3 : 2;
+      }
 
       const enabledGroup3Cols = [
         columnConfig.showDayTs10,
@@ -13463,12 +13531,15 @@ function handleGetAllGdtcData() {
         columnConfig.showKhac
       ].filter(Boolean).length;
 
+      const enabledTotalCols = (columnConfig.showTinhDu ? 1 : 0) + enabledGroup3Cols;
+
       const thGroup3 = document.getElementById('th-group-3');
       if (thGroup3) {
         thGroup3.classList.toggle('hidden', enabledGroup3Cols === 0);
         if (enabledGroup3Cols > 0) thGroup3.colSpan = enabledGroup3Cols;
       }
 
+      document.querySelectorAll('#weeks-table-body .col-tinhdu').forEach(td => td.classList.toggle('hidden', !columnConfig.showTinhDu));
       document.querySelectorAll('#weeks-table-body .col-day-ts10').forEach(td => td.classList.toggle('hidden', !columnConfig.showDayTs10));
       document.querySelectorAll('#weeks-table-body .col-bd-hsg').forEach(td => td.classList.toggle('hidden', !columnConfig.showBdHsg));
       document.querySelectorAll('#weeks-table-body .col-phudao').forEach(td => td.classList.toggle('hidden', !columnConfig.showPhuDao));
@@ -13476,29 +13547,34 @@ function handleGetAllGdtcData() {
       document.querySelectorAll('#weeks-table-body .col-khac').forEach(td => td.classList.toggle('hidden', !columnConfig.showKhac));
 
       // 2. Modal sửa giáo viên của Admin
+      const modalThTinhDu = document.getElementById('admin-modal-th-tinhdu');
       const modalThDayts10 = document.getElementById('admin-modal-th-dayts10');
       const modalThBdhsg = document.getElementById('admin-modal-th-bdhsg');
       const modalThPhudao = document.getElementById('admin-modal-th-phudao');
       const modalThShcm = document.getElementById('admin-modal-th-shcm');
       const modalThKhac = document.getElementById('admin-modal-th-khac');
+      const modalFootTinhDu = document.getElementById('admin-modal-foot-tinhdu');
       const modalFootDayts10 = document.getElementById('admin-modal-foot-t4');
       const modalFootBdhsg = document.getElementById('admin-modal-foot-t3');
       const modalFootPhudao = document.getElementById('admin-modal-foot-phudao');
       const modalFootShcm = document.getElementById('admin-modal-foot-shcm');
       const modalFootKhac = document.getElementById('admin-modal-foot-khac');
 
+      if (modalThTinhDu) modalThTinhDu.classList.toggle('hidden', !columnConfig.showTinhDu);
       if (modalThDayts10) modalThDayts10.classList.toggle('hidden', !columnConfig.showDayTs10);
       if (modalThBdhsg) modalThBdhsg.classList.toggle('hidden', !columnConfig.showBdHsg);
       if (modalThPhudao) modalThPhudao.classList.toggle('hidden', !columnConfig.showPhuDao);
       if (modalThShcm) modalThShcm.classList.toggle('hidden', !columnConfig.showShcm);
       if (modalThKhac) modalThKhac.classList.toggle('hidden', !columnConfig.showKhac);
 
+      if (modalFootTinhDu) modalFootTinhDu.classList.toggle('hidden', !columnConfig.showTinhDu);
       if (modalFootDayts10) modalFootDayts10.classList.toggle('hidden', !columnConfig.showDayTs10);
       if (modalFootBdhsg) modalFootBdhsg.classList.toggle('hidden', !columnConfig.showBdHsg);
       if (modalFootPhudao) modalFootPhudao.classList.toggle('hidden', !columnConfig.showPhuDao);
       if (modalFootShcm) modalFootShcm.classList.toggle('hidden', !columnConfig.showShcm);
       if (modalFootKhac) modalFootKhac.classList.toggle('hidden', !columnConfig.showKhac);
 
+      document.querySelectorAll('#admin-modal-weeks-tbody .col-admin-tinhdu').forEach(td => td.classList.toggle('hidden', !columnConfig.showTinhDu));
       document.querySelectorAll('#admin-modal-weeks-tbody .col-admin-day-ts10').forEach(td => td.classList.toggle('hidden', !columnConfig.showDayTs10));
       document.querySelectorAll('#admin-modal-weeks-tbody .col-admin-bd-hsg').forEach(td => td.classList.toggle('hidden', !columnConfig.showBdHsg));
       document.querySelectorAll('#admin-modal-weeks-tbody .col-admin-phudao').forEach(td => td.classList.toggle('hidden', !columnConfig.showPhuDao));
@@ -13508,26 +13584,28 @@ function handleGetAllGdtcData() {
       // 3. Badge trên nút Subtab 3
       const badgeConfig = document.getElementById('badge-admin-config-status');
       if (badgeConfig) {
-        if (enabledGroup3Cols === 5) {
-          badgeConfig.textContent = "Hiện 5 cột";
+        if (enabledTotalCols === 6) {
+          badgeConfig.textContent = "Hiện 6 cột";
           badgeConfig.className = "px-2 py-0.5 rounded-full text-[11px] bg-emerald-100 text-emerald-800 font-bold";
-        } else if (enabledGroup3Cols === 0) {
-          badgeConfig.textContent = "Ẩn 5 cột";
+        } else if (enabledTotalCols === 0) {
+          badgeConfig.textContent = "Ẩn 6 cột";
           badgeConfig.className = "px-2 py-0.5 rounded-full text-[11px] bg-rose-100 text-rose-800 font-bold";
         } else {
-          badgeConfig.textContent = `Hiện ${enabledGroup3Cols}/5 cột`;
+          badgeConfig.textContent = `Hiện ${enabledTotalCols}/6 cột`;
           badgeConfig.className = "px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-800 font-bold";
         }
       }
     }
 
     function renderAdminConfigView() {
+      const toggleTinhDu = document.getElementById('admin-config-toggle-tinhdu');
       const toggleDayts10 = document.getElementById('admin-config-toggle-dayts10');
       const toggleBdhsg = document.getElementById('admin-config-toggle-bdhsg');
       const togglePhudao = document.getElementById('admin-config-toggle-phudao');
       const toggleShcm = document.getElementById('admin-config-toggle-shcm');
       const toggleKhac = document.getElementById('admin-config-toggle-khac');
 
+      if (toggleTinhDu) toggleTinhDu.checked = !!columnConfig.showTinhDu;
       if (toggleDayts10) toggleDayts10.checked = !!columnConfig.showDayTs10;
       if (toggleBdhsg) toggleBdhsg.checked = !!columnConfig.showBdHsg;
       if (togglePhudao) togglePhudao.checked = !!columnConfig.showPhuDao;
@@ -13554,24 +13632,28 @@ function handleGetAllGdtcData() {
     }
 
     function updateAdminConfigBadgesAndPreview() {
+      const toggleTinhDu = document.getElementById('admin-config-toggle-tinhdu');
       const toggleDayts10 = document.getElementById('admin-config-toggle-dayts10');
       const toggleBdhsg = document.getElementById('admin-config-toggle-bdhsg');
       const togglePhudao = document.getElementById('admin-config-toggle-phudao');
       const toggleShcm = document.getElementById('admin-config-toggle-shcm');
       const toggleKhac = document.getElementById('admin-config-toggle-khac');
 
+      const isTinhDuOn = toggleTinhDu ? toggleTinhDu.checked : columnConfig.showTinhDu;
       const isDayts10On = toggleDayts10 ? toggleDayts10.checked : columnConfig.showDayTs10;
       const isBdhsgOn = toggleBdhsg ? toggleBdhsg.checked : columnConfig.showBdHsg;
       const isPhudaoOn = togglePhudao ? togglePhudao.checked : columnConfig.showPhuDao;
       const isShcmOn = toggleShcm ? toggleShcm.checked : columnConfig.showShcm;
       const isKhacOn = toggleKhac ? toggleKhac.checked : columnConfig.showKhac;
 
+      setConfigStatusBadge('status-badge-col-tinhdu', isTinhDuOn);
       setConfigStatusBadge('status-badge-col-dayts10', isDayts10On);
       setConfigStatusBadge('status-badge-col-bdhsg', isBdhsgOn);
       setConfigStatusBadge('status-badge-col-phudao', isPhudaoOn);
       setConfigStatusBadge('status-badge-col-shcm', isShcmOn);
       setConfigStatusBadge('status-badge-col-khac', isKhacOn);
 
+      document.querySelectorAll('.col-preview-tinhdu').forEach(el => el.classList.toggle('hidden', !isTinhDuOn));
       document.querySelectorAll('.col-preview-dayts10').forEach(el => el.classList.toggle('hidden', !isDayts10On));
       document.querySelectorAll('.col-preview-bdhsg').forEach(el => el.classList.toggle('hidden', !isBdhsgOn));
       document.querySelectorAll('.col-preview-phudao').forEach(el => el.classList.toggle('hidden', !isPhudaoOn));
@@ -13596,12 +13678,14 @@ function handleGetAllGdtcData() {
     }
 
     async function saveAdminColumnConfig() {
+      const toggleTinhDu = document.getElementById('admin-config-toggle-tinhdu');
       const toggleDayts10 = document.getElementById('admin-config-toggle-dayts10');
       const toggleBdhsg = document.getElementById('admin-config-toggle-bdhsg');
       const togglePhudao = document.getElementById('admin-config-toggle-phudao');
       const toggleShcm = document.getElementById('admin-config-toggle-shcm');
       const toggleKhac = document.getElementById('admin-config-toggle-khac');
 
+      const newShowTinhDu = toggleTinhDu ? toggleTinhDu.checked : columnConfig.showTinhDu;
       const newShowDayTs10 = toggleDayts10 ? toggleDayts10.checked : columnConfig.showDayTs10;
       const newShowBdHsg = toggleBdhsg ? toggleBdhsg.checked : columnConfig.showBdHsg;
       const newShowPhuDao = togglePhudao ? togglePhudao.checked : columnConfig.showPhuDao;
@@ -13619,6 +13703,7 @@ function handleGetAllGdtcData() {
       if (text) text.textContent = "Đang lưu cấu hình...";
 
       try {
+        columnConfig.showTinhDu = newShowTinhDu;
         columnConfig.showDayTs10 = newShowDayTs10;
         columnConfig.showBdHsg = newShowBdHsg;
         columnConfig.showPhuDao = newShowPhuDao;
@@ -13629,6 +13714,7 @@ function handleGetAllGdtcData() {
         if (GOOGLE_APPS_SCRIPT_URL && !GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE")) {
           const res = await callGasBackend({
             action: "saveColumnConfig",
+            showTinhDu: newShowTinhDu,
             showBdHsg: newShowBdHsg,
             showDayTs10: newShowDayTs10,
             showPhuDao: newShowPhuDao,
@@ -17183,7 +17269,7 @@ function handleGetAllGdtcData() {
 
         const assignedVal = Number(rowData.assigned || 0);
         const legacyDuty = isLegacyFormat ? Number(rowData.duty || 0) : 0;
-        const tinhDuVal = Number(rowData.tinhDu || 0) + legacyDuty;
+        const tinhDuVal = columnConfig.showTinhDu ? (Number(rowData.tinhDu || 0) + legacyDuty) : 0;
         const leaveVal = Number(rowData.leave || 0);
         const ts10Val = columnConfig.showDayTs10 ? Number(rowData.ts10 || 0) : 0;
         const phuDaoVal = columnConfig.showPhuDao ? Number(rowData.phuDao || 0) : 0;
@@ -17239,7 +17325,7 @@ function handleGetAllGdtcData() {
               ${formatNumber(assignedVal)}
             </span>
           </td>
-          <td class="py-2 px-1 text-center text-sky-800 font-bold">${formatNumber(tinhDuVal)}</td>
+          <td class="col-admin-tinhdu py-2 px-1 text-center text-sky-800 font-bold ${columnConfig.showTinhDu ? '' : 'hidden'}">${formatNumber(tinhDuVal)}</td>
           <td class="py-2 px-1 text-center ${leaveVal > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${formatNumber(leaveVal)}</td>
           <td class="col-admin-day-ts10 py-2 px-1 text-center ${columnConfig.showDayTs10 ? '' : 'hidden'}">${formatNumber(ts10Val)}</td>
           <td class="col-admin-bd-hsg py-2 px-1 text-center text-emerald-800 font-bold ${columnConfig.showBdHsg ? '' : 'hidden'}">${formatNumber(bdhsgVal)}</td>
@@ -19327,7 +19413,7 @@ function handleGetAllGdtcData() {
 
         const assignedVal = Number(rowData.assigned || 0);
         const legacyDuty = isLegacyFormat ? Number(rowData.duty || 0) : 0;
-        const tinhDuVal = Number(rowData.tinhDu || 0) + legacyDuty;
+        const tinhDuVal = columnConfig.showTinhDu ? (Number(rowData.tinhDu || 0) + legacyDuty) : 0;
         const leaveVal = Number(rowData.leave || 0);
         const ts10Val = columnConfig.showDayTs10 ? Number(rowData.ts10 || 0) : 0;
         const phuDaoVal = columnConfig.showPhuDao ? Number(rowData.phuDao || 0) : 0;
@@ -19420,7 +19506,7 @@ function handleGetAllGdtcData() {
               class="${isAssignedMissing ? 'grid-input w-12 sm:w-14 text-center py-1 px-1 bg-amber-50 border-2 border-amber-400 text-amber-950 rounded-lg font-bold text-xs' : inputCls}"
               onchange="commitInputChange(this)" onkeydown="handleInputKeydown(event, this)">
           </td>
-          <td class="py-2 px-1 text-center bg-sky-50/35">
+          <td class="col-tinhdu py-2 px-1 text-center bg-sky-50/35 ${columnConfig.showTinhDu ? '' : 'hidden'}">
             <div class="inline-flex items-center justify-center gap-1">
               <input type="number" min="0" step="0.5" value="${tinhDuVal || ''}" placeholder="0"
                 ${disabledAttr}
@@ -20048,7 +20134,7 @@ function handleGetAllGdtcData() {
 
         document.getElementById('pdf-modal-title').textContent = `Báo Cáo Thống Kê Tiết Vượt - ${semObj.name}`;
 
-        const hasTinhDuData = semObj.weeks.some(w => {
+        const hasTinhDuData = (columnConfig.showTinhDu !== false) && semObj.weeks.some(w => {
           const d = (activeStore[semObj.id] && activeStore[semObj.id][w.id]) || {};
           return (Number(d.tinhDu || 0) + (isLegacyPdf ? Number(d.duty || 0) : 0)) > 0;
         });
@@ -20100,7 +20186,7 @@ function handleGetAllGdtcData() {
 
           const assignedVal = Number(d.assigned || 0);
           const legacyDuty = isLegacyPdf ? Number(d.duty || 0) : 0;
-          const tinhDuVal = Number(d.tinhDu || 0) + legacyDuty;
+          const tinhDuVal = columnConfig.showTinhDu ? (Number(d.tinhDu || 0) + legacyDuty) : 0;
           const leaveVal = Number(d.leave || 0);
           const ts10Val = columnConfig.showDayTs10 ? Number(d.ts10 || 0) : 0;
           const phuDaoVal = columnConfig.showPhuDao ? Number(d.phuDao || 0) : 0;

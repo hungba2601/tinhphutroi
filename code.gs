@@ -50,12 +50,14 @@ function setSystemLocked(isLocked) {
 function getColumnConfig() {
   try {
     const props = PropertiesService.getScriptProperties();
+    const showTinhDu = props.getProperty("CONFIG_SHOW_TINH_DU");
     const showBdHsg = props.getProperty("CONFIG_SHOW_BD_HSG");
     const showDayTs10 = props.getProperty("CONFIG_SHOW_DAY_TS10");
     const showPhuDao = props.getProperty("CONFIG_SHOW_PHU_DAO");
     const showShcm = props.getProperty("CONFIG_SHOW_SHCM");
     const showKhac = props.getProperty("CONFIG_SHOW_KHAC");
     return {
+      showTinhDu: showTinhDu === null || showTinhDu === undefined ? true : showTinhDu === "true",
       showBdHsg: showBdHsg === null || showBdHsg === undefined ? true : showBdHsg === "true",
       showDayTs10: showDayTs10 === null || showDayTs10 === undefined ? true : showDayTs10 === "true",
       showPhuDao: showPhuDao === null || showPhuDao === undefined ? true : showPhuDao === "true",
@@ -63,16 +65,17 @@ function getColumnConfig() {
       showKhac: showKhac === null || showKhac === undefined ? true : showKhac === "true"
     };
   } catch (e) {
-    return { showBdHsg: true, showDayTs10: true, showPhuDao: true, showShcm: true, showKhac: true };
+    return { showTinhDu: true, showBdHsg: true, showDayTs10: true, showPhuDao: true, showShcm: true, showKhac: true };
   }
 }
 
 /**
  * THIẾT LẬP CẤU HÌNH HIỂN THỊ CỘT KÊ KHAI
  */
-function setColumnConfig(showBdHsg, showDayTs10, showPhuDao, showShcm, showKhac) {
+function setColumnConfig(showBdHsg, showDayTs10, showPhuDao, showShcm, showKhac, showTinhDu) {
   try {
     const props = PropertiesService.getScriptProperties();
+    props.setProperty("CONFIG_SHOW_TINH_DU", (showTinhDu === undefined ? true : !!showTinhDu) ? "true" : "false");
     props.setProperty("CONFIG_SHOW_BD_HSG", showBdHsg ? "true" : "false");
     props.setProperty("CONFIG_SHOW_DAY_TS10", showDayTs10 ? "true" : "false");
     props.setProperty("CONFIG_SHOW_PHU_DAO", (showPhuDao === undefined ? true : !!showPhuDao) ? "true" : "false");
@@ -503,15 +506,16 @@ function doPost(e) {
 
       case "saveColumnConfig":
       case "setColumnConfig": {
+        const showTinhDu = payload.showTinhDu !== false && payload.showTinhDu !== "false";
         const showBdHsg = payload.showBdHsg !== false && payload.showBdHsg !== "false";
         const showDayTs10 = payload.showDayTs10 !== false && payload.showDayTs10 !== "false";
         const showPhuDao = payload.showPhuDao !== false && payload.showPhuDao !== "false";
         const showShcm = payload.showShcm !== false && payload.showShcm !== "false";
         const showKhac = payload.showKhac !== false && payload.showKhac !== "false";
-        setColumnConfig(showBdHsg, showDayTs10, showPhuDao, showShcm, showKhac);
+        setColumnConfig(showBdHsg, showDayTs10, showPhuDao, showShcm, showKhac, showTinhDu);
         return jsonResponse({
           success: true,
-          columnConfig: { showBdHsg: showBdHsg, showDayTs10: showDayTs10, showPhuDao: showPhuDao, showShcm: showShcm, showKhac: showKhac },
+          columnConfig: { showTinhDu: showTinhDu, showBdHsg: showBdHsg, showDayTs10: showDayTs10, showPhuDao: showPhuDao, showShcm: showShcm, showKhac: showKhac },
           message: "Đã lưu cấu hình hiển thị cột kê khai thành công!"
         });
       }
