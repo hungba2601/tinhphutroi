@@ -13081,6 +13081,23 @@ function handleGetAllGdtcData() {
       return adminTeachersList;
     }
 
+    function calculateAdminTeacherOvertimeTotals(dataJson) {
+      const stats = calculateTeacherOvertimeTotals(dataJson);
+      if (isStoreRejected(dataJson)) {
+        stats.isRejected = true;
+        stats.hasDeclared = false;
+        stats.hasDeclaredHk1 = false;
+        stats.hasDeclaredHk2 = false;
+        stats.hasDeclaredBoth = false;
+        stats.hk1Actual = 0;
+        stats.hk1Overtime = 0;
+        stats.hk2Actual = 0;
+        stats.hk2Overtime = 0;
+        stats.yearOvertime = 0;
+      }
+      return stats;
+    }
+
     function renderAdminTeachersTable() {
       const tbody = document.getElementById('admin-teachers-tbody');
 
@@ -13107,7 +13124,7 @@ function handleGetAllGdtcData() {
 
       let totalHk1Done = 0, totalHk2Done = 0;
       gvOnlyList.forEach(t => {
-        const s = calculateTeacherOvertimeTotals(t.dataJson);
+        const s = calculateAdminTeacherOvertimeTotals(t.dataJson);
         if (s.hasDeclaredHk1) totalHk1Done++;
         if (s.hasDeclaredHk2) totalHk2Done++;
       });
@@ -13129,11 +13146,12 @@ function handleGetAllGdtcData() {
           return !searchVal || nameMatch || tkMatch || dobMatch || roleMatch;
         }
 
-        const stats = calculateTeacherOvertimeTotals(t.dataJson);
+        const stats = calculateAdminTeacherOvertimeTotals(t.dataJson);
         const subMatch = stats.subject.toLowerCase().includes(searchVal);
 
         const statusStr = (stats.hasDeclaredHk1 ? "hk1 đã kê khai " : "hk1 chưa kê khai chưa nhập ") +
-          (stats.hasDeclaredHk2 ? "hk2 đã kê khai" : "hk2 chưa kê khai chưa nhập");
+          (stats.hasDeclaredHk2 ? "hk2 đã kê khai" : "hk2 chưa kê khai chưa nhập") +
+          (stats.isRejected ? " đã từ chối" : "");
         const statusMatch = statusStr.includes(searchVal);
 
         const matchText = nameMatch || tkMatch || dobMatch || subMatch || statusMatch;
@@ -13196,9 +13214,9 @@ function handleGetAllGdtcData() {
       filtered.forEach((teacher, idx) => {
         const isMgmtAcc = isManagementAccount(teacher);
         const isAdminRoleBadge = isSuperAdmin(teacher.quyen) || ['admin', 'blt', 'quantri'].includes(String(teacher.taiKhoan || '').trim().toLowerCase());
-        const stats = isMgmtAcc ? null : calculateTeacherOvertimeTotals(teacher.dataJson);
-        const missHk1 = isMgmtAcc ? null : checkTeacherMissingWeeks(teacher.dataJson, 'hk1');
-        const missHk2 = isMgmtAcc ? null : checkTeacherMissingWeeks(teacher.dataJson, 'hk2');
+        const stats = isMgmtAcc ? null : calculateAdminTeacherOvertimeTotals(teacher.dataJson);
+        const missHk1 = (isMgmtAcc || (stats && stats.isRejected)) ? { isMissing: false, missingWeeks: [], missingWeekLabels: [] } : checkTeacherMissingWeeks(teacher.dataJson, 'hk1');
+        const missHk2 = (isMgmtAcc || (stats && stats.isRejected)) ? { isMissing: false, missingWeeks: [], missingWeekLabels: [] } : checkTeacherMissingWeeks(teacher.dataJson, 'hk2');
         const isSelfAdmin = isUsernameEqual(teacher.taiKhoan, currentUser.taiKhoan);
         const displayPassword = teacher.matKhau || "1234";
 
@@ -13268,6 +13286,9 @@ function handleGetAllGdtcData() {
             ${isMgmtAcc
             ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isAdminRoleBadge ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'}"><i class="fa-solid fa-user-shield text-[9px]"></i>Tài khoản ${isAdminRoleBadge ? 'Admin' : 'BGH'}</span>`
             : `<div class="inline-flex flex-col gap-0.5 items-center justify-center">
+                ${stats.isRejected
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-black bg-rose-600 text-white shadow-2xs" title="Hồ sơ đã bị từ chối, đang chờ giáo viên sửa &amp; nộp lại"><i class="fa-solid fa-ban text-[9px]"></i>Đã từ chối</span>`
+              : ''}
                 ${missHk1.isMissing
               ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t</span>`
               : (stats.hasDeclaredHk1
@@ -14838,20 +14859,20 @@ function handleGetAllGdtcData() {
       const fileTimestamp = `${todayYear}${todayMonth}${todayDay}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
 
       const totalGv = activeList.length;
-      const hk1Done = activeList.filter(t => calculateTeacherOvertimeTotals(t.dataJson).hasDeclaredHk1).length;
+      const hk1Done = activeList.filter(t => calculateAdminTeacherOvertimeTotals(t.dataJson).hasDeclaredHk1).length;
       const hk1None = totalGv - hk1Done;
       const hk1Pct = totalGv > 0 ? ((hk1Done / totalGv) * 100).toFixed(1) : "0.0";
 
-      const hk2Done = activeList.filter(t => calculateTeacherOvertimeTotals(t.dataJson).hasDeclaredHk2).length;
+      const hk2Done = activeList.filter(t => calculateAdminTeacherOvertimeTotals(t.dataJson).hasDeclaredHk2).length;
       const hk2None = totalGv - hk2Done;
       const hk2Pct = totalGv > 0 ? ((hk2Done / totalGv) * 100).toFixed(1) : "0.0";
 
       const bothDone = activeList.filter(t => {
-        const s = calculateTeacherOvertimeTotals(t.dataJson);
+        const s = calculateAdminTeacherOvertimeTotals(t.dataJson);
         return s.hasDeclaredHk1 && s.hasDeclaredHk2;
       }).length;
       const bothNone = activeList.filter(t => {
-        const s = calculateTeacherOvertimeTotals(t.dataJson);
+        const s = calculateAdminTeacherOvertimeTotals(t.dataJson);
         return !s.hasDeclaredHk1 && !s.hasDeclaredHk2;
       }).length;
 
@@ -17315,6 +17336,9 @@ function handleGetAllGdtcData() {
                     <i class="fa-solid fa-ban"></i>Đã từ chối
                   </span>
                 ` : ''}
+                ${stats.isRejected
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-black bg-rose-600 text-white shadow-2xs" title="Hồ sơ đã bị từ chối, đang chờ giáo viên sửa &amp; nộp lại"><i class="fa-solid fa-ban text-[9px]"></i>Đã từ chối</span>`
+              : ''}
                 ${missHk1.isMissing ? `
                   <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10.5px] font-black bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}">
                     <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t
@@ -23731,7 +23755,12 @@ function handleGetAllGdtcData() {
             </div>
           `;
         } else {
-          statusHtml = `<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">Chưa kê khai</span>`;
+          statusHtml = `
+            <div class="space-y-1 text-center">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">Chưa kê khai</span>
+              ${stats.isRejected ? `<span class="block mx-auto w-fit px-2 py-0.5 rounded-full text-[9.5px] font-black bg-rose-600 text-white"><i class="fa-solid fa-ban mr-1"></i>Đã từ chối</span>` : ''}
+            </div>
+          `;
         }
 
         const safeTk = (t.taiKhoan || "").replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -27665,8 +27694,9 @@ function handleGetAllGdtcData() {
 
       filtered.forEach((t, idx) => {
         const store = getTeacherGdtcStore(t);
-        const sumHk1 = (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
-        const sumHk2 = (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
+        const isRejectedRow = isStoreRejected(store);
+        const sumHk1 = isRejectedRow ? 0 : (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
+        const sumHk2 = isRejectedRow ? 0 : (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
         const hasHk1 = isTeacherGdtcDeclared(t, 'hk1');
         const hasHk2 = isTeacherGdtcDeclared(t, 'hk2');
 
@@ -27690,6 +27720,7 @@ function handleGetAllGdtcData() {
       </td>
       <td class="py-3 px-4 text-center">
         <div class="inline-flex flex-col gap-1 items-center">
+          ${isRejectedRow ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white"><i class="fa-solid fa-ban text-[9px]"></i> Đã từ chối</span>` : ''}
           ${hasHk1
             ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK1: Đã kê khai</span>`
             : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-clock text-[9px]"></i> HK1: Chưa kê khai</span>`
