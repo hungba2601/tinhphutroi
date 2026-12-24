@@ -24518,7 +24518,11 @@ function handleGetAllGdtcData() {
           activeGradeTeachers.add(r.teacherTk || r.teacherName);
         }
         (r.students || []).forEach(s => {
-          if (s.tenHs) activeGradeStudents.add(s.tenHs + '_' + (s.lop || ''));
+          if (s.tenHs) {
+            const stuNameKey = String(s.tenHs).trim().toLowerCase();
+            const stuClassKey = normalizeClassKey(s.lop || r.lop || '');
+            activeGradeStudents.add(`${stuNameKey}_${stuClassKey}`);
+          }
         });
       });
 
