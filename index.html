@@ -11778,6 +11778,7 @@ function handleGetAllGdtcData() {
       targetStore.hk1_saved = !!(parsed.hk1_saved !== undefined ? parsed.hk1_saved : targetStore.hk1_declared);
       targetStore.hk2_saved = !!(parsed.hk2_saved !== undefined ? parsed.hk2_saved : targetStore.hk2_declared);
       targetStore._rejected = (parsed._rejected && typeof parsed._rejected === 'object') ? Object.assign({}, parsed._rejected) : null;
+      targetStore._maternityLeave = !!parsed._maternityLeave;
       return true;
     }
 
@@ -11887,9 +11888,59 @@ function handleGetAllGdtcData() {
     }
 
     // Danh sách giáo viên chuẩn để tổng hợp và xuất báo cáo Phân hệ 1 (Chỉ lấy tài khoản GV, loại bỏ Admin/BGH)
+    function isTeacherMaternityLeave(teacher) {
+      if (!teacher) return false;
+      if (teacher._maternityLeave === true) return true;
+      const s = parseTeacherStoreSafe(teacher.dataJson);
+      return !!(s && s._maternityLeave === true);
+    }
+
+    async function toggleTeacherMaternityLeave(taiKhoan, checked) {
+      const teacher = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, taiKhoan));
+      if (!teacher) return;
+      const isNotConfigured = !GOOGLE_APPS_SCRIPT_URL || GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE");
+      let store = parseTeacherStoreSafe(teacher.dataJson) || initEmptyDataStore();
+      if (checked) store._maternityLeave = true;
+      else delete store._maternityLeave;
+      const jsonStr = JSON.stringify(store);
+      try {
+        if (!isNotConfigured) {
+          const res = await callGasBackend({
+            action: "saveData",
+            taiKhoan: teacher.taiKhoan,
+            tenGv: teacher.tenGv || teacher.taiKhoan,
+            dataJson: jsonStr,
+            lopDay: teacher.lopDay || "",
+            isAdmin: true
+          });
+          if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái nghỉ thai sản");
+        }
+        teacher._maternityLeave = !!checked;
+        teacher.dataJson = jsonStr;
+        localStorage.setItem(`offline_data_${normalizeUsername(teacher.taiKhoan)}`, jsonStr);
+        if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
+        if (typeof renderAdminSummaryTable === 'function') renderAdminSummaryTable();
+        if (typeof renderHoaNhapAdminTeachersTable === 'function') renderHoaNhapAdminTeachersTable();
+        if (typeof renderHoaNhapAdminSummaryTable === 'function') renderHoaNhapAdminSummaryTable();
+        if (typeof renderGdtcAdminTeachersTable === 'function') renderGdtcAdminTeachersTable();
+        if (typeof renderGdtcAdminSummaryTable === 'function') renderGdtcAdminSummaryTable();
+        showToast(
+          checked
+            ? `Đã đánh dấu ${teacher.tenGv || teacher.taiKhoan} nghỉ thai sản / không dạy (không tính thống kê kê khai).`
+            : `Đã bỏ đánh dấu nghỉ thai sản cho ${teacher.tenGv || teacher.taiKhoan}.`,
+          checked ? "info" : "success"
+        );
+      } catch (err) {
+        showToast("Lỗi cập nhật nghỉ thai sản: " + err.message, "error");
+        if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
+        if (typeof renderHoaNhapAdminTeachersTable === 'function') renderHoaNhapAdminTeachersTable();
+        if (typeof renderGdtcAdminTeachersTable === 'function') renderGdtcAdminTeachersTable();
+      }
+    }
+
     function getSummaryTeachersList() {
       if (!Array.isArray(adminTeachersList)) return [];
-      return adminTeachersList.filter(t => t && !isManagementAccount(t));
+      return adminTeachersList.filter(t => t && !isManagementAccount(t) && !isTeacherMaternityLeave(t));
     }
 
     // Chuẩn hóa tài khoản (Thêm số 0 vào đầu nếu là SĐT 9 chữ số)
@@ -13209,10 +13260,12 @@ function handleGetAllGdtcData() {
 
       const activeList = getEffectiveAdminTeachersList();
       const gvOnlyList = activeList.filter(t => !isManagementAccount(t));
+      const activeGvStatsList = gvOnlyList.filter(t => !isTeacherMaternityLeave(t));
+      const maternityCount = gvOnlyList.length - activeGvStatsList.length;
       const mgmtCount = activeList.length - gvOnlyList.length;
 
       let totalHk1Done = 0, totalHk2Done = 0;
-      gvOnlyList.forEach(t => {
+      activeGvStatsList.forEach(t => {
         const s = calculateAdminTeacherOvertimeTotals(t.dataJson);
         if (s.hasDeclaredHk1) totalHk1Done++;
         if (s.hasDeclaredHk2) totalHk2Done++;
@@ -13259,10 +13312,11 @@ function handleGetAllGdtcData() {
 
       if (badgeTotal) badgeTotal.textContent = activeList.length;
       if (countLabel) {
+        const matNote = maternityCount > 0 ? `, ${maternityCount} Nghỉ TS` : '';
         if (mgmtCount > 0) {
-          countLabel.innerHTML = `Hiển thị <b>${filtered.length}</b> / ${activeList.length} tài khoản (${gvOnlyList.length} GV, ${mgmtCount} Admin/BGH) &bull; <span class="text-emerald-700 font-bold">HK1: ${totalHk1Done}/${gvOnlyList.length} GV</span> &bull; <span class="text-teal-700 font-bold">HK2: ${totalHk2Done}/${gvOnlyList.length} GV đã kê khai</span>`;
+          countLabel.innerHTML = `Hiển thị <b>${filtered.length}</b> / ${activeList.length} tài khoản (${activeGvStatsList.length} GV${matNote}, ${mgmtCount} Admin/BGH) &bull; <span class="text-emerald-700 font-bold">HK1: ${totalHk1Done}/${activeGvStatsList.length} GV</span> &bull; <span class="text-teal-700 font-bold">HK2: ${totalHk2Done}/${activeGvStatsList.length} GV đã kê khai</span>`;
         } else {
-          countLabel.innerHTML = `Hiển thị <b>${filtered.length}</b> / ${gvOnlyList.length} giáo viên &bull; <span class="text-emerald-700 font-bold">HK1: ${totalHk1Done}/${gvOnlyList.length}</span> &bull; <span class="text-teal-700 font-bold">HK2: ${totalHk2Done}/${gvOnlyList.length} đã kê khai</span>`;
+          countLabel.innerHTML = `Hiển thị <b>${filtered.length}</b> / ${gvOnlyList.length} giáo viên${matNote ? ` (${maternityCount} Nghỉ TS)` : ''} &bull; <span class="text-emerald-700 font-bold">HK1: ${totalHk1Done}/${activeGvStatsList.length}</span> &bull; <span class="text-teal-700 font-bold">HK2: ${totalHk2Done}/${activeGvStatsList.length} đã kê khai</span>`;
         }
       }
 
@@ -13303,6 +13357,7 @@ function handleGetAllGdtcData() {
       filtered.forEach((teacher, idx) => {
         const isMgmtAcc = isManagementAccount(teacher);
         const isAdminRoleBadge = isSuperAdmin(teacher.quyen) || ['admin', 'blt', 'quantri'].includes(String(teacher.taiKhoan || '').trim().toLowerCase());
+        const isMaternity = !isMgmtAcc && isTeacherMaternityLeave(teacher);
         const stats = isMgmtAcc ? null : calculateAdminTeacherOvertimeTotals(teacher.dataJson);
         const missHk1 = (isMgmtAcc || (stats && stats.isRejected)) ? { isMissing: false, missingWeeks: [], missingWeekLabels: [] } : checkTeacherMissingWeeks(teacher.dataJson, 'hk1');
         const missHk2 = (isMgmtAcc || (stats && stats.isRejected)) ? { isMissing: false, missingWeeks: [], missingWeekLabels: [] } : checkTeacherMissingWeeks(teacher.dataJson, 'hk2');
@@ -13375,23 +13430,30 @@ function handleGetAllGdtcData() {
             ${isMgmtAcc
             ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isAdminRoleBadge ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'}"><i class="fa-solid fa-user-shield text-[9px]"></i>Tài khoản ${isAdminRoleBadge ? 'Admin' : 'BGH'}</span>`
             : `<div class="inline-flex flex-col gap-0.5 items-center justify-center">
-                ${stats.isRejected
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-black bg-rose-600 text-white shadow-2xs" title="Hồ sơ đã bị từ chối, đang chờ giáo viên sửa &amp; nộp lại"><i class="fa-solid fa-ban text-[9px]"></i>Đã từ chối</span>`
-              : ''}
+                ${isMaternity
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs"><i class="fa-solid fa-person-breastfeeding text-[9px] text-amber-700"></i>Nghỉ thai sản / Không dạy</span>`
+              : `${stats.isRejected
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-black bg-rose-600 text-white shadow-2xs" title="Hồ sơ đã bị từ chối, đang chờ giáo viên sửa &amp; nộp lại"><i class="fa-solid fa-ban text-[9px]"></i>Đã từ chối</span>`
+                : ''}
                 ${missHk1.isMissing
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t</span>`
-              : (stats.hasDeclaredHk1
-                ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-950 border border-emerald-300 shadow-2xs" title="Tổng thực dạy HK1: ${stats.hk1Actual} tiết | Vượt định mức: ${stats.hk1Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-emerald-600"></i>HK1: Đã khai (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)</span>`
-                : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK1: Chưa kê khai</span>'
-              )
-            }
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK1 thiếu cột (1) Tiết dạy tại: ${missHk1.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK1: Thiếu ${missHk1.missingWeeks.length}t</span>`
+                : (stats.hasDeclaredHk1
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-950 border border-emerald-300 shadow-2xs" title="Tổng thực dạy HK1: ${stats.hk1Actual} tiết | Vượt định mức: ${stats.hk1Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-emerald-600"></i>HK1: Đã khai (${stats.hk1Overtime > 0 ? '+' : ''}${stats.hk1Overtime}t)</span>`
+                  : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK1: Chưa kê khai</span>'
+                )
+              }
                 ${missHk2.isMissing
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK2 thiếu cột (1) Tiết dạy tại: ${missHk2.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK2: Thiếu ${missHk2.missingWeeks.length}t</span>`
-              : (stats.hasDeclaredHk2
-                ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-teal-100 text-teal-950 border border-teal-300 shadow-2xs" title="Tổng thực dạy HK2: ${stats.hk2Actual} tiết | Vượt định mức: ${stats.hk2Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-teal-600"></i>HK2: Đã khai (${stats.hk2Overtime > 0 ? '+' : ''}${stats.hk2Overtime}t)</span>`
-                : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK2: Chưa kê khai</span>'
-              )
-            }
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs animate-pulse" title="HK2 thiếu cột (1) Tiết dạy tại: ${missHk2.missingWeekLabels.join(', ')}"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i>HK2: Thiếu ${missHk2.missingWeeks.length}t</span>`
+                : (stats.hasDeclaredHk2
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-teal-100 text-teal-950 border border-teal-300 shadow-2xs" title="Tổng thực dạy HK2: ${stats.hk2Actual} tiết | Vượt định mức: ${stats.hk2Overtime} tiết"><i class="fa-solid fa-circle-check text-[9px] text-teal-600"></i>HK2: Đã khai (${stats.hk2Overtime > 0 ? '+' : ''}${stats.hk2Overtime}t)</span>`
+                  : '<span class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-circle text-[8px] text-rose-400"></i>HK2: Chưa kê khai</span>'
+                )
+              }`}
+                <label class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 cursor-pointer select-none hover:text-amber-700" title="Đánh dấu giáo viên nghỉ thai sản / không dạy để không tính vào thống kê kê khai">
+                  <input type="checkbox" ${isMaternity ? 'checked' : ''} onchange="toggleTeacherMaternityLeave('${escapeJs(teacher.taiKhoan)}', this.checked)"
+                    class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
+                  <span>Nghỉ TS</span>
+                </label>
               </div>`
           }
           </td>
@@ -21484,11 +21546,12 @@ function handleGetAllGdtcData() {
     }
 
     // Danh sách giáo viên chuẩn của Phân hệ 2 (Chỉ lấy tài khoản có quyền GV, loại bỏ các quyền khác)
-    function getHoaNhapTeachersList() {
+    function getHoaNhapTeachersList(includeMaternity = false) {
       if (!Array.isArray(adminTeachersList)) return [];
       return adminTeachersList.filter(t => {
         if (!t) return false;
         if (typeof isManagementAccount === 'function' && isManagementAccount(t)) return false;
+        if (!includeMaternity && typeof isTeacherMaternityLeave === 'function' && isTeacherMaternityLeave(t)) return false;
         return isRoleGv(t);
       });
     }
@@ -23852,7 +23915,7 @@ function handleGetAllGdtcData() {
       if (!tbody) return;
       tbody.innerHTML = "";
 
-      let list = getHoaNhapTeachersList();
+      let list = getHoaNhapTeachersList(true);
 
       // Lọc tìm kiếm
       if (hoaNhapAdminSearchQuery) {
@@ -23943,6 +24006,29 @@ function handleGetAllGdtcData() {
         }
 
         const safeTk = (t.taiKhoan || "").replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const isMaternityHn = isTeacherMaternityLeave(t);
+        if (isMaternityHn) {
+          statusHtml = `
+            <div class="space-y-1 text-center">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">Nghỉ thai sản</span>
+              <label class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 cursor-pointer select-none hover:text-amber-700">
+                <input type="checkbox" checked onchange="toggleTeacherMaternityLeave('${safeTk}', this.checked)"
+                  class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
+                <span>Nghỉ TS</span>
+              </label>
+            </div>
+          `;
+        } else {
+          statusHtml = `${statusHtml}
+            <div class="mt-1 text-center">
+              <label class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 cursor-pointer select-none hover:text-amber-700">
+                <input type="checkbox" onchange="toggleTeacherMaternityLeave('${safeTk}', this.checked)"
+                  class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
+                <span>Nghỉ TS</span>
+              </label>
+            </div>
+          `;
+        }
 
         tr.innerHTML = `
           <td class="py-3 px-2 text-center font-bold text-slate-500">${idx + 1}</td>
@@ -24498,7 +24584,7 @@ function handleGetAllGdtcData() {
         `;
       }
 
-      let list = getHoaNhapTeachersList();
+      let list = getHoaNhapTeachersList(true);
 
       let totalTeachers = list.length;
       let declaredTeachersCount = 0;
@@ -27758,7 +27844,7 @@ function handleGetAllGdtcData() {
     /**
      * Trả về danh sách giáo viên chuẩn (CHỈ LẤY QUYỀN GV, LOẠI BỎ TOÀN BỘ ADMIN/BGH)
      */
-    function getGdtcTeachersList() {
+    function getGdtcTeachersList(includeMaternity = false) {
       if (!Array.isArray(adminTeachersList)) return [];
       return adminTeachersList.filter(t => {
         if (!t) return false;
@@ -27766,6 +27852,7 @@ function handleGetAllGdtcData() {
         if (cleanTk === 'admin' || cleanTk === 'blt' || cleanTk === 'bgh' || cleanTk === 'quantri') return false;
         const tName = String(t.tenGv || '').toLowerCase();
         if (tName.includes('admin') || tName.includes('bgh') || tName.includes('quản trị') || tName.includes('ban giám hiệu')) return false;
+        if (!includeMaternity && typeof isTeacherMaternityLeave === 'function' && isTeacherMaternityLeave(t)) return false;
         return isRoleGv(t);
       });
     }
@@ -27848,12 +27935,13 @@ function handleGetAllGdtcData() {
       if (!tbody) return;
       tbody.innerHTML = "";
 
-      const allTeachers = getGdtcTeachersList();
+      const allTeachers = getGdtcTeachersList(true);
+      const statsTeachers = getGdtcTeachersList(false);
       let totalDeclared = 0;
       let totalThucHanhAll = 0;
 
       // Tính thống kê toàn trường trước rồi lọc theo tìm kiếm & trạng thái
-      allTeachers.forEach(t => {
+      statsTeachers.forEach(t => {
         const store = getTeacherGdtcStore(t);
         const sumHk1 = (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
         const sumHk2 = (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
@@ -27865,10 +27953,10 @@ function handleGetAllGdtcData() {
 
       // Cập nhật thẻ thống kê
       const statTotal = document.getElementById('gdtc-admin-stat-total-teachers');
-      if (statTotal) statTotal.textContent = allTeachers.length;
+      if (statTotal) statTotal.textContent = statsTeachers.length;
 
       const statDeclared = document.getElementById('gdtc-admin-stat-declared-teachers');
-      if (statDeclared) statDeclared.textContent = `${totalDeclared} / ${allTeachers.length}`;
+      if (statDeclared) statDeclared.textContent = `${totalDeclared} / ${statsTeachers.length}`;
 
       const statThucHanh = document.getElementById('gdtc-admin-stat-total-thuchanh');
       if (statThucHanh) statThucHanh.textContent = `${totalThucHanhAll} tiết`;
@@ -27913,15 +28001,22 @@ function handleGetAllGdtcData() {
       </td>
       <td class="py-3 px-4 text-center">
         <div class="inline-flex flex-col gap-1 items-center">
-          ${isRejectedRow ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white"><i class="fa-solid fa-ban text-[9px]"></i> Đã từ chối</span>` : ''}
+          ${isTeacherMaternityLeave(t)
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">Nghỉ thai sản</span>`
+            : `${isRejectedRow ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white"><i class="fa-solid fa-ban text-[9px]"></i> Đã từ chối</span>` : ''}
           ${hasHk1
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK1: Đã kê khai</span>`
-            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-clock text-[9px]"></i> HK1: Chưa kê khai</span>`
-          }
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK1: Đã kê khai</span>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-clock text-[9px]"></i> HK1: Chưa kê khai</span>`
+            }
           ${hasHk2
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK2: Đã kê khai</span>`
-            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-clock text-[9px]"></i> HK2: Chưa kê khai</span>`
-          }
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-[9px]"></i> HK2: Đã kê khai</span>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-clock text-[9px]"></i> HK2: Chưa kê khai</span>`
+            }`}
+          <label class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 cursor-pointer select-none hover:text-amber-700">
+            <input type="checkbox" ${isTeacherMaternityLeave(t) ? 'checked' : ''} onchange="toggleTeacherMaternityLeave('${escapeJs(t.taiKhoan)}', this.checked)"
+              class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
+            <span>Nghỉ TS</span>
+          </label>
         </div>
       </td>
       <td class="py-3 px-3 text-center font-bold text-slate-800">${sumHk1} tiết</td>
