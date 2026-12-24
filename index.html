@@ -1529,17 +1529,17 @@
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <!-- Bộ chọn kỳ -->
-            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit">
+            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit border border-slate-200">
               <button type="button" onclick="switchHoaNhapAdminSem('hk1')" id="btn-hn-admin-sem-hk1"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-900 shadow-xs">
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm">
                 <span>Học Kỳ 1 (18 tuần)</span>
               </button>
               <button type="button" onclick="switchHoaNhapAdminSem('hk2')" id="btn-hn-admin-sem-hk2"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
                 <span>Học Kỳ 2 (17 tuần)</span>
               </button>
               <button type="button" onclick="switchHoaNhapAdminSem('all')" id="btn-hn-admin-sem-all"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
                 <span>Cả Năm (Tổng hợp)</span>
               </button>
             </div>
@@ -2188,15 +2188,15 @@
               <span>Chọn kỳ:</span>
             </span>
             <button type="button" id="btn-gdtc-admin-sem-hk1" onclick="switchGdtcAdminSem('hk1')"
-              class="px-3.5 py-2 rounded-xl font-bold text-xs transition bg-amber-600 text-white shadow-xs">
+              class="px-3.5 py-2 rounded-xl font-extrabold text-xs transition bg-emerald-600 text-white shadow-sm">
               Học Kỳ 1 (18 tuần)
             </button>
             <button type="button" id="btn-gdtc-admin-sem-hk2" onclick="switchGdtcAdminSem('hk2')"
-              class="px-3.5 py-2 rounded-xl font-bold text-xs transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+              class="px-3.5 py-2 rounded-xl font-extrabold text-xs transition bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
               Học Kỳ 2 (17 tuần)
             </button>
             <button type="button" id="btn-gdtc-admin-sem-all" onclick="switchGdtcAdminSem('all')"
-              class="px-3.5 py-2 rounded-xl font-bold text-xs transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+              class="px-3.5 py-2 rounded-xl font-extrabold text-xs transition bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
               Cả Năm (Tổng hợp)
             </button>
           </div>
@@ -3175,19 +3175,19 @@
                 <i class="fa-solid fa-filter text-emerald-600"></i>
                 <span>Chọn Kê Khai:</span>
               </span>
-              <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 shadow-inner">
+              <div class="inline-flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 shadow-inner">
                 <button type="button" onclick="switchAdminSummarySemester('hk1')" id="btn-sum-sem-hk1"
                   class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap bg-emerald-600 text-white shadow-sm">
                   <i class="fa-solid fa-calendar-days"></i>
                   <span>Học Kỳ 1 (18 tuần)</span>
                 </button>
                 <button type="button" onclick="switchAdminSummarySemester('hk2')" id="btn-sum-sem-hk2"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap text-slate-600 hover:text-slate-900">
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
                   <i class="fa-solid fa-calendar-days"></i>
                   <span>Học Kỳ 2 (17 tuần)</span>
                 </button>
                 <button type="button" onclick="switchAdminSummarySemester('all')" id="btn-sum-sem-all"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap text-slate-600 hover:text-slate-900">
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
                   <i class="fa-solid fa-layer-group"></i>
                   <span>Cả Năm (Tổng hợp)</span>
                 </button>
@@ -17127,12 +17127,16 @@ function handleGetAllGdtcData() {
       const btnHk2 = document.getElementById('btn-sum-sem-hk2');
       const btnAll = document.getElementById('btn-sum-sem-all');
 
-      const activeClass = "px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap bg-emerald-600 text-white shadow-sm";
-      const inactiveClass = "px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap text-slate-600 hover:text-slate-900";
-
-      if (btnHk1) btnHk1.className = sem === 'hk1' ? activeClass : inactiveClass;
-      if (btnHk2) btnHk2.className = sem === 'hk2' ? activeClass : inactiveClass;
-      if (btnAll) btnAll.className = sem === 'all' ? activeClass : inactiveClass;
+      const baseCls = "px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap";
+      if (btnHk1) btnHk1.className = sem === 'hk1'
+        ? `${baseCls} bg-emerald-600 text-white shadow-sm`
+        : `${baseCls} bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100`;
+      if (btnHk2) btnHk2.className = sem === 'hk2'
+        ? `${baseCls} bg-blue-600 text-white shadow-sm`
+        : `${baseCls} bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100`;
+      if (btnAll) btnAll.className = sem === 'all'
+        ? `${baseCls} bg-purple-600 text-white shadow-sm`
+        : `${baseCls} bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100`;
 
       updateAdminSummaryFilterButtons();
       renderAdminSummaryTable();
@@ -23605,9 +23609,16 @@ function handleGetAllGdtcData() {
       const btnHk2 = document.getElementById('btn-hn-admin-sem-hk2');
       const btnAll = document.getElementById('btn-hn-admin-sem-all');
 
-      if (btnHk1) btnHk1.className = sem === 'hk1' ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-900 shadow-xs' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-      if (btnHk2) btnHk2.className = sem === 'hk2' ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-900 shadow-xs' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-      if (btnAll) btnAll.className = sem === 'all' ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-900 shadow-xs' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+      const baseCls = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5";
+      if (btnHk1) btnHk1.className = sem === 'hk1'
+        ? `${baseCls} bg-emerald-600 text-white shadow-sm`
+        : `${baseCls} bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100`;
+      if (btnHk2) btnHk2.className = sem === 'hk2'
+        ? `${baseCls} bg-blue-600 text-white shadow-sm`
+        : `${baseCls} bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100`;
+      if (btnAll) btnAll.className = sem === 'all'
+        ? `${baseCls} bg-purple-600 text-white shadow-sm`
+        : `${baseCls} bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100`;
 
       renderHoaNhapAdminSummaryTable();
     }
@@ -27601,12 +27612,16 @@ function handleGetAllGdtcData() {
       const btnHk2 = document.getElementById('btn-gdtc-admin-sem-hk2');
       const btnAll = document.getElementById('btn-gdtc-admin-sem-all');
 
-      const activeCls = "px-3.5 py-2 rounded-xl font-bold text-xs transition bg-amber-600 text-white shadow-xs";
-      const inactiveCls = "px-3.5 py-2 rounded-xl font-bold text-xs transition bg-slate-100 text-slate-700 hover:bg-slate-200";
-
-      if (btnHk1) btnHk1.className = sem === 'hk1' ? activeCls : inactiveCls;
-      if (btnHk2) btnHk2.className = sem === 'hk2' ? activeCls : inactiveCls;
-      if (btnAll) btnAll.className = sem === 'all' ? activeCls : inactiveCls;
+      const baseCls = "px-3.5 py-2 rounded-xl font-extrabold text-xs transition";
+      if (btnHk1) btnHk1.className = sem === 'hk1'
+        ? `${baseCls} bg-emerald-600 text-white shadow-sm`
+        : `${baseCls} bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100`;
+      if (btnHk2) btnHk2.className = sem === 'hk2'
+        ? `${baseCls} bg-blue-600 text-white shadow-sm`
+        : `${baseCls} bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100`;
+      if (btnAll) btnAll.className = sem === 'all'
+        ? `${baseCls} bg-purple-600 text-white shadow-sm`
+        : `${baseCls} bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100`;
 
       const colPhucap = document.getElementById('gdtc-summary-col-phucap');
       const heading = document.getElementById('gdtc-summary-table-heading');
