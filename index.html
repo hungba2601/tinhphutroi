@@ -2476,26 +2476,48 @@
           </div>
         </div>
 
-        <!-- HÀNG 3: ĐỐI TƯỢNG KHÁC (CON NHỎ < 12 THÁNG) & KHÔI PHỤC DỮ LIỆU MẪU -->
+        <!-- HÀNG 3: ĐỐI TƯỢNG KHÁC (CON NHỎ < 12 THÁNG), GV TPT ĐỘI & KHÔI PHỤC DỮ LIỆU MẪU -->
         <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
-          <div id="p1-doi-tuong-khac-wrap"
-            class="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-rose-50/70 border border-rose-200/90 text-xs transition">
-            <label class="flex items-center gap-2 cursor-pointer select-none">
-              <input type="checkbox" id="chk-p1-doi-tuong-khac" onchange="handleDoiTuongKhacToggle(this.checked)"
-                class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-rose-300 shrink-0">
-              <span class="font-semibold text-slate-700">
-                Đối tượng khác (Khoản 1 Điều 12):
-                <strong id="lbl-p1-doi-tuong-khac-text" class="text-rose-700 font-bold">Giáo viên nữ nuôi con dưới 12 tháng tuổi (-3 tiết/tuần)</strong>
-              </span>
-            </label>
-            <div id="p1-dtk-range-wrap" class="hidden flex items-center gap-1 pl-2 border-l border-rose-200 text-[11px]">
-              <span class="font-bold text-rose-800">Áp dụng:</span>
-              <select id="p1-dtk-from" onchange="handleDoiTuongKhacRangeChange('from', this.value)"
-                class="px-1.5 py-0.5 bg-white border border-rose-300 rounded-md font-bold text-rose-950 outline-none focus:ring-1 focus:ring-rose-500"></select>
-              <span class="text-rose-700 font-bold">→</span>
-              <select id="p1-dtk-to" onchange="handleDoiTuongKhacRangeChange('to', this.value)"
-                class="px-1.5 py-0.5 bg-white border border-rose-300 rounded-md font-bold text-rose-950 outline-none focus:ring-1 focus:ring-rose-500"></select>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="p1-doi-tuong-khac-wrap"
+              class="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-rose-50/70 border border-rose-200/90 text-xs transition">
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="chk-p1-doi-tuong-khac" onchange="handleDoiTuongKhacToggle(this.checked)"
+                  class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-rose-300 shrink-0">
+                <span class="font-semibold text-slate-700">
+                  Đối tượng khác (Khoản 1 Điều 12):
+                  <strong id="lbl-p1-doi-tuong-khac-text" class="text-rose-700 font-bold">Giáo viên nữ nuôi con dưới 12 tháng tuổi (-3 tiết/tuần)</strong>
+                </span>
+              </label>
+              <div id="p1-dtk-range-wrap" class="hidden flex items-center gap-1 pl-2 border-l border-rose-200 text-[11px]">
+                <span class="font-bold text-rose-800">Áp dụng:</span>
+                <select id="p1-dtk-from" onchange="handleDoiTuongKhacRangeChange('from', this.value)"
+                  class="px-1.5 py-0.5 bg-white border border-rose-300 rounded-md font-bold text-rose-950 outline-none focus:ring-1 focus:ring-rose-500"></select>
+                <span class="text-rose-700 font-bold">→</span>
+                <select id="p1-dtk-to" onchange="handleDoiTuongKhacRangeChange('to', this.value)"
+                  class="px-1.5 py-0.5 bg-white border border-rose-300 rounded-md font-bold text-rose-950 outline-none focus:ring-1 focus:ring-rose-500"></select>
+              </div>
             </div>
+
+            <label id="p1-tpt-hang1-wrap"
+              class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-sky-50/70 border border-sky-200/90 text-xs cursor-pointer select-none transition hover:border-sky-300">
+              <input type="checkbox" id="chk-p1-tpt-hang1" onchange="handleTptDoiToggle('hang1', this.checked)"
+                class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-sky-300 shrink-0">
+              <span class="font-semibold text-slate-700">
+                GV TPT đội (trường hạng I từ 28 lớp trở lên)
+              </span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10.5px] font-black bg-sky-600 text-white shrink-0">ĐM: 6t/tuần</span>
+            </label>
+
+            <label id="p1-tpt-hang23-wrap"
+              class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-indigo-50/70 border border-indigo-200/90 text-xs cursor-pointer select-none transition hover:border-indigo-300">
+              <input type="checkbox" id="chk-p1-tpt-hang23" onchange="handleTptDoiToggle('hang23', this.checked)"
+                class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-indigo-300 shrink-0">
+              <span class="font-semibold text-slate-700">
+                GV TPT đội (trường hạng II, III trường hợp còn lại)
+              </span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10.5px] font-black bg-indigo-600 text-white shrink-0">ĐM: 9,5t/tuần</span>
+            </label>
           </div>
 
           <button type="button" onclick="openResetSampleDataModal()"
@@ -10496,7 +10518,17 @@ function handleGetAllGdtcData() {
       return num === 17 || num === 18 || num === 19 || num === 20 || num === 23 || num === 24;
     }
 
-    function getEffectiveSchoolBaseQuota(savedQuota = null) {
+    function getTptDoiQuota(tptDoiType) {
+      if (tptDoiType === 'hang1') return 6;
+      if (tptDoiType === 'hang23') return 9.5;
+      return null;
+    }
+
+    function getEffectiveSchoolBaseQuota(savedQuota = null, storeObj = null) {
+      const tptQ = storeObj ? getTptDoiQuota(storeObj.tptDoiType) : null;
+      if (tptQ !== null) return tptQ;
+      const numSaved = (savedQuota !== undefined && savedQuota !== null && savedQuota !== '') ? Number(savedQuota) : NaN;
+      if (numSaved === 6 || numSaved === 9.5) return numSaved;
       const spec = getSchoolLevelSpec();
       if (savedQuota === undefined || savedQuota === null || savedQuota === '' || isStandardQuota(savedQuota)) {
         return spec.baseQuota;
@@ -11717,7 +11749,8 @@ function handleGetAllGdtcData() {
         targetStore.subject = parsed.subject;
       }
       targetStore.tt99Version = parsed.tt99Version || 99;
-      targetStore.quota = getEffectiveSchoolBaseQuota(parsed.quota);
+      targetStore.tptDoiType = (parsed.tptDoiType === 'hang1' || parsed.tptDoiType === 'hang23') ? parsed.tptDoiType : '';
+      targetStore.quota = getEffectiveSchoolBaseQuota(parsed.quota, targetStore);
       targetStore.kiemNhiem = Array.isArray(parsed.kiemNhiem) ? parsed.kiemNhiem.slice(0, 2) : [];
       targetStore.doiTuongKhac = !!parsed.doiTuongKhac;
       targetStore.doiTuongKhacRanges = (parsed.doiTuongKhacRanges && typeof parsed.doiTuongKhacRanges === 'object') ? JSON.parse(JSON.stringify(parsed.doiTuongKhacRanges)) : {};
@@ -12944,7 +12977,7 @@ function handleGetAllGdtcData() {
       }
 
       subject = parsed.subject || "Chưa chọn";
-      quota = getEffectiveSchoolBaseQuota(parsed.quota);
+      quota = getEffectiveSchoolBaseQuota(parsed.quota, parsed);
       const redSummary = getStoreReductionSummary(parsed);
       reduction = redSummary.totalReduction;
       reductionText = redSummary.summaryText;
@@ -16346,7 +16379,7 @@ function handleGetAllGdtcData() {
         if (typeof getSchoolLevelSpec === 'function') {
           const levelSpec = getSchoolLevelSpec();
           dataStore.capHoc = levelSpec.label;
-          dataStore.quota = levelSpec.baseQuota;
+          dataStore.quota = getTptDoiQuota(dataStore.tptDoiType) ?? levelSpec.baseQuota;
         }
         if (isNotConfigured) {
           if (mode === 'create') {
@@ -16469,7 +16502,7 @@ function handleGetAllGdtcData() {
         if (typeof getSchoolLevelSpec === 'function') {
           const levelSpec = getSchoolLevelSpec();
           dataStore.capHoc = levelSpec.label;
-          dataStore.quota = levelSpec.baseQuota;
+          dataStore.quota = getTptDoiQuota(dataStore.tptDoiType) ?? levelSpec.baseQuota;
         }
         if (isNotConfigured) {
           adminTeachersList = adminTeachersList.filter(t => !isUsernameEqual(t.taiKhoan, taiKhoan));
@@ -16641,7 +16674,7 @@ function handleGetAllGdtcData() {
         if (typeof getSchoolLevelSpec === 'function') {
           const levelSpec = getSchoolLevelSpec();
           dataStore.capHoc = levelSpec.label;
-          dataStore.quota = levelSpec.baseQuota;
+          dataStore.quota = getTptDoiQuota(dataStore.tptDoiType) ?? levelSpec.baseQuota;
         }
         if (isNotConfigured) {
           teacher.matKhau = newPwd;
@@ -17775,7 +17808,8 @@ function handleGetAllGdtcData() {
           if (parsed) {
             if (parsed.subject) tStore.subject = parsed.subject;
             tStore.tt99Version = parsed.tt99Version || 99;
-            tStore.quota = getEffectiveSchoolBaseQuota(parsed.quota);
+            tStore.tptDoiType = (parsed.tptDoiType === 'hang1' || parsed.tptDoiType === 'hang23') ? parsed.tptDoiType : '';
+            tStore.quota = getEffectiveSchoolBaseQuota(parsed.quota, tStore);
             tStore.kiemNhiem = Array.isArray(parsed.kiemNhiem) ? parsed.kiemNhiem.slice(0, 2) : [];
             tStore.doiTuongKhac = !!parsed.doiTuongKhac;
             tStore.doiTuongKhacRanges = (parsed.doiTuongKhacRanges && typeof parsed.doiTuongKhacRanges === 'object') ? JSON.parse(JSON.stringify(parsed.doiTuongKhacRanges)) : {};
@@ -19567,6 +19601,19 @@ function handleGetAllGdtcData() {
       // Đồng bộ mục Đối tượng khác (Khoản 1 Điều 12: Giáo viên nữ nuôi con dưới 12 tháng tuổi)
       const spec = getSchoolLevelSpec();
       const chkDtk = document.getElementById('chk-p1-doi-tuong-khac');
+      const chkTpt1 = document.getElementById('chk-p1-tpt-hang1');
+      const chkTpt23 = document.getElementById('chk-p1-tpt-hang23');
+      const tptType = (dataStore && (dataStore.tptDoiType === 'hang1' || dataStore.tptDoiType === 'hang23'))
+        ? dataStore.tptDoiType
+        : (Number(dataStore && dataStore.quota) === 6 ? 'hang1' : (Number(dataStore && dataStore.quota) === 9.5 ? 'hang23' : ''));
+      if (chkTpt1) {
+        chkTpt1.checked = tptType === 'hang1';
+        chkTpt1.disabled = isLocked;
+      }
+      if (chkTpt23) {
+        chkTpt23.checked = tptType === 'hang23';
+        chkTpt23.disabled = isLocked;
+      }
       const lblDtk = document.getElementById('lbl-p1-doi-tuong-khac-text');
       const dtkRangeWrap = document.getElementById('p1-dtk-range-wrap');
       const dtkFromSel = document.getElementById('p1-dtk-from');
@@ -19813,6 +19860,20 @@ function handleGetAllGdtcData() {
       showToast(`Đã đặt lại Tuần ${start}–Tuần ${end} về kiêm nhiệm mặc định chung!`, "info");
     }
 
+    function handleTptDoiToggle(type, checked) {
+      if (isSemesterLocked(activeSemesterId)) return;
+      if (checked) {
+        dataStore.tptDoiType = type;
+        dataStore.quota = getTptDoiQuota(type);
+      } else if (dataStore.tptDoiType === type || Number(dataStore.quota) === getTptDoiQuota(type)) {
+        dataStore.tptDoiType = '';
+        dataStore.quota = getSchoolLevelSpec().baseQuota;
+      }
+      dataStore.tt99Version = 99;
+      renderCurrentSemesterTable();
+      triggerAutoSave();
+    }
+
     function handleDoiTuongKhacToggle(checked) {
       if (isSemesterLocked(activeSemesterId)) return;
       const semObj = SEMESTER_CONFIG[activeSemesterId];
@@ -20038,7 +20099,7 @@ function handleGetAllGdtcData() {
 
       const isLocked = isSemesterLocked(activeSemesterId);
       const spec = getSchoolLevelSpec();
-      const baseQuota = getEffectiveSchoolBaseQuota(dataStore ? dataStore.quota : null);
+      const baseQuota = getEffectiveSchoolBaseQuota(dataStore ? dataStore.quota : null, dataStore);
       if (dataStore) dataStore.quota = baseQuota;
 
       const redSummary = getStoreReductionSummary(dataStore);
@@ -20525,7 +20586,7 @@ function handleGetAllGdtcData() {
         if (typeof getSchoolLevelSpec === 'function') {
           const levelSpec = getSchoolLevelSpec();
           dataStore.capHoc = levelSpec.label;
-          dataStore.quota = levelSpec.baseQuota;
+          dataStore.quota = getTptDoiQuota(dataStore.tptDoiType) ?? levelSpec.baseQuota;
         }
         if (isNotConfigured) {
           if (activeSemesterId === 'hk1') {
