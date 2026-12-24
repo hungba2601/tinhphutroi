@@ -977,7 +977,7 @@
                 class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-indigo-600/30 transition flex items-center gap-2">
                 <i class="fa-solid fa-cloud-arrow-up" id="btn-save-hn-icon"></i>
                 <i class="fa-solid fa-circle-notch fa-spin hidden" id="btn-save-hn-spin"></i>
-                <span id="btn-save-hn-text">Lưu Lên Google Sheet</span>
+                <span id="btn-save-hn-text">Lưu &amp; nộp phiếu</span>
               </button>
 
               <button type="button" id="btn-pdf-hoanhap" onclick="previewHoaNhapReport()"
@@ -1834,7 +1834,7 @@
               class="px-4 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 active:scale-95 text-white font-extrabold rounded-xl shadow-md shadow-orange-600/30 flex items-center gap-2 text-xs sm:text-sm transition">
               <i class="fa-solid fa-cloud-arrow-up" id="btn-save-gdtc-icon"></i>
               <i class="fa-solid fa-circle-notch fa-spin hidden" id="btn-save-gdtc-spin"></i>
-              <span id="btn-save-gdtc-text">Lưu Lên Google Sheet</span>
+              <span id="btn-save-gdtc-text">Lưu &amp; nộp phiếu</span>
             </button>
           </div>
         </div>
@@ -1933,7 +1933,7 @@
         <div class="flex-grow">
           <span class="font-bold">Học Kỳ 1 (18 tuần) chưa hoàn tất kê khai.</span>
           <span class="text-amber-800 ml-1">Vui lòng điền số tiết dạy và số tiết thực hành của các tuần vào bảng bên
-            dưới, sau đó bấm nút "Lưu Lên Google Sheet" để hoàn tất.</span>
+            dưới, sau đó bấm nút "Lưu &amp; nộp phiếu" để hoàn tất.</span>
         </div>
       </div>
 
@@ -8076,7 +8076,7 @@ function handleGetAllGdtcData() {
 
       <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-5 text-xs text-emerald-900 leading-relaxed flex items-start gap-2">
         <i class="fa-solid fa-lock-open text-emerald-600 mt-0.5 shrink-0"></i>
-        <span>Hệ thống đã <strong>mở khóa kê khai riêng cho Thầy/Cô</strong> ở phân hệ này. Vui lòng kiểm tra, chỉnh sửa lại số liệu cho đúng rồi nhấn <strong>Lưu Lên Google Sheet</strong> để nộp lại.</span>
+        <span>Hệ thống đã <strong>mở khóa kê khai riêng cho Thầy/Cô</strong> ở phân hệ này. Vui lòng kiểm tra, chỉnh sửa lại số liệu cho đúng rồi nhấn <strong>Lưu &amp; nộp phiếu</strong> để nộp lại.</span>
       </div>
 
       <div class="flex justify-end">
@@ -19120,7 +19120,7 @@ function handleGetAllGdtcData() {
                   ${currentMiss.missingWeekLabels.join(' • ')}
                 </div>
                 <p class="text-[11.5px] text-amber-800 font-medium">
-                  ⚠️ Thầy/Cô vui lòng bổ sung đầy đủ số tiết ở cột (1) cho tất cả các tuần trên (được đánh dấu <b class="text-amber-950 font-black">viền vàng</b> trong bảng), sau đó nhấn <b class="text-emerald-800 font-black cursor-pointer underline" onclick="saveDataToGoogleSheet(true)">"Lưu Lên Google Sheet"</b> để hoàn thành kê khai hợp lệ.
+                  ⚠️ Thầy/Cô vui lòng bổ sung đầy đủ số tiết ở cột (1) cho tất cả các tuần trên (được đánh dấu <b class="text-amber-950 font-black">viền vàng</b> trong bảng), sau đó nhấn <b class="text-emerald-800 font-black cursor-pointer underline" onclick="saveDataToGoogleSheet(true)">"Lưu &amp; nộp phiếu"</b> để hoàn thành kê khai hợp lệ.
                 </p>
               </div>
 
@@ -19144,7 +19144,7 @@ function handleGetAllGdtcData() {
             <button type="button" onclick="saveDataToGoogleSheet(true)" id="btn-save-sheet-missing"
               class="btn-save-sheet-action px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition flex items-center gap-2">
               <i class="fa-solid fa-cloud-arrow-up"></i>
-              <span>Lưu Lên Google Sheet</span>
+              <span>Lưu &amp; nộp phiếu</span>
             </button>
           </div>
         `;
@@ -19193,7 +19193,7 @@ function handleGetAllGdtcData() {
               </div>
 
               <p class="text-xs text-emerald-800 font-medium leading-relaxed">
-                Số liệu của bạn đã được ghi nhận trên Google Sheet. Cổng kê khai đang mở, Thầy/Cô vẫn có thể điều chỉnh lại số tiết nếu cần và nhấn <b class="text-emerald-950 font-black">"Lưu Lên Google Sheet"</b> để cập nhật.
+                Số liệu của bạn đã được ghi nhận trên Google Sheet. Cổng kê khai đang mở, Thầy/Cô vẫn có thể điều chỉnh lại số tiết nếu cần và nhấn <b class="text-emerald-950 font-black">"Lưu &amp; nộp phiếu"</b> để cập nhật.
               </p>
             </div>
           </div>
@@ -19245,7 +19245,7 @@ function handleGetAllGdtcData() {
               </div>
 
               <p class="text-xs text-amber-900 font-medium leading-relaxed">
-                ⚠️ Thầy/Cô vừa điều chỉnh số tiết trong bảng. Dữ liệu này <b class="text-amber-950 font-black">chưa được lưu lên Google Sheet</b>. Hãy nhấn nút <b class="text-emerald-800 font-black underline cursor-pointer" onclick="saveDataToGoogleSheet(true)">"Lưu Lên Google Sheet"</b> bên cạnh để ghi nhận chính thức!
+                ⚠️ Thầy/Cô vừa điều chỉnh số tiết trong bảng. Dữ liệu này <b class="text-amber-950 font-black">chưa được lưu lên Google Sheet</b>. Hãy nhấn nút <b class="text-emerald-800 font-black underline cursor-pointer" onclick="saveDataToGoogleSheet(true)">"Lưu &amp; nộp phiếu"</b> bên cạnh để ghi nhận chính thức!
               </p>
             </div>
           </div>
@@ -19253,7 +19253,7 @@ function handleGetAllGdtcData() {
             <button type="button" onclick="saveDataToGoogleSheet(true)" id="btn-save-sheet-banner"
               class="btn-save-sheet-action px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition flex items-center gap-2">
               <i class="fa-solid fa-cloud-arrow-up"></i>
-              <span>Lưu Lên Google Sheet</span>
+              <span>Lưu &amp; nộp phiếu</span>
             </button>
           </div>
         `;
@@ -19274,7 +19274,7 @@ function handleGetAllGdtcData() {
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900">Chờ nhập liệu</span>
             </h4>
             <p class="text-[11px] text-amber-800 font-medium mt-0.5">
-              Vui lòng điền số tiết dạy các tuần vào bảng bên dưới (cột 1 Dạy theo PC), sau đó nhấn nút <b>"Lưu Lên Google Sheet"</b> để hoàn thành kê khai.
+              Vui lòng điền số tiết dạy các tuần vào bảng bên dưới (cột 1 Dạy theo PC), sau đó nhấn nút <b>"Lưu &amp; nộp phiếu"</b> để hoàn thành kê khai.
             </p>
           </div>
         </div>
@@ -20005,7 +20005,7 @@ function handleGetAllGdtcData() {
       closeConversionSampleModal();
       renderCurrentSemesterTable();
       triggerAutoSave();
-      showToast(`Đã áp dụng số liệu quy đổi cho ${targetWeeks.length} tuần! Hãy nhấn "Lưu Lên Google Sheet" để ghi nhận.`, "success");
+      showToast(`Đã áp dụng số liệu quy đổi cho ${targetWeeks.length} tuần! Hãy nhấn "Lưu & nộp phiếu" để ghi nhận.`, "success");
     }
 
     function openResetSampleDataModal() {
@@ -20114,7 +20114,7 @@ function handleGetAllGdtcData() {
           btnSave.disabled = false;
           btnSave.className = "btn-save-sheet-action px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/25 transition flex items-center gap-1.5";
           btnIcon.className = "fa-solid fa-cloud-arrow-up";
-          btnText.textContent = "Lưu Lên Google Sheet";
+          btnText.textContent = "Lưu & nộp phiếu";
           btnSave.title = "Lưu số liệu kê khai lên Google Sheet";
         }
       }
@@ -20465,7 +20465,7 @@ function handleGetAllGdtcData() {
 
       const lastSavedTime = document.getElementById('last-saved-time');
       if (lastSavedTime) {
-        lastSavedTime.innerHTML = `<span class="text-amber-600 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Có thay đổi chưa lưu (nhấn nút "Lưu Lên Google Sheet" bên trên)</span>`;
+        lastSavedTime.innerHTML = `<span class="text-amber-600 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Có thay đổi chưa lưu (nhấn nút "Lưu & nộp phiếu" bên trên)</span>`;
       }
 
       const btnSave = document.getElementById('btn-save-sheet');
@@ -20636,7 +20636,7 @@ function handleGetAllGdtcData() {
           }
           const text = btn.querySelector('span');
           if (text) {
-            text.textContent = text.dataset.prevText || "Lưu Lên Google Sheet";
+            text.textContent = text.dataset.prevText || "Lưu & nộp phiếu";
           }
         });
       }
@@ -21912,7 +21912,7 @@ function handleGetAllGdtcData() {
       renderHoaNhapSubjectTabs();
       renderHoaNhapSelectedClassesChips();
       renderHoaNhapTeacherTable();
-      showToast(`Đã chọn ${chosenInThisGrade.length} lớp Khối ${currentHoaNhapModalGrade} cho môn ${activeSub}! Nhớ nhấn "Lưu Lên Google Sheet" để lưu lại.`, "success");
+      showToast(`Đã chọn ${chosenInThisGrade.length} lớp Khối ${currentHoaNhapModalGrade} cho môn ${activeSub}! Nhớ nhấn "Lưu & nộp phiếu" để lưu lại.`, "success");
     }
 
     function removeHoaNhapTeacherClass(cls) {
@@ -22450,7 +22450,7 @@ function handleGetAllGdtcData() {
             iconHn.classList.remove('hidden');
           }
           if (spinHn) spinHn.classList.add('hidden');
-          if (textHn) textHn.textContent = "Lưu Lên Google Sheet";
+          if (textHn) textHn.textContent = "Lưu & nộp phiếu";
           btnSaveHn.title = "Lưu bảng kê khai dạy hòa nhập lên Google Sheet";
         }
       }
@@ -22919,7 +22919,7 @@ function handleGetAllGdtcData() {
       }
 
       renderHoaNhapTeacherTable();
-      showToast(`Đã điền nhanh ${num} tiết/tuần cho ${targetRows.length} lớp ${subjects.length > 1 && hoaNhapActiveSubject ? `môn ${hoaNhapActiveSubject}` : ''}! Nhớ nhấn "Lưu Lên Google Sheet".`, "success");
+      showToast(`Đã điền nhanh ${num} tiết/tuần cho ${targetRows.length} lớp ${subjects.length > 1 && hoaNhapActiveSubject ? `môn ${hoaNhapActiveSubject}` : ''}! Nhớ nhấn "Lưu & nộp phiếu".`, "success");
     }
 
     // Modal thêm dòng lớp hòa nhập mới
@@ -23112,7 +23112,7 @@ function handleGetAllGdtcData() {
             if (!isSavingHoaNhapToCloud && !isHoaNhapLockedForCurrentUser()) {
               btn.className = "px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-indigo-600/30 transition flex items-center gap-2";
               if (icon) icon.className = "fa-solid fa-cloud-arrow-up";
-              if (text) text.textContent = "Lưu Lên Google Sheet";
+              if (text) text.textContent = "Lưu & nộp phiếu";
             }
           }, 1500);
         } else {
@@ -23124,7 +23124,7 @@ function handleGetAllGdtcData() {
             icon.className = "fa-solid fa-cloud-arrow-up";
             icon.classList.remove('hidden');
           }
-          if (text) text.textContent = "Lưu Lên Google Sheet";
+          if (text) text.textContent = "Lưu & nộp phiếu";
         }
       }
     }
@@ -27072,7 +27072,7 @@ function handleGetAllGdtcData() {
         localStorage.setItem('gdtc_data_' + currentUser.taiKhoan, JSON.stringify(gdtcTeacherStore));
       }
 
-      showToast(`Đã điền nhanh ${num} ${label} cho tất cả các tuần! Nhớ nhấn "Lưu Lên Google Sheet".`, "info");
+      showToast(`Đã điền nhanh ${num} ${label} cho tất cả các tuần! Nhớ nhấn "Lưu & nộp phiếu".`, "info");
     }
 
     /**
@@ -27107,7 +27107,7 @@ function handleGetAllGdtcData() {
       </div>
       <div class="flex-grow">
         <span class="font-bold">${semName} đã có số liệu kê khai (${sumDay} tiết dạy, ${sumThucHanh} tiết thực hành).</span>
-        <span class="ml-1 text-emerald-800">Quý Thầy/Cô đừng quên nhấn nút "Lưu Lên Google Sheet" để lưu lại kết quả chính thức.</span>
+        <span class="ml-1 text-emerald-800">Quý Thầy/Cô đừng quên nhấn nút "Lưu &amp; nộp phiếu" để lưu lại kết quả chính thức.</span>
       </div>
     `;
       } else {
@@ -27118,7 +27118,7 @@ function handleGetAllGdtcData() {
       </div>
       <div class="flex-grow">
         <span class="font-bold">${semName} chưa hoàn tất kê khai.</span>
-        <span class="ml-1 text-amber-800">Vui lòng điền số tiết dạy và số tiết thực hành của các tuần vào bảng bên dưới, sau đó bấm nút "Lưu Lên Google Sheet".</span>
+        <span class="ml-1 text-amber-800">Vui lòng điền số tiết dạy và số tiết thực hành của các tuần vào bảng bên dưới, sau đó bấm nút "Lưu &amp; nộp phiếu".</span>
       </div>
     `;
       }
@@ -27443,7 +27443,7 @@ function handleGetAllGdtcData() {
             if (!isSavingGdtcToCloud) {
               btnSave.className = "px-4 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 active:scale-95 text-white font-extrabold rounded-xl shadow-md shadow-orange-600/30 flex items-center gap-2 text-xs sm:text-sm transition";
               if (iconSave) iconSave.className = "fa-solid fa-cloud-arrow-up";
-              if (textSave) textSave.textContent = "Lưu Lên Google Sheet";
+              if (textSave) textSave.textContent = "Lưu & nộp phiếu";
             }
           }, 1500);
         } else {
@@ -27455,7 +27455,7 @@ function handleGetAllGdtcData() {
             iconSave.className = "fa-solid fa-cloud-arrow-up";
             iconSave.classList.remove('hidden');
           }
-          if (textSave) textSave.textContent = "Lưu Lên Google Sheet";
+          if (textSave) textSave.textContent = "Lưu & nộp phiếu";
         }
       }
     }
