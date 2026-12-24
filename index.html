@@ -11888,59 +11888,108 @@ function handleGetAllGdtcData() {
     }
 
     // Danh sách giáo viên chuẩn để tổng hợp và xuất báo cáo Phân hệ 1 (Chỉ lấy tài khoản GV, loại bỏ Admin/BGH)
-    function isTeacherMaternityLeave(teacher) {
+    function isTeacherMaternityLeave(teacher, sub = 'p1') {
       if (!teacher) return false;
-      if (teacher._maternityLeave === true) return true;
-      const s = parseTeacherStoreSafe(teacher.dataJson);
-      return !!(s && s._maternityLeave === true);
+      if (sub === 'p2') {
+        const s2 = parseTeacherStoreSafe(teacher._hnStore || teacher.dataHoaNhapJson);
+        return !!(s2 && s2._maternityLeave === true);
+      }
+      if (sub === 'p3') {
+        const gStore = typeof getTeacherGdtcStore === 'function' ? getTeacherGdtcStore(teacher) : teacher.dataGdtcJson;
+        const s3 = parseTeacherStoreSafe(gStore);
+        return !!(s3 && s3._maternityLeave === true);
+      }
+      const s1 = parseTeacherStoreSafe(teacher.dataJson);
+      return !!(s1 && s1._maternityLeave === true);
     }
 
-    async function toggleTeacherMaternityLeave(taiKhoan, checked) {
+    async function toggleTeacherMaternityLeave(sub, taiKhoan, checked) {
       const teacher = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, taiKhoan));
       if (!teacher) return;
       const isNotConfigured = !GOOGLE_APPS_SCRIPT_URL || GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE");
-      let store = parseTeacherStoreSafe(teacher.dataJson) || initEmptyDataStore();
-      if (checked) store._maternityLeave = true;
-      else delete store._maternityLeave;
-      const jsonStr = JSON.stringify(store);
+      const subLabel = sub === 'p2' ? 'Phân hệ 2' : (sub === 'p3' ? 'Phân hệ 3' : 'Phân hệ 1');
       try {
-        if (!isNotConfigured) {
-          const res = await callGasBackend({
-            action: "saveData",
-            taiKhoan: teacher.taiKhoan,
-            tenGv: teacher.tenGv || teacher.taiKhoan,
-            dataJson: jsonStr,
-            lopDay: teacher.lopDay || "",
-            isAdmin: true
-          });
-          if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái nghỉ thai sản");
+        if (sub === 'p2') {
+          let store = parseTeacherStoreSafe(teacher._hnStore || teacher.dataHoaNhapJson) || { hk1: [], hk2: [], monGv: teacher.monGv || "" };
+          if (checked) store._maternityLeave = true;
+          else delete store._maternityLeave;
+          const jsonStr = JSON.stringify(store);
+          if (!isNotConfigured) {
+            const res = await callGasBackend({
+              action: "saveHoaNhapData",
+              taiKhoan: teacher.taiKhoan,
+              dataJson: jsonStr,
+              isAdmin: true
+            });
+            if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái nghỉ thai sản");
+          }
+          teacher._hnStore = store;
+          teacher.dataHoaNhapJson = jsonStr;
+          localStorage.setItem(`offline_hoanhap_data_${teacher.taiKhoan}`, jsonStr);
+          if (typeof renderHoaNhapAdminTeachersTable === 'function') renderHoaNhapAdminTeachersTable();
+          if (typeof renderHoaNhapAdminSummaryTable === 'function') renderHoaNhapAdminSummaryTable();
+        } else if (sub === 'p3') {
+          const baseStore = (typeof getTeacherGdtcStore === 'function' ? getTeacherGdtcStore(teacher) : null) || { classes: [], hk1: [], hk2: [] };
+          const store = JSON.parse(JSON.stringify(baseStore));
+          if (checked) store._maternityLeave = true;
+          else delete store._maternityLeave;
+          const jsonStr = JSON.stringify(store);
+          if (!isNotConfigured) {
+            const res = await callGasBackend({
+              action: "saveGdtcData",
+              taiKhoan: teacher.taiKhoan,
+              dataJson: jsonStr,
+              isAdmin: true
+            });
+            if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái nghỉ thai sản");
+          }
+          teacher._gdtcStore = store;
+          teacher.dataGdtcJson = jsonStr;
+          if (typeof gdtcAllDataMap === 'object' && gdtcAllDataMap) {
+            const cleanTk = String(teacher.taiKhoan || '').replace(/^'+/, '').toLowerCase();
+            gdtcAllDataMap[cleanTk] = jsonStr;
+          }
+          localStorage.setItem('gdtc_data_' + teacher.taiKhoan, jsonStr);
+          if (typeof renderGdtcAdminTeachersTable === 'function') renderGdtcAdminTeachersTable();
+          if (typeof renderGdtcAdminSummaryTable === 'function') renderGdtcAdminSummaryTable();
+        } else {
+          let store = parseTeacherStoreSafe(teacher.dataJson) || initEmptyDataStore();
+          if (checked) store._maternityLeave = true;
+          else delete store._maternityLeave;
+          const jsonStr = JSON.stringify(store);
+          if (!isNotConfigured) {
+            const res = await callGasBackend({
+              action: "saveData",
+              taiKhoan: teacher.taiKhoan,
+              tenGv: teacher.tenGv || teacher.taiKhoan,
+              dataJson: jsonStr,
+              lopDay: teacher.lopDay || "",
+              isAdmin: true
+            });
+            if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái nghỉ thai sản");
+          }
+          teacher.dataJson = jsonStr;
+          localStorage.setItem(`offline_data_${normalizeUsername(teacher.taiKhoan)}`, jsonStr);
+          if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
+          if (typeof renderAdminSummaryTable === 'function') renderAdminSummaryTable();
         }
-        teacher._maternityLeave = !!checked;
-        teacher.dataJson = jsonStr;
-        localStorage.setItem(`offline_data_${normalizeUsername(teacher.taiKhoan)}`, jsonStr);
-        if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
-        if (typeof renderAdminSummaryTable === 'function') renderAdminSummaryTable();
-        if (typeof renderHoaNhapAdminTeachersTable === 'function') renderHoaNhapAdminTeachersTable();
-        if (typeof renderHoaNhapAdminSummaryTable === 'function') renderHoaNhapAdminSummaryTable();
-        if (typeof renderGdtcAdminTeachersTable === 'function') renderGdtcAdminTeachersTable();
-        if (typeof renderGdtcAdminSummaryTable === 'function') renderGdtcAdminSummaryTable();
         showToast(
           checked
-            ? `Đã đánh dấu ${teacher.tenGv || teacher.taiKhoan} nghỉ thai sản / không dạy (không tính thống kê kê khai).`
-            : `Đã bỏ đánh dấu nghỉ thai sản cho ${teacher.tenGv || teacher.taiKhoan}.`,
+            ? `Đã đánh dấu ${teacher.tenGv || teacher.taiKhoan} nghỉ thai sản / không dạy tại ${subLabel}.`
+            : `Đã bỏ đánh dấu nghỉ thai sản cho ${teacher.tenGv || teacher.taiKhoan} tại ${subLabel}.`,
           checked ? "info" : "success"
         );
       } catch (err) {
         showToast("Lỗi cập nhật nghỉ thai sản: " + err.message, "error");
-        if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
-        if (typeof renderHoaNhapAdminTeachersTable === 'function') renderHoaNhapAdminTeachersTable();
-        if (typeof renderGdtcAdminTeachersTable === 'function') renderGdtcAdminTeachersTable();
+        if (sub === 'p2' && typeof renderHoaNhapAdminTeachersTable === 'function') renderHoaNhapAdminTeachersTable();
+        else if (sub === 'p3' && typeof renderGdtcAdminTeachersTable === 'function') renderGdtcAdminTeachersTable();
+        else if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
       }
     }
 
     function getSummaryTeachersList() {
       if (!Array.isArray(adminTeachersList)) return [];
-      return adminTeachersList.filter(t => t && !isManagementAccount(t) && !isTeacherMaternityLeave(t));
+      return adminTeachersList.filter(t => t && !isManagementAccount(t) && !isTeacherMaternityLeave(t, 'p1'));
     }
 
     // Chuẩn hóa tài khoản (Thêm số 0 vào đầu nếu là SĐT 9 chữ số)
@@ -13260,7 +13309,7 @@ function handleGetAllGdtcData() {
 
       const activeList = getEffectiveAdminTeachersList();
       const gvOnlyList = activeList.filter(t => !isManagementAccount(t));
-      const activeGvStatsList = gvOnlyList.filter(t => !isTeacherMaternityLeave(t));
+      const activeGvStatsList = gvOnlyList.filter(t => !isTeacherMaternityLeave(t, 'p1'));
       const maternityCount = gvOnlyList.length - activeGvStatsList.length;
       const mgmtCount = activeList.length - gvOnlyList.length;
 
@@ -13357,7 +13406,7 @@ function handleGetAllGdtcData() {
       filtered.forEach((teacher, idx) => {
         const isMgmtAcc = isManagementAccount(teacher);
         const isAdminRoleBadge = isSuperAdmin(teacher.quyen) || ['admin', 'blt', 'quantri'].includes(String(teacher.taiKhoan || '').trim().toLowerCase());
-        const isMaternity = !isMgmtAcc && isTeacherMaternityLeave(teacher);
+        const isMaternity = !isMgmtAcc && isTeacherMaternityLeave(teacher, 'p1');
         const stats = isMgmtAcc ? null : calculateAdminTeacherOvertimeTotals(teacher.dataJson);
         const missHk1 = (isMgmtAcc || (stats && stats.isRejected)) ? { isMissing: false, missingWeeks: [], missingWeekLabels: [] } : checkTeacherMissingWeeks(teacher.dataJson, 'hk1');
         const missHk2 = (isMgmtAcc || (stats && stats.isRejected)) ? { isMissing: false, missingWeeks: [], missingWeekLabels: [] } : checkTeacherMissingWeeks(teacher.dataJson, 'hk2');
@@ -13450,7 +13499,7 @@ function handleGetAllGdtcData() {
                 )
               }`}
                 <label class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 cursor-pointer select-none hover:text-amber-700" title="Đánh dấu giáo viên nghỉ thai sản / không dạy để không tính vào thống kê kê khai">
-                  <input type="checkbox" ${isMaternity ? 'checked' : ''} onchange="toggleTeacherMaternityLeave('${escapeJs(teacher.taiKhoan)}', this.checked)"
+                  <input type="checkbox" ${isMaternity ? 'checked' : ''} onchange="toggleTeacherMaternityLeave('p1', '${escapeJs(teacher.taiKhoan)}', this.checked)"
                     class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
                   <span>Nghỉ TS</span>
                 </label>
@@ -21551,7 +21600,7 @@ function handleGetAllGdtcData() {
       return adminTeachersList.filter(t => {
         if (!t) return false;
         if (typeof isManagementAccount === 'function' && isManagementAccount(t)) return false;
-        if (!includeMaternity && typeof isTeacherMaternityLeave === 'function' && isTeacherMaternityLeave(t)) return false;
+        if (!includeMaternity && typeof isTeacherMaternityLeave === 'function' && isTeacherMaternityLeave(t, 'p2')) return false;
         return isRoleGv(t);
       });
     }
@@ -23310,6 +23359,7 @@ function handleGetAllGdtcData() {
               if (parsed._isSaved !== undefined) hoaNhapDataStore._isSaved = !!parsed._isSaved;
               if (parsed.updatedAt) hoaNhapDataStore.updatedAt = parsed.updatedAt;
               hoaNhapDataStore._rejected = (parsed._rejected && typeof parsed._rejected === 'object') ? Object.assign({}, parsed._rejected) : null;
+              hoaNhapDataStore._maternityLeave = !!parsed._maternityLeave;
               localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
               renderHnSubjectMultiSelect();
               renderHoaNhapSubjectTabs();
@@ -24006,13 +24056,13 @@ function handleGetAllGdtcData() {
         }
 
         const safeTk = (t.taiKhoan || "").replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const isMaternityHn = isTeacherMaternityLeave(t);
+        const isMaternityHn = isTeacherMaternityLeave(t, 'p2');
         if (isMaternityHn) {
           statusHtml = `
             <div class="space-y-1 text-center">
               <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">Nghỉ thai sản</span>
               <label class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 cursor-pointer select-none hover:text-amber-700">
-                <input type="checkbox" checked onchange="toggleTeacherMaternityLeave('${safeTk}', this.checked)"
+                <input type="checkbox" checked onchange="toggleTeacherMaternityLeave('p2', '${safeTk}', this.checked)"
                   class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
                 <span>Nghỉ TS</span>
               </label>
@@ -24022,7 +24072,7 @@ function handleGetAllGdtcData() {
           statusHtml = `${statusHtml}
             <div class="mt-1 text-center">
               <label class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 cursor-pointer select-none hover:text-amber-700">
-                <input type="checkbox" onchange="toggleTeacherMaternityLeave('${safeTk}', this.checked)"
+                <input type="checkbox" onchange="toggleTeacherMaternityLeave('p2', '${safeTk}', this.checked)"
                   class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
                 <span>Nghỉ TS</span>
               </label>
@@ -27852,7 +27902,7 @@ function handleGetAllGdtcData() {
         if (cleanTk === 'admin' || cleanTk === 'blt' || cleanTk === 'bgh' || cleanTk === 'quantri') return false;
         const tName = String(t.tenGv || '').toLowerCase();
         if (tName.includes('admin') || tName.includes('bgh') || tName.includes('quản trị') || tName.includes('ban giám hiệu')) return false;
-        if (!includeMaternity && typeof isTeacherMaternityLeave === 'function' && isTeacherMaternityLeave(t)) return false;
+        if (!includeMaternity && typeof isTeacherMaternityLeave === 'function' && isTeacherMaternityLeave(t, 'p3')) return false;
         return isRoleGv(t);
       });
     }
@@ -28001,7 +28051,7 @@ function handleGetAllGdtcData() {
       </td>
       <td class="py-3 px-4 text-center">
         <div class="inline-flex flex-col gap-1 items-center">
-          ${isTeacherMaternityLeave(t)
+          ${isTeacherMaternityLeave(t, 'p3')
             ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">Nghỉ thai sản</span>`
             : `${isRejectedRow ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white"><i class="fa-solid fa-ban text-[9px]"></i> Đã từ chối</span>` : ''}
           ${hasHk1
@@ -28013,7 +28063,7 @@ function handleGetAllGdtcData() {
               : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-regular fa-clock text-[9px]"></i> HK2: Chưa kê khai</span>`
             }`}
           <label class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 cursor-pointer select-none hover:text-amber-700">
-            <input type="checkbox" ${isTeacherMaternityLeave(t) ? 'checked' : ''} onchange="toggleTeacherMaternityLeave('${escapeJs(t.taiKhoan)}', this.checked)"
+            <input type="checkbox" ${isTeacherMaternityLeave(t, 'p3') ? 'checked' : ''} onchange="toggleTeacherMaternityLeave('p3', '${escapeJs(t.taiKhoan)}', this.checked)"
               class="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
             <span>Nghỉ TS</span>
           </label>
