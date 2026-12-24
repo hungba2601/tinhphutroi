@@ -21474,6 +21474,7 @@ function handleGetAllGdtcData() {
       if (!Array.isArray(adminTeachersList)) return [];
       return adminTeachersList.filter(t => {
         if (!t) return false;
+        if (typeof isManagementAccount === 'function' && isManagementAccount(t)) return false;
         return isRoleGv(t);
       });
     }
@@ -24479,10 +24480,14 @@ function handleGetAllGdtcData() {
       let list = getHoaNhapTeachersList();
 
       let totalTeachers = list.length;
+      let declaredTeachersCount = 0;
       let hnTeachersCount = 0;
 
       list.forEach(t => {
         const stats = getTeacherHoaNhapStats(t);
+        if (stats.isDeclared && !stats.isRejected) {
+          declaredTeachersCount++;
+        }
         const store = stats.store;
         const semRows = hoaNhapAdminActiveSem === 'all'
           ? (store.hk1 || []).concat(store.hk2 || [])
@@ -24525,9 +24530,14 @@ function handleGetAllGdtcData() {
 
       const statTotalTeachers = document.getElementById('hn-sum-stat-total-teachers');
       if (statTotalTeachers) {
-        statTotalTeachers.textContent = hoaNhapSummaryStatusFilter === 'all'
-          ? totalTeachers
-          : `${activeGradeTeachers.size} GV (${filterLabel})`;
+        if (hoaNhapSummaryStatusFilter === 'not_declared') {
+          statTotalTeachers.textContent = `${activeGradeTeachers.size} / ${totalTeachers} GV (Chưa khai báo)`;
+        } else {
+          const shownDeclared = (hoaNhapSummaryStatusFilter === 'declared' && hoaNhapSummarySearchQuery)
+            ? activeGradeTeachers.size
+            : declaredTeachersCount;
+          statTotalTeachers.textContent = `${shownDeclared} / ${totalTeachers} GV`;
+        }
       }
 
       const statHnTeachers = document.getElementById('hn-sum-stat-hn-teachers');
