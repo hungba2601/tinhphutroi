@@ -15010,7 +15010,7 @@ function handleGetAllGdtcData() {
 
       if (search || filterSubject || filterStatus) {
         listToExport = activeList.filter(t => {
-          const stats = calculateTeacherOvertimeTotals(t.dataJson);
+          const stats = calculateAdminTeacherOvertimeTotals(t.dataJson);
           const displayTk = normalizeUsername(t.taiKhoan).toLowerCase();
           const rawTk = (t.taiKhoan || "").toLowerCase();
           const name = (t.tenGv || "").toLowerCase();
@@ -15056,7 +15056,7 @@ function handleGetAllGdtcData() {
       let sumHk1Act = 0, sumHk1Ov = 0, sumHk2Act = 0, sumHk2Ov = 0, sumYearOv = 0;
       let hasAnyBothDeclared = false;
       listToExport.forEach(teacher => {
-        const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
+        const stats = calculateAdminTeacherOvertimeTotals(teacher.dataJson);
         sumHk1Quota += stats.hk1Quota;
         sumHk2Quota += stats.hk2Quota;
         sumHk1Act += stats.hk1Actual || 0;
@@ -15170,10 +15170,12 @@ function handleGetAllGdtcData() {
           "STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "Định Mức (Tiết/Tuần)", "Trạng Thái HK1", "Thực Dạy HK1 (Tiết)", "Vượt Tiết HK1 (Tiết)", "Trạng Thái HK2", "Thực Dạy HK2 (Tiết)", "Vượt Tiết HK2 (Tiết)", "Tổng Tiết Vượt Cả Năm", "Đánh Giá Tiến Độ", "Phân Quyền / Vai Trò"
         ];
         excelRowMapper = (t, idx, stats, phone) => {
-          let progressText = "Chưa kê khai";
-          if (stats.hasDeclaredHk1 && stats.hasDeclaredHk2) progressText = "Đã hoàn thành cả năm";
-          else if (stats.hasDeclaredHk1) progressText = "Mới kê khai HK1 (Chưa kê khai HK2)";
-          else if (stats.hasDeclaredHk2) progressText = "Mới kê khai HK2 (Chưa kê khai HK1)";
+          let progressText = stats.isRejected ? "Đã từ chối (Chưa kê khai)" : "Chưa kê khai";
+          if (!stats.isRejected) {
+            if (stats.hasDeclaredHk1 && stats.hasDeclaredHk2) progressText = "Đã hoàn thành cả năm";
+            else if (stats.hasDeclaredHk1) progressText = "Mới kê khai HK1 (Chưa kê khai HK2)";
+            else if (stats.hasDeclaredHk2) progressText = "Mới kê khai HK2 (Chưa kê khai HK1)";
+          }
           return [
             idx + 1,
             phone,
@@ -15241,7 +15243,7 @@ function handleGetAllGdtcData() {
       ];
 
       listToExport.forEach((teacher, idx) => {
-        const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
+        const stats = calculateAdminTeacherOvertimeTotals(teacher.dataJson);
         const phone = normalizeUsername(teacher.taiKhoan);
         aoa.push(excelRowMapper(teacher, idx, stats, phone));
       });
@@ -15372,20 +15374,20 @@ function handleGetAllGdtcData() {
       const dateSlug = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
 
       const totalGv = activeList.length;
-      const hk1Done = activeList.filter(t => calculateTeacherOvertimeTotals(t.dataJson).hasDeclaredHk1).length;
+      const hk1Done = activeList.filter(t => calculateAdminTeacherOvertimeTotals(t.dataJson).hasDeclaredHk1).length;
       const hk1None = totalGv - hk1Done;
       const hk1Pct = ((hk1Done / totalGv) * 100).toFixed(1);
 
-      const hk2Done = activeList.filter(t => calculateTeacherOvertimeTotals(t.dataJson).hasDeclaredHk2).length;
+      const hk2Done = activeList.filter(t => calculateAdminTeacherOvertimeTotals(t.dataJson).hasDeclaredHk2).length;
       const hk2None = totalGv - hk2Done;
       const hk2Pct = ((hk2Done / totalGv) * 100).toFixed(1);
 
       const bothDone = activeList.filter(t => {
-        const s = calculateTeacherOvertimeTotals(t.dataJson);
+        const s = calculateAdminTeacherOvertimeTotals(t.dataJson);
         return s.hasDeclaredHk1 && s.hasDeclaredHk2;
       }).length;
       const bothNone = activeList.filter(t => {
-        const s = calculateTeacherOvertimeTotals(t.dataJson);
+        const s = calculateAdminTeacherOvertimeTotals(t.dataJson);
         return !s.hasDeclaredHk1 && !s.hasDeclaredHk2;
       }).length;
 
@@ -15395,7 +15397,7 @@ function handleGetAllGdtcData() {
       const filterStatus = document.getElementById('admin-filter-status')?.value || "";
 
       const listToExport = activeList.filter(t => {
-        const stats = calculateTeacherOvertimeTotals(t.dataJson);
+        const stats = calculateAdminTeacherOvertimeTotals(t.dataJson);
         const nameMatch = (t.tenGv || "").toLowerCase().includes(searchVal);
         const normTk = normalizeUsername(t.taiKhoan).toLowerCase();
         const rawTk = (t.taiKhoan || "").toLowerCase();
@@ -15450,7 +15452,7 @@ function handleGetAllGdtcData() {
       let sumHk1Act = 0, sumHk1Ov = 0, sumHk2Act = 0, sumHk2Ov = 0, sumYearOv = 0;
       let hasAnyBothDeclared = false;
       listToExport.forEach(teacher => {
-        const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
+        const stats = calculateAdminTeacherOvertimeTotals(teacher.dataJson);
         sumHk1Quota += stats.hk1Quota;
         sumHk2Quota += stats.hk2Quota;
         sumHk1Act += stats.hk1Actual || 0;
@@ -15634,7 +15636,7 @@ function handleGetAllGdtcData() {
 
         pageTeachers.forEach((teacher, localIdx) => {
           const globalIdx = pageInfo.start + localIdx + 1;
-          const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
+          const stats = calculateAdminTeacherOvertimeTotals(teacher.dataJson);
           const phone = normalizeUsername(teacher.taiKhoan);
           const bgCol = localIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
 
@@ -15747,8 +15749,8 @@ function handleGetAllGdtcData() {
             `;
           } else {
             // Mặc định: Đầy đủ 12 cột co gọn tối ưu khổ dọc
-            let progressText = "Chưa khai";
-            let progressClass = "color: #94a3b8;";
+            let progressText = stats.isRejected ? "Đã từ chối (Chưa khai)" : "Chưa khai";
+            let progressClass = stats.isRejected ? "color: #dc2626; font-weight: bold;" : "color: #94a3b8;";
             if (stats.hasDeclaredHk1 && stats.hasDeclaredHk2) {
               progressText = "Xong cả năm";
               progressClass = "color: #047857; font-weight: bold;";
@@ -18449,7 +18451,7 @@ function handleGetAllGdtcData() {
 
         pageTeachers.forEach((teacher, localIdx) => {
           const globalIdx = pageInfo.start + localIdx + 1;
-          const stats = calculateTeacherOvertimeTotals(teacher.dataJson);
+          const stats = calculateAdminTeacherOvertimeTotals(teacher.dataJson);
           const dmHk1 = stats.hk1Quota;
           const dmHk2 = stats.hk2Quota;
           const bgCol = localIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
