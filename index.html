@@ -2494,10 +2494,10 @@
         </div>
 
         <!-- HÀNG 3: ĐỐI TƯỢNG KHÁC (CON NHỎ < 12 THÁNG), GV TPT ĐỘI & KHÔI PHỤC DỮ LIỆU MẪU -->
-        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-2">
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-start justify-between gap-2.5">
+          <div class="flex flex-wrap items-start gap-2">
             <div id="p1-doi-tuong-khac-wrap"
-              class="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-rose-50/70 border border-rose-200/90 text-xs transition">
+              class="inline-flex flex-col px-3.5 py-2 rounded-2xl bg-rose-50/70 border border-rose-200/90 text-xs transition">
               <label class="flex items-center gap-2 cursor-pointer select-none">
                 <input type="checkbox" id="chk-p1-doi-tuong-khac" onchange="handleDoiTuongKhacToggle(this.checked)"
                   class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-rose-300 shrink-0">
@@ -2506,7 +2506,7 @@
                   <strong id="lbl-p1-doi-tuong-khac-text" class="text-rose-700 font-bold">Giáo viên nữ nuôi con dưới 12 tháng tuổi (-3 tiết/tuần)</strong>
                 </span>
               </label>
-              <div id="p1-dtk-range-wrap" class="hidden flex items-center gap-1 pl-2 border-l border-rose-200 text-[11px]">
+              <div id="p1-dtk-range-wrap" class="hidden flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-rose-200/80 text-[11px] pl-6">
                 <span class="font-bold text-rose-800">Áp dụng:</span>
                 <select id="p1-dtk-from" onchange="handleDoiTuongKhacRangeChange('from', this.value)"
                   class="px-1.5 py-0.5 bg-white border border-rose-300 rounded-md font-bold text-rose-950 outline-none focus:ring-1 focus:ring-rose-500"></select>
@@ -2517,7 +2517,7 @@
             </div>
 
             <div id="p1-tpt-hang1-wrap"
-              class="inline-flex flex-wrap items-center gap-2 px-3 py-2 rounded-2xl bg-sky-50/70 border border-sky-200/90 text-xs transition hover:border-sky-300">
+              class="inline-flex flex-col px-3 py-2 rounded-2xl bg-sky-50/70 border border-sky-200/90 text-xs transition hover:border-sky-300">
               <label class="flex items-center gap-2 cursor-pointer select-none">
                 <input type="checkbox" id="chk-p1-tpt-hang1" onchange="handleTptDoiToggle('hang1', this.checked)"
                   class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-sky-300 shrink-0">
@@ -2526,7 +2526,7 @@
                 </span>
                 <span class="px-1.5 py-0.5 rounded-md text-[10.5px] font-black bg-sky-600 text-white shrink-0">ĐM: 6t/tuần</span>
               </label>
-              <div id="p1-tpt1-range-wrap" class="hidden flex items-center gap-1 pl-2 border-l border-sky-200 text-[11px]">
+              <div id="p1-tpt1-range-wrap" class="hidden flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-sky-200/80 text-[11px] pl-6">
                 <span class="font-bold text-sky-800">Áp dụng:</span>
                 <select id="p1-tpt1-from" onchange="handleTptDoiRangeChange('hang1', 'from', this.value)"
                   class="px-1.5 py-0.5 bg-white border border-sky-300 rounded-md font-bold text-sky-950 outline-none focus:ring-1 focus:ring-sky-500"></select>
@@ -2537,7 +2537,7 @@
             </div>
 
             <div id="p1-tpt-hang23-wrap"
-              class="inline-flex flex-wrap items-center gap-2 px-3 py-2 rounded-2xl bg-indigo-50/70 border border-indigo-200/90 text-xs transition hover:border-indigo-300">
+              class="inline-flex flex-col px-3 py-2 rounded-2xl bg-indigo-50/70 border border-indigo-200/90 text-xs transition hover:border-indigo-300">
               <label class="flex items-center gap-2 cursor-pointer select-none">
                 <input type="checkbox" id="chk-p1-tpt-hang23" onchange="handleTptDoiToggle('hang23', this.checked)"
                   class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-indigo-300 shrink-0">
@@ -2546,7 +2546,7 @@
                 </span>
                 <span class="px-1.5 py-0.5 rounded-md text-[10.5px] font-black bg-indigo-600 text-white shrink-0">ĐM: 9,5t/tuần</span>
               </label>
-              <div id="p1-tpt23-range-wrap" class="hidden flex items-center gap-1 pl-2 border-l border-indigo-200 text-[11px]">
+              <div id="p1-tpt23-range-wrap" class="hidden flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-indigo-200/80 text-[11px] pl-6">
                 <span class="font-bold text-indigo-800">Áp dụng:</span>
                 <select id="p1-tpt23-from" onchange="handleTptDoiRangeChange('hang23', 'from', this.value)"
                   class="px-1.5 py-0.5 bg-white border border-indigo-300 rounded-md font-bold text-indigo-950 outline-none focus:ring-1 focus:ring-indigo-500"></select>
