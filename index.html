@@ -1578,8 +1578,8 @@
             </div>
           </div>
 
-          <!-- 4 Thẻ chỉ số tổng hợp toàn trường -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+          <!-- 5 Thẻ chỉ số tổng hợp toàn trường -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 pt-2">
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <span class="text-[11px] font-bold text-slate-500 uppercase block">Tổng số GV đã kê khai</span>
               <span class="text-xl font-black text-slate-900" id="hn-sum-stat-total-teachers">0</span>
@@ -1587,6 +1587,10 @@
             <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
               <span class="text-[11px] font-bold text-indigo-700 uppercase block">GV dạy hòa nhập</span>
               <span class="text-xl font-black text-indigo-900" id="hn-sum-stat-hn-teachers">0</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
+              <span class="text-[11px] font-bold text-teal-700 uppercase block">Lớp có HS hòa nhập</span>
+              <span class="text-xl font-black text-teal-900" id="hn-sum-stat-total-classes">0</span>
             </div>
             <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
               <span class="text-[11px] font-bold text-purple-700 uppercase block">HS hòa nhập toàn trường</span>
@@ -24756,12 +24760,18 @@ function handleGetAllGdtcData() {
         if (!r.isIncompleteYear) totalPeriodsAllSchool += (parseFloat(r.tongTiet) || 0);
       });
 
-      // Cập nhật 4 thẻ chỉ số động theo Khối đã chọn
+      // Cập nhật 5 thẻ chỉ số động theo bộ lọc hiện tại
       const activeGradeTeachers = new Set();
+      const activeGradeClasses = new Set();
       const activeGradeStudents = new Set();
       summaryRows.forEach(r => {
         if (r.teacherName && r.teacherName !== 'Chưa có GV kê khai') {
           activeGradeTeachers.add(r.teacherTk || r.teacherName);
+        }
+        const clsKey = normalizeClassKey(r.lop || '');
+        if (clsKey) {
+          const campusTag = getHoaNhapSiblingCampusTagForClass(r.lop);
+          activeGradeClasses.add(campusTag ? `${clsKey}_${campusTag}` : clsKey);
         }
         (r.students || []).forEach(s => {
           if (s.tenHs) {
@@ -24795,6 +24805,11 @@ function handleGetAllGdtcData() {
         statHnTeachers.textContent = hoaNhapSummaryStatusFilter === 'all'
           ? hnTeachersCount
           : activeGradeTeachers.size;
+      }
+
+      const statTotalClasses = document.getElementById('hn-sum-stat-total-classes');
+      if (statTotalClasses) {
+        statTotalClasses.textContent = activeGradeClasses.size;
       }
 
       const statTotalStudents = document.getElementById('hn-sum-stat-total-students');
