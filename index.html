@@ -10698,12 +10698,22 @@ function handleGetAllGdtcData() {
       return isNaN(num) ? 99 : num;
     }
 
+    function isTptHang1TransitionYear() {
+      const yr = String(typeof getCurrentSchoolYear === 'function' ? getCurrentSchoolYear() : '').replace(/\s+/g, '');
+      return /2025[-–]2026/.test(yr);
+    }
+
     function getWeekQuota(semId, weekObjOrId, baseQuota) {
       const spec = getSchoolLevelSpec();
       const newQuota = getEffectiveSchoolBaseQuota(baseQuota);
       const weekNum = resolveWeekNumberInSemester(semId, weekObjOrId);
-      if (semId === 'hk1' && weekNum >= 1 && weekNum <= 12 && isStandardQuota(baseQuota)) {
-        return spec.oldBaseQuota || Math.max(0, newQuota - 1);
+      if (semId === 'hk1' && weekNum >= 1 && weekNum <= 12) {
+        if (newQuota === 6 && isTptHang1TransitionYear()) {
+          return 2;
+        }
+        if (isStandardQuota(baseQuota)) {
+          return spec.oldBaseQuota || Math.max(0, newQuota - 1);
+        }
       }
       return newQuota;
     }
@@ -10726,8 +10736,9 @@ function handleGetAllGdtcData() {
       const base = getEffectiveSchoolBaseQuota(baseQuota);
       const red = Number(reductionPerWeek || 0);
       const actualNew = Math.max(0, base - red);
-      if ((semId === 'hk1' || semId === 'all') && isStandardQuota(baseQuota)) {
-        const oldBase = spec.oldBaseQuota || Math.max(0, base - 1);
+      const isTpt1Trans = (base === 6 && isTptHang1TransitionYear());
+      if ((semId === 'hk1' || semId === 'all') && (isStandardQuota(baseQuota) || isTpt1Trans)) {
+        const oldBase = isTpt1Trans ? 2 : (spec.oldBaseQuota || Math.max(0, base - 1));
         const actualOld = Math.max(0, oldBase - red);
         if (actualOld !== actualNew) {
           return `${formatNumber(actualOld)}→${formatNumber(actualNew)}`;
@@ -10741,13 +10752,15 @@ function handleGetAllGdtcData() {
       const base = getEffectiveSchoolBaseQuota(baseQuota);
       const red = Number(reductionPerWeek || 0);
       const actualNew = Math.max(0, base - red);
-      const oldBase = spec.oldBaseQuota || Math.max(0, base - 1);
+      const isTpt1Trans = (base === 6 && isTptHang1TransitionYear());
+      const oldBase = isTpt1Trans ? 2 : (spec.oldBaseQuota || Math.max(0, base - 1));
       const actualOld = Math.max(0, oldBase - red);
-      const showTransition = (semId === 'hk1' || semId === 'all') && isStandardQuota(baseQuota) && actualOld !== actualNew;
+      const showTransition = (semId === 'hk1' || semId === 'all') && (isStandardQuota(baseQuota) || isTpt1Trans) && actualOld !== actualNew;
       if (showTransition) {
+        const prefix = isTpt1Trans ? 'GV TPT Đội Hạng I (2025-2026)' : spec.label;
         return red > 0
-          ? `${spec.label}: T1-12: ${formatNumber(actualOld)}t (${formatNumber(oldBase)}-${formatNumber(red)}) • Từ T13: ${formatNumber(actualNew)}t (${formatNumber(base)}-${formatNumber(red)})`
-          : `${spec.label}: T1-12: ${formatNumber(oldBase)}t/tuần • Từ T13: ${formatNumber(base)}t/tuần`;
+          ? `${prefix}: T1-12: ${formatNumber(actualOld)}t (${formatNumber(oldBase)}-${formatNumber(red)}) • Từ T13: ${formatNumber(actualNew)}t (${formatNumber(base)}-${formatNumber(red)})`
+          : `${prefix}: T1-12: ${formatNumber(oldBase)}t/tuần • Từ T13: ${formatNumber(base)}t/tuần`;
       }
       if (red > 0) {
         return `${spec.label}: ĐM chuẩn ${formatNumber(base)}t/tuần • Giảm -${formatNumber(red)}t • Thực tế ${formatNumber(actualNew)}t/tuần`;
