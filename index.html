@@ -1514,6 +1514,8 @@
                 <option value="declared" selected>1. Các lớp đã khai báo</option>
                 <option value="not_declared">2. Các lớp chưa khai báo</option>
                 <option value="all">3. Tất cả các lớp</option>
+                <option value="gv_has_hn">4. GV dạy có HS hòa nhập</option>
+                <option value="gv_no_hn">5. GV dạy không có HS hòa nhập</option>
               </select>
 
               <button type="button" onclick="reloadHoaNhapData()"
@@ -24388,6 +24390,57 @@ function handleGetAllGdtcData() {
           .map(r => ({ r, rowSem: sem }));
       };
 
+      const isDeclaredOnlyFilter = (hoaNhapSummaryStatusFilter === 'declared' || hoaNhapSummaryStatusFilter === 'gv_has_hn');
+
+      if (hoaNhapSummaryStatusFilter === 'gv_no_hn') {
+        const noHnRows = [];
+        getHoaNhapTeachersList(true).forEach(t => {
+          const stats = getTeacherHoaNhapStats(t);
+          const store = stats.store || { hk1: [], hk2: [] };
+          const semEntries = getSemRowEntries(store);
+          const hasDeclaredPeriods = !stats.isRejected && stats.isDeclared && semEntries.some(({ r }) => {
+            const rawTietTuan = parseFloat(r.tietTuan) || 0;
+            return rawTietTuan > 0 || (r.tongTiet && parseFloat(r.tongTiet) > 0);
+          });
+          if (hasDeclaredPeriods) return;
+
+          const statusLabel = stats.isRejected
+            ? "Đã bị từ chối (Chưa có tiết HN)"
+            : (stats.isDeclared ? "Đã kê khai (Không có HS hòa nhập)" : "Chưa kê khai (Không có HS hòa nhập)");
+          const classLabel = (Array.isArray(store.classes) && store.classes.length > 0)
+            ? store.classes.join(', ')
+            : "--";
+
+          noHnRows.push({
+            teacherTk: t.taiKhoan,
+            teacherName: t.tenGv,
+            monGv: t.monGv || t.subject || "--",
+            lop: classLabel,
+            tenHs: statusLabel,
+            namSinh: "--",
+            dangKhuyetTat: "--",
+            mucDo: "--",
+            students: [{
+              tenHs: statusLabel,
+              namSinh: "--",
+              dangKhuyetTat: "--",
+              mucDo: "--"
+            }],
+            tietTuan: 0,
+            soTuan: 0,
+            tongTiet: 0,
+            isDeclared: stats.isDeclared,
+            isRejected: stats.isRejected,
+            isNoHnRow: true
+          });
+        });
+        noHnRows.sort((a, b) => {
+          if (a.isDeclared !== b.isDeclared) return a.isDeclared ? -1 : 1;
+          return (a.teacherName || '').localeCompare(b.teacherName || '', 'vi');
+        });
+        return noHnRows;
+      }
+
       // Chế độ 1 & 3: Xem theo Giáo Viên hoặc theo Môn -> Lớp
       if (mode === 'by_teacher' || mode === 'by_subject') {
         const rows = [];
@@ -24397,7 +24450,7 @@ function handleGetAllGdtcData() {
           const semEntries = getSemRowEntries(store);
 
           if (stats.isRejected) {
-            if (hoaNhapSummaryStatusFilter === 'declared') return;
+            if (isDeclaredOnlyFilter) return;
             rows.push({
               teacherTk: t.taiKhoan,
               teacherName: t.tenGv,
@@ -24449,8 +24502,8 @@ function handleGetAllGdtcData() {
             // Giáo viên chưa kê khai -> nếu có lớp có HS hòa nhập, hiển thị dòng lớp đó với số tiết = 0
             if (stats.hnClassesList && stats.hnClassesList.length > 0) {
               stats.hnClassesList.forEach(c => {
-                // Bộ lọc trạng thái: nếu chọn 'declared' thì bỏ qua giáo viên chưa kê khai
-                if (hoaNhapSummaryStatusFilter === 'declared') return;
+                // Bộ lọc trạng thái: nếu chọn 'declared' / 'gv_has_hn' thì bỏ qua giáo viên chưa kê khai
+                if (isDeclaredOnlyFilter) return;
 
                 const matchedStudents = (hoaNhapStudentsList || []).filter(s => isSameClass(s.lop, c));
                 const classWeeksList = matchedStudents.map(s => calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks);
@@ -24614,7 +24667,7 @@ function handleGetAllGdtcData() {
         // 1. 'declared': Các lớp đã khai báo
         // 2. 'not_declared': Các lớp chưa khai báo
         // 3. 'all': Tất cả các lớp
-        if (hoaNhapSummaryStatusFilter === 'declared' && !isClassDeclared) {
+        if (isDeclaredOnlyFilter && !isClassDeclared) {
           return; // Bỏ qua lớp chưa khai báo
         }
         if (hoaNhapSummaryStatusFilter === 'not_declared' && isClassDeclared) {
@@ -24622,7 +24675,7 @@ function handleGetAllGdtcData() {
         }
 
         let classDisplayRows = [];
-        if (hoaNhapSummaryStatusFilter === 'declared') {
+        if (isDeclaredOnlyFilter) {
           classDisplayRows = declaredRows;
         } else if (hoaNhapSummaryStatusFilter === 'not_declared') {
           if (undeclaredRows.length > 0) {
@@ -24768,6 +24821,7 @@ function handleGetAllGdtcData() {
         if (r.teacherName && r.teacherName !== 'Chưa có GV kê khai') {
           activeGradeTeachers.add(r.teacherTk || r.teacherName);
         }
+        if (r.isNoHnRow) return;
         const clsKey = normalizeClassKey(r.lop || '');
         if (clsKey) {
           const campusTag = getHoaNhapSiblingCampusTagForClass(r.lop);
@@ -24782,18 +24836,14 @@ function handleGetAllGdtcData() {
         });
       });
 
-      const filterLabel = hoaNhapSummaryStatusFilter === 'declared'
-        ? 'Đã khai báo'
-        : hoaNhapSummaryStatusFilter === 'not_declared'
-          ? 'Chưa khai báo'
-          : 'Toàn trường';
-
       const statTotalTeachers = document.getElementById('hn-sum-stat-total-teachers');
       if (statTotalTeachers) {
         if (hoaNhapSummaryStatusFilter === 'not_declared') {
           statTotalTeachers.textContent = `${activeGradeTeachers.size} / ${totalTeachers} GV (Chưa khai báo)`;
+        } else if (hoaNhapSummaryStatusFilter === 'gv_no_hn') {
+          statTotalTeachers.textContent = `${activeGradeTeachers.size} / ${totalTeachers} GV (Không có HS HN)`;
         } else {
-          const shownDeclared = (hoaNhapSummaryStatusFilter === 'declared' && hoaNhapSummarySearchQuery)
+          const shownDeclared = ((hoaNhapSummaryStatusFilter === 'declared' || hoaNhapSummaryStatusFilter === 'gv_has_hn') && hoaNhapSummarySearchQuery)
             ? activeGradeTeachers.size
             : declaredTeachersCount;
           statTotalTeachers.textContent = `${shownDeclared} / ${totalTeachers} GV`;
@@ -26114,7 +26164,11 @@ function handleGetAllGdtcData() {
         ? ' - CÁC LỚP ĐÃ KHAI BÁO'
         : hoaNhapSummaryStatusFilter === 'not_declared'
           ? ' - CÁC LỚP CHƯA KHAI BÁO'
-          : '';
+          : hoaNhapSummaryStatusFilter === 'gv_has_hn'
+            ? ' - GV DẠY CÓ HS HÒA NHẬP'
+            : hoaNhapSummaryStatusFilter === 'gv_no_hn'
+              ? ' - GV DẠY KHÔNG CÓ HS HÒA NHẬP'
+              : '';
 
       if (titleEl) titleEl.textContent = `Báo Cáo Tổng Hợp Số Tiết Dạy Hòa Nhập Toàn Trường - ${semLabel}${filterTitleNote}`;
 
@@ -26766,7 +26820,11 @@ function handleGetAllGdtcData() {
         ? ' - CÁC LỚP ĐÃ KHAI BÁO'
         : hoaNhapSummaryStatusFilter === 'not_declared'
           ? ' - CÁC LỚP CHƯA KHAI BÁO'
-          : '';
+          : hoaNhapSummaryStatusFilter === 'gv_has_hn'
+            ? ' - GV DẠY CÓ HS HÒA NHẬP'
+            : hoaNhapSummaryStatusFilter === 'gv_no_hn'
+              ? ' - GV DẠY KHÔNG CÓ HS HÒA NHẬP'
+              : '';
       const excelTitle = `BÁO CÁO TỔNG HỢP SỐ TIẾT DẠY HÒA NHẬP TOÀN TRƯỜNG - ${semUpper}${filterTitleNote}`;
       const excelHeaders = [
         "STT", "Họ và tên giáo viên", "Môn dạy", "Lớp dạy", "Họ và tên học sinh", "Ngày sinh", "Dạng khuyết tật", "Mức độ", "Số tiết thực dạy/tuần", "Số tuần thực dạy", "Tổng số tiết dạy"
@@ -26924,7 +26982,11 @@ function handleGetAllGdtcData() {
         ? '_CAC_LOP_DA_KHAI_BAO'
         : hoaNhapSummaryStatusFilter === 'not_declared'
           ? '_CAC_LOP_CHUA_KHAI_BAO'
-          : '';
+          : hoaNhapSummaryStatusFilter === 'gv_has_hn'
+            ? '_GV_DAY_CO_HS_HOA_NHAP'
+            : hoaNhapSummaryStatusFilter === 'gv_no_hn'
+              ? '_GV_DAY_KHONG_CO_HS_HOA_NHAP'
+              : '';
       const safeSchoolName = getSchoolFilenameSlug('_');
       const fileName = `Bao_Cao_Tong_Hop_Tiet_Day_Hoa_Nhap_${safeSchoolName}_${semLabel.replace(/\s+/g, '_')}${filterFileNote}_${fileDate}.xlsx`;
       XLSX.writeFile(wb, fileName);
