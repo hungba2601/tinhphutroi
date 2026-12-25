@@ -15234,7 +15234,7 @@ function handleGetAllGdtcData() {
         excelFileName = `DanhSach_ChuaKeKhai_HK1_${schoolSlug}_${fileTimestamp}.xlsx`;
         excelHeaders = ["STT", "Tài Khoản (SĐT)", "Họ và Tên Giáo Viên", "Ngày Sinh", "Môn Giảng Dạy", "Định Mức (Tiết/Tuần)", "Trạng Thái HK1", "Ghi Chú"];
         excelRowMapper = (t, idx, stats, phone) => [
-          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'hk1'), "CHƯA KÊ KHAI", "Chưa nộp kê khai HK1"
+          idx + 1, phone, t.tenGv || t.taiKhoan, t.ngaySinh || "", stats.subject || "Chưa chọn", getQuotaShortLabel(stats.quota, 'hk1'), stats.isRejected ? "CHƯA KÊ KHAI (Đã từ chối)" : "CHƯA KÊ KHAI", stats.isRejected ? "Đã từ chối, chờ nộp lại" : "Chưa nộp kê khai HK1"
         ];
         excelSummaryRow = new Array(excelHeaders.length).fill("");
         excelSummaryRow[0] = `TỔNG CỘNG: ${listToExport.length} GIÁO VIÊN CHƯA KÊ KHAI HK1`;
@@ -15801,8 +15801,9 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${getQuotaShortLabel(stats.quota, 'hk1')}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">
                   <span style="display:inline-block; padding:1.5px 6px; border-radius:4px; font-size:9px; font-weight:bold; background:#fee2e2; color:#b91c1c;">Chưa kê khai</span>
+                  ${stats.isRejected ? '<div style="font-size:8px; font-weight:800; color:#991b1b; margin-top:1px;">(Đã từ chối)</div>' : ''}
                 </td>
-                <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1; color: #64748b; font-style: italic; font-size: 9px;">Chưa nộp kê khai HK1</td>
+                <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1; color: #64748b; font-style: italic; font-size: 9px;">${stats.isRejected ? 'Đã từ chối, chờ nộp lại' : 'Chưa nộp kê khai HK1'}</td>
               </tr>
             `;
           } else if (filterStatus === "hk1_done") {
@@ -15836,8 +15837,9 @@ function handleGetAllGdtcData() {
                 <td style="padding: 3.5px 2px; border: 1px solid #cbd5e1; font-weight: 600;">${getQuotaShortLabel(stats.quota, 'hk2')}</td>
                 <td style="padding: 3.5px 3px; border: 1px solid #cbd5e1;">
                   <span style="display:inline-block; padding:1.5px 6px; border-radius:4px; font-size:9px; font-weight:bold; background:#fee2e2; color:#b91c1c;">Chưa kê khai</span>
+                  ${stats.isRejected ? '<div style="font-size:8px; font-weight:800; color:#991b1b; margin-top:1px;">(Đã từ chối)</div>' : ''}
                 </td>
-                <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1; color: #64748b; font-style: italic; font-size: 9px;">Chưa nộp kê khai HK2</td>
+                <td style="padding: 3.5px 4px; border: 1px solid #cbd5e1; color: #64748b; font-style: italic; font-size: 9px;">${stats.isRejected ? 'Đã từ chối, chờ nộp lại' : 'Chưa nộp kê khai HK2'}</td>
               </tr>
             `;
           } else if (filterStatus === "hk2_done") {
@@ -26386,7 +26388,11 @@ function handleGetAllGdtcData() {
           const displayClasses = hnClasses.length > 0 ? (formatTeacherClassesSummary(hnClasses) || hnClasses.join(", ")) : "--";
           const hnClassesText = stats.hnClassesList.join(", ") || "--";
           const rowDeclared = isDeclaredForFilter(stats);
-          const statusText = rowDeclared ? "Đã kê khai" : "Chưa kê khai";
+          const statusText = rowDeclared
+            ? "Đã kê khai"
+            : (stats.isRejected
+              ? 'Chưa kê khai<div style="color:#991b1b; font-weight:800; font-size:7.5px; margin-top:1px;">(Đã từ chối)</div>'
+              : "Chưa kê khai");
           const bgCol = localIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
 
           rowsHtml += `
@@ -26596,7 +26602,7 @@ function handleGetAllGdtcData() {
           displayClasses,
           hnClassesText,
           hnCount,
-          rowDeclared ? "Đã kê khai" : "Chưa kê khai"
+          rowDeclared ? "Đã kê khai" : (stats.isRejected ? "Chưa kê khai (Đã từ chối)" : "Chưa kê khai")
         ];
         if (showHk1) rowArr.push(hk1);
         if (showHk2) rowArr.push(hk2);
@@ -29061,14 +29067,18 @@ function handleGetAllGdtcData() {
 
       const teacherDataList = teachersToExport.map((t, idx) => {
         const store = getTeacherGdtcStore(t);
-        const sumHk1 = (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
-        const sumHk2 = (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
+        const isRejected = isTeacherRejectedInP3(t);
+        const sumHk1 = isRejected ? 0 : (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
+        const sumHk2 = isRejected ? 0 : (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
         const hasHk1 = isTeacherGdtcDeclared(t, 'hk1');
         const hasHk2 = isTeacherGdtcDeclared(t, 'hk2');
         const isDeclared = isSingleHk ? (showHk1 ? hasHk1 : hasHk2) : (hasHk1 || hasHk2);
-        const statusText = isSingleHk
+        const baseStatusText = isSingleHk
           ? (showHk1 ? (hasHk1 ? 'HK1: Đã kê khai' : 'HK1: Chưa kê khai') : (hasHk2 ? 'HK2: Đã kê khai' : 'HK2: Chưa kê khai'))
           : getGdtcTeacherStatusText(hasHk1, hasHk2);
+        const statusText = isRejected
+          ? `${baseStatusText}<div style="color:#991b1b; font-weight:800; font-size:7.5pt; margin-top:1px;">(Đã từ chối)</div>`
+          : baseStatusText;
         const rawClasses = (store && store.classes && store.classes.length > 0) ? store.classes : [];
         const classesText = (typeof formatTeacherClassesSummary === 'function')
           ? (formatTeacherClassesSummary(rawClasses) || (Array.isArray(rawClasses) ? rawClasses.join(', ') : rawClasses) || '--')
@@ -29274,13 +29284,15 @@ function handleGetAllGdtcData() {
 
       teachersToExport.forEach((t, idx) => {
         const store = getTeacherGdtcStore(t);
-        const sumHk1 = (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
-        const sumHk2 = (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
+        const isRejected = isTeacherRejectedInP3(t);
+        const sumHk1 = isRejected ? 0 : (store.hk1 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
+        const sumHk2 = isRejected ? 0 : (store.hk2 || []).reduce((acc, w) => acc + (parseFloat(w.soTietThucHanh) || 0), 0);
         const hasHk1 = isTeacherGdtcDeclared(t, 'hk1');
         const hasHk2 = isTeacherGdtcDeclared(t, 'hk2');
-        const statusText = isSingleHk
+        const baseStatusText = isSingleHk
           ? (showHk1 ? (hasHk1 ? 'HK1: Đã kê khai' : 'HK1: Chưa kê khai') : (hasHk2 ? 'HK2: Đã kê khai' : 'HK2: Chưa kê khai'))
           : getGdtcTeacherStatusText(hasHk1, hasHk2);
+        const statusText = isRejected ? `${baseStatusText} (Đã từ chối)` : baseStatusText;
         const rawClasses = (store && store.classes && store.classes.length > 0) ? store.classes : [];
         const classesText = (typeof formatTeacherClassesSummary === 'function')
           ? (formatTeacherClassesSummary(rawClasses) || (Array.isArray(rawClasses) ? rawClasses.join(', ') : rawClasses) || '--')
