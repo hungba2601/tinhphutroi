@@ -23873,7 +23873,7 @@ function handleGetAllGdtcData() {
             return false;
           });
           if (isMatched) {
-            matchedClassesSet.add(sLop);
+            matchedClassesSet.add(sLop.toUpperCase());
           }
         });
       }
@@ -24381,7 +24381,7 @@ function handleGetAllGdtcData() {
                 teacherTk: t.taiKhoan,
                 teacherName: t.tenGv,
                 monGv: r.monDay || t.monGv || t.subject || "Tin học",
-                lop: r.lop,
+                lop: String(r.lop || '').trim().toUpperCase(),
                 tenHs: r.tenHs,
                 namSinh: r.namSinh,
                 dangKhuyetTat: r.dangKhuyetTat,
@@ -24450,7 +24450,7 @@ function handleGetAllGdtcData() {
       // Chế độ 2: Sắp xếp theo lớp (từ 6A1 đến 9A14)
       const classMap = new Map();
       (hoaNhapStudentsList || []).forEach(s => {
-        const rawClass = (s.lop || '').trim();
+        const rawClass = String(s.lop || '').trim().toUpperCase();
         if (!rawClass) return;
         const key = normalizeClassKey(rawClass);
         if (!classMap.has(key)) {
