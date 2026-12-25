@@ -10700,7 +10700,7 @@ function handleGetAllGdtcData() {
 
     function isTptHang1TransitionYear() {
       const yr = String(typeof getCurrentSchoolYear === 'function' ? getCurrentSchoolYear() : '').replace(/\s+/g, '');
-      return /2025[-–]2026/.test(yr);
+      return /2026[-–]2027/.test(yr);
     }
 
     function getWeekQuota(semId, weekObjOrId, baseQuota) {
@@ -10757,7 +10757,7 @@ function handleGetAllGdtcData() {
       const actualOld = Math.max(0, oldBase - red);
       const showTransition = (semId === 'hk1' || semId === 'all') && (isStandardQuota(baseQuota) || isTpt1Trans) && actualOld !== actualNew;
       if (showTransition) {
-        const prefix = isTpt1Trans ? 'GV TPT Đội Hạng I (2025-2026)' : spec.label;
+        const prefix = isTpt1Trans ? 'GV TPT Đội Hạng I (2026-2027)' : spec.label;
         return red > 0
           ? `${prefix}: T1-12: ${formatNumber(actualOld)}t (${formatNumber(oldBase)}-${formatNumber(red)}) • Từ T13: ${formatNumber(actualNew)}t (${formatNumber(base)}-${formatNumber(red)})`
           : `${prefix}: T1-12: ${formatNumber(oldBase)}t/tuần • Từ T13: ${formatNumber(base)}t/tuần`;
