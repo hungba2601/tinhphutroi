@@ -3248,8 +3248,8 @@
           </div>
         </div>
 
-        <!-- Thẻ Thống Kê Tổng Quan (5 thẻ gọn gàng) -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+        <!-- Thẻ Thống Kê Tổng Quan (6 thẻ gọn gàng: tách riêng Tổng Vượt & Tổng Thiếu) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
 
           <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2.5">
             <div
@@ -3296,13 +3296,24 @@
           </div>
 
           <div
-            class="col-span-2 sm:col-span-1 bg-white p-3 rounded-2xl border border-emerald-200 shadow-sm bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center gap-2.5">
+            class="bg-white p-3 rounded-2xl border border-emerald-200 shadow-sm bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center gap-2.5">
             <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-award"></i>
             </div>
             <div class="min-w-0">
               <p id="stat-card4-label" class="text-[10.5px] font-black uppercase text-emerald-100 truncate">Tổng Vượt Tiết HK1</p>
               <h4 id="stat-card4-val" class="text-base sm:text-xl font-black text-amber-300">0 tiết</h4>
+            </div>
+          </div>
+
+          <div
+            class="bg-white p-3 rounded-2xl border border-rose-300 shadow-sm bg-gradient-to-br from-rose-500 to-red-700 text-white flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="min-w-0">
+              <p id="stat-card5-label" class="text-[10.5px] font-black uppercase text-rose-100 truncate">Tổng Thiếu Tiết HK1</p>
+              <h4 id="stat-card5-val" class="text-base sm:text-xl font-black text-white">0 tiết</h4>
             </div>
           </div>
 
@@ -17306,9 +17317,9 @@ function handleGetAllGdtcData() {
 
       let sumHk1QuotaTotal = 0;
       let sumHk2QuotaTotal = 0;
-      let sumHk1Actual = 0, sumHk1Overtime = 0;
-      let sumHk2Actual = 0, sumHk2Overtime = 0;
-      let sumYearOvertime = 0;
+      let sumHk1Actual = 0, sumHk1PosOvertime = 0, sumHk1Deficit = 0;
+      let sumHk2Actual = 0, sumHk2PosOvertime = 0, sumHk2Deficit = 0;
+      let sumYearPosOvertime = 0, sumYearDeficit = 0;
       let hasAnyBothDeclared = false;
 
       filteredTeachers.forEach(t => {
@@ -17317,20 +17328,23 @@ function handleGetAllGdtcData() {
         if (stats.hasDeclaredHk1) {
           submittedTeachersHk1++;
           sumHk1QuotaTotal += stats.hk1Quota;
+          if (stats.hk1Overtime > 0) sumHk1PosOvertime += stats.hk1Overtime;
+          else if (stats.hk1Overtime < 0) sumHk1Deficit += Math.abs(stats.hk1Overtime);
         }
         if (stats.hasDeclaredHk2) {
           submittedTeachersHk2++;
           sumHk2QuotaTotal += stats.hk2Quota;
+          if (stats.hk2Overtime > 0) sumHk2PosOvertime += stats.hk2Overtime;
+          else if (stats.hk2Overtime < 0) sumHk2Deficit += Math.abs(stats.hk2Overtime);
         }
         if (stats.hasDeclared) submittedTeachersAll++;
 
         sumHk1Actual += stats.hk1Actual;
-        sumHk1Overtime += stats.hk1Overtime;
         sumHk2Actual += stats.hk2Actual;
-        sumHk2Overtime += stats.hk2Overtime;
         if (stats.hasDeclaredBoth) {
           hasAnyBothDeclared = true;
-          sumYearOvertime += stats.yearOvertime;
+          if (stats.yearOvertime > 0) sumYearPosOvertime += stats.yearOvertime;
+          else if (stats.yearOvertime < 0) sumYearDeficit += Math.abs(stats.yearOvertime);
         }
       });
 
@@ -17343,6 +17357,8 @@ function handleGetAllGdtcData() {
       const statCard3Val = document.getElementById('stat-card3-val');
       const statCard4Label = document.getElementById('stat-card4-label');
       const statCard4Val = document.getElementById('stat-card4-val');
+      const statCard5Label = document.getElementById('stat-card5-label');
+      const statCard5Val = document.getElementById('stat-card5-val');
 
       const totalTeachersEl = document.getElementById('stat-total-teachers');
       if (totalTeachersEl) {
@@ -17499,7 +17515,8 @@ function handleGetAllGdtcData() {
         if (tfoot) {
           const sumQuotaAll = isHk1 ? sumHk1QuotaTotal : sumHk2QuotaTotal;
           const sumActualAll = isHk1 ? sumHk1Actual : sumHk2Actual;
-          const sumOvertimeAll = isHk1 ? sumHk1Overtime : sumHk2Overtime;
+          const sumPosAll = isHk1 ? sumHk1PosOvertime : sumHk2PosOvertime;
+          const sumDefAll = isHk1 ? sumHk1Deficit : sumHk2Deficit;
           const sumWeekCellsHtml = sumWeekTotals.map(v => `<td class="py-3 px-1.5 text-center text-xs font-bold text-slate-700 border-x border-emerald-200/60">${formatNumber(v)}</td>`).join('');
           tfoot.innerHTML = `
             <tr class="bg-emerald-50 text-slate-900 font-black border-t-2 border-emerald-300 text-center">
@@ -17509,10 +17526,14 @@ function handleGetAllGdtcData() {
               ${sumWeekCellsHtml}
               <td class="py-3 px-2 text-slate-700">${formatNumber(sumQuotaAll)}</td>
               <td class="py-3 px-2 text-blue-950 font-black">${formatNumber(sumActualAll)}</td>
-              <td class="py-3 px-2 text-sm sm:text-base text-emerald-950 bg-emerald-200/80 font-black whitespace-nowrap">
-                ${(sumOvertimeAll > 0 ? '+' : '') + formatNumber(sumOvertimeAll)} tiết
+              <td class="py-2 px-2 text-xs sm:text-sm bg-emerald-100/80 font-black whitespace-nowrap">
+                <div class="text-emerald-900">Vượt: +${formatNumber(sumPosAll)}t</div>
+                <div class="text-rose-700 font-extrabold mt-0.5">Thiếu: ${sumDefAll > 0 ? '-' + formatNumber(sumDefAll) : '0'}t</div>
               </td>
-              <td class="py-3 px-2 sticky right-0 z-10 bg-emerald-50"></td>
+              <td class="py-3 px-2 bg-emerald-50 text-left text-[11px] font-bold whitespace-nowrap">
+                <div class="text-emerald-800">Tổng vượt: +${formatNumber(sumPosAll)} tiết</div>
+                <div class="text-rose-600 mt-0.5">Tổng thiếu: ${sumDefAll > 0 ? '-' + formatNumber(sumDefAll) : '0'} tiết</div>
+              </td>
             </tr>
           `;
         }
@@ -17526,7 +17547,9 @@ function handleGetAllGdtcData() {
         if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy HK1";
         if (statCard3Val) statCard3Val.textContent = formatNumber(sumHk1Actual) + " tiết";
         if (statCard4Label) statCard4Label.textContent = "Tổng Vượt Tiết HK1";
-        if (statCard4Val) statCard4Val.textContent = (sumHk1Overtime > 0 ? '+' : '') + formatNumber(sumHk1Overtime) + " tiết";
+        if (statCard4Val) statCard4Val.textContent = "+" + formatNumber(sumHk1PosOvertime) + " tiết";
+        if (statCard5Label) statCard5Label.textContent = "Tổng Thiếu Tiết HK1";
+        if (statCard5Val) statCard5Val.textContent = (sumHk1Deficit > 0 ? '-' + formatNumber(sumHk1Deficit) : '0') + " tiết";
         renderWeeklySummaryTable('hk1');
 
       } else if (adminSummarySemester === 'hk2') {
@@ -17537,7 +17560,9 @@ function handleGetAllGdtcData() {
         if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy HK2";
         if (statCard3Val) statCard3Val.textContent = formatNumber(sumHk2Actual) + " tiết";
         if (statCard4Label) statCard4Label.textContent = "Tổng Vượt Tiết HK2";
-        if (statCard4Val) statCard4Val.textContent = (sumHk2Overtime > 0 ? '+' : '') + formatNumber(sumHk2Overtime) + " tiết";
+        if (statCard4Val) statCard4Val.textContent = "+" + formatNumber(sumHk2PosOvertime) + " tiết";
+        if (statCard5Label) statCard5Label.textContent = "Tổng Thiếu Tiết HK2";
+        if (statCard5Val) statCard5Val.textContent = (sumHk2Deficit > 0 ? '-' + formatNumber(sumHk2Deficit) : '0') + " tiết";
         renderWeeklySummaryTable('hk2');
 
       } else {
@@ -17546,10 +17571,12 @@ function handleGetAllGdtcData() {
         if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Cả năm: 35 tuần thực dạy (HK1: 18t, HK2: 17t)` + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (Cả Năm)";
         if (statSubVal) statSubVal.textContent = `${submittedTeachersAll} / ${filteredTeachers.length}`;
-        if (statCard3Label) statCard3Label.textContent = "Vượt Tiết HK1";
-        if (statCard3Val) statCard3Val.textContent = (sumHk1Overtime > 0 ? '+' : '') + formatNumber(sumHk1Overtime) + " tiết";
+        if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy Cả Năm";
+        if (statCard3Val) statCard3Val.textContent = formatNumber(sumHk1Actual + sumHk2Actual) + " tiết";
         if (statCard4Label) statCard4Label.textContent = "Tổng Vượt Cả Năm";
-        if (statCard4Val) statCard4Val.textContent = hasAnyBothDeclared ? ((sumYearOvertime > 0 ? '+' : '') + formatNumber(sumYearOvertime) + " tiết") : "-- (Chưa đủ 2 HK)";
+        if (statCard4Val) statCard4Val.textContent = hasAnyBothDeclared ? ("+" + formatNumber(sumYearPosOvertime) + " tiết") : "-- (Chưa đủ 2 HK)";
+        if (statCard5Label) statCard5Label.textContent = "Tổng Thiếu Cả Năm";
+        if (statCard5Val) statCard5Val.textContent = hasAnyBothDeclared ? ((sumYearDeficit > 0 ? '-' + formatNumber(sumYearDeficit) : '0') + " tiết") : "--";
 
         // Thead Cả Năm
         if (thead) {
@@ -17666,11 +17693,19 @@ function handleGetAllGdtcData() {
                 TỔNG CỘNG TOÀN TRƯỜNG CẢ NĂM (${filteredTeachers.length} GIÁO VIÊN${filterFooterTag})
               </td>
               <td class="py-3 px-2 text-slate-800">${formatNumber(sumHk1Actual)}</td>
-              <td class="py-3 px-2 text-teal-800">${(sumHk1Overtime > 0 ? '+' : '') + formatNumber(sumHk1Overtime)}</td>
+              <td class="py-2 px-2 text-xs whitespace-nowrap">
+                <div class="text-teal-800 font-black">+${formatNumber(sumHk1PosOvertime)}</div>
+                <div class="text-rose-600 font-bold">${sumHk1Deficit > 0 ? '-' + formatNumber(sumHk1Deficit) : '0'}</div>
+              </td>
               <td class="py-3 px-2 text-slate-800">${formatNumber(sumHk2Actual)}</td>
-              <td class="py-3 px-2 text-teal-800">${(sumHk2Overtime > 0 ? '+' : '') + formatNumber(sumHk2Overtime)}</td>
-              <td class="py-3 px-2 text-sm sm:text-base text-emerald-950 bg-emerald-200/80 font-black">
-                ${hasAnyBothDeclared ? ((sumYearOvertime > 0 ? '+' : '') + formatNumber(sumYearOvertime) + ' tiết') : '--'}
+              <td class="py-2 px-2 text-xs whitespace-nowrap">
+                <div class="text-teal-800 font-black">+${formatNumber(sumHk2PosOvertime)}</div>
+                <div class="text-rose-600 font-bold">${sumHk2Deficit > 0 ? '-' + formatNumber(sumHk2Deficit) : '0'}</div>
+              </td>
+              <td class="py-2 px-2 text-xs sm:text-sm bg-emerald-200/80 font-black whitespace-nowrap">
+                ${hasAnyBothDeclared
+                  ? `<div class="text-emerald-950">Vượt: +${formatNumber(sumYearPosOvertime)}t</div><div class="text-rose-700 font-extrabold mt-0.5">Thiếu: ${sumYearDeficit > 0 ? '-' + formatNumber(sumYearDeficit) : '0'}t</div>`
+                  : '--'}
               </td>
               <td class="py-3 px-2"></td>
             </tr>
@@ -17682,11 +17717,11 @@ function handleGetAllGdtcData() {
       const badgeOvertime = document.getElementById('badge-admin-summary-overtime');
       if (badgeOvertime) {
         if (adminSummarySemester === 'hk1') {
-          badgeOvertime.textContent = (sumHk1Overtime > 0 ? '+' : '') + formatNumber(sumHk1Overtime) + ' tiết (HK1)';
+          badgeOvertime.textContent = '+' + formatNumber(sumHk1PosOvertime) + ' tiết (HK1)';
         } else if (adminSummarySemester === 'hk2') {
-          badgeOvertime.textContent = (sumHk2Overtime > 0 ? '+' : '') + formatNumber(sumHk2Overtime) + ' tiết (HK2)';
+          badgeOvertime.textContent = '+' + formatNumber(sumHk2PosOvertime) + ' tiết (HK2)';
         } else {
-          badgeOvertime.textContent = hasAnyBothDeclared ? ((sumYearOvertime > 0 ? '+' : '') + formatNumber(sumYearOvertime) + ' tiết (Cả năm)') : '-- (Cả năm)';
+          badgeOvertime.textContent = hasAnyBothDeclared ? ('+' + formatNumber(sumYearPosOvertime) + ' tiết (Cả năm)') : '-- (Cả năm)';
         }
       }
     }
