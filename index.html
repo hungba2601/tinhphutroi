@@ -3035,7 +3035,7 @@
             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
               <i class="fa-solid fa-magnifying-glass"></i>
             </span>
-            <input type="text" id="admin-search-teachers" oninput="renderAdminTeachersTable()"
+            <input type="text" id="admin-search-teachers" oninput="handleAdminTeachersSearch()"
               placeholder="Tìm kiếm theo Tên giáo viên, Tài khoản, Môn dạy..."
               class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-xs sm:text-sm font-semibold">
           </div>
@@ -23798,9 +23798,22 @@ function handleGetAllGdtcData() {
       renderHoaNhapAdminSummaryTable();
     }
 
+    const _searchDebounceTimers = {};
+    function debounceSearch(key, fn, delay = 200) {
+      if (_searchDebounceTimers[key]) clearTimeout(_searchDebounceTimers[key]);
+      _searchDebounceTimers[key] = setTimeout(() => {
+        delete _searchDebounceTimers[key];
+        fn();
+      }, delay);
+    }
+
+    function handleAdminTeachersSearch() {
+      debounceSearch('p1AdminSearch', renderAdminTeachersTable, 200);
+    }
+
     function handleHoaNhapAdminSearch(val) {
       hoaNhapAdminSearchQuery = (val || "").trim().toLowerCase();
-      renderHoaNhapAdminTeachersTable();
+      debounceSearch('hnAdminSearch', renderHoaNhapAdminTeachersTable, 200);
     }
 
     function handleHoaNhapAdminHkFilterChange(val) {
@@ -23813,7 +23826,7 @@ function handleGetAllGdtcData() {
 
     function handleHoaNhapSummarySearch(val) {
       hoaNhapSummarySearchQuery = (val || "").trim().toLowerCase();
-      renderHoaNhapAdminSummaryTable();
+      debounceSearch('hnSummarySearch', renderHoaNhapAdminSummaryTable, 200);
     }
 
     function handleHoaNhapSummaryStatusFilterChange(val) {
@@ -25074,7 +25087,7 @@ function handleGetAllGdtcData() {
 
     function handleHoaNhapBranchStudentSearch(val) {
       hoaNhapBranchStudentsSearchQuery = (val || "").trim().toLowerCase();
-      renderHoaNhapTeacherBranchStudentsTable();
+      debounceSearch('hnBranchStudentSearch', renderHoaNhapTeacherBranchStudentsTable, 200);
     }
 
     function handleHoaNhapBranchGradeFilter(val) {
@@ -25297,7 +25310,7 @@ function handleGetAllGdtcData() {
 
     function handleHoaNhapTeacherStudentSearch(val) {
       hoaNhapTeacherStudentsSearchQuery = (val || "").trim().toLowerCase();
-      renderHoaNhapTeacherStudentsTable();
+      debounceSearch('hnTeacherStudentSearch', renderHoaNhapTeacherStudentsTable, 200);
     }
 
     function handleHoaNhapTeacherGradeFilter(val) {
@@ -27894,7 +27907,7 @@ function handleGetAllGdtcData() {
     function handleGdtcAdminSearch() {
       const input = document.getElementById('gdtc-admin-search-input');
       gdtcAdminSearchTerm = input ? input.value.trim().toLowerCase() : '';
-      renderGdtcAdminTeachersTable();
+      debounceSearch('gdtcAdminSearch', renderGdtcAdminTeachersTable, 200);
     }
 
     function handleGdtcAdminStatusFilterChange(val) {
