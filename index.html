@@ -1544,8 +1544,8 @@
               </button>
             </div>
 
-            <!-- Chế độ xem: Theo Lớp (Mặc định) hoặc Theo Giáo Viên -->
-            <div class="flex items-center gap-1.5 p-1 bg-indigo-50 border border-indigo-200 rounded-xl w-fit">
+            <!-- Chế độ xem: Theo Lớp (Mặc định), Theo Giáo Viên, hoặc Theo Môn -> Lớp -->
+            <div class="flex flex-wrap items-center gap-1.5 p-1 bg-indigo-50 border border-indigo-200 rounded-xl w-fit">
               <button type="button" onclick="switchHoaNhapSummaryViewMode('by_class')" id="btn-hn-sum-mode-class"
                 class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs">
                 <i class="fa-solid fa-layer-group"></i>
@@ -1555,6 +1555,11 @@
                 class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900">
                 <i class="fa-solid fa-user-tie"></i>
                 <span>Sắp Xếp Theo Giáo Viên</span>
+              </button>
+              <button type="button" onclick="switchHoaNhapSummaryViewMode('by_subject')" id="btn-hn-sum-mode-subject"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900">
+                <i class="fa-solid fa-book-open"></i>
+                <span>Sắp Xếp Theo Môn → Lớp</span>
               </button>
             </div>
 
@@ -24216,17 +24221,13 @@ function handleGetAllGdtcData() {
       hoaNhapSummaryViewMode = mode;
       const btnClass = document.getElementById('btn-hn-sum-mode-class');
       const btnTeacher = document.getElementById('btn-hn-sum-mode-teacher');
+      const btnSubject = document.getElementById('btn-hn-sum-mode-subject');
+      const activeModeCls = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs";
+      const inactiveModeCls = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900";
 
-      if (btnClass) {
-        btnClass.className = mode === 'by_class'
-          ? "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs"
-          : "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900";
-      }
-      if (btnTeacher) {
-        btnTeacher.className = mode === 'by_teacher'
-          ? "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs"
-          : "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900";
-      }
+      if (btnClass) btnClass.className = mode === 'by_class' ? activeModeCls : inactiveModeCls;
+      if (btnTeacher) btnTeacher.className = mode === 'by_teacher' ? activeModeCls : inactiveModeCls;
+      if (btnSubject) btnSubject.className = mode === 'by_subject' ? activeModeCls : inactiveModeCls;
 
       updateHoaNhapSummaryClassButtonLabel();
       renderHoaNhapAdminSummaryTable();
@@ -24336,8 +24337,8 @@ function handleGetAllGdtcData() {
           .map(r => ({ r, rowSem: sem }));
       };
 
-      // Chế độ 1: Xem theo Giáo Viên (sắp xếp theo giáo viên)
-      if (mode === 'by_teacher') {
+      // Chế độ 1 & 3: Xem theo Giáo Viên hoặc theo Môn -> Lớp
+      if (mode === 'by_teacher' || mode === 'by_subject') {
         const rows = [];
         list.forEach(t => {
           const stats = getTeacherHoaNhapStats(t);
@@ -24420,7 +24421,29 @@ function handleGetAllGdtcData() {
           }
         });
 
-        rows.sort((a, b) => (a.teacherName || '').localeCompare(b.teacherName || ''));
+        if (mode === 'by_subject') {
+          rows.sort((a, b) => {
+            const subCmp = (a.monGv || '').localeCompare(b.monGv || '', 'vi');
+            if (subCmp !== 0) return subCmp;
+            const clsCmp = compareSchoolClasses(a.lop || '', b.lop || '');
+            if (clsCmp !== 0) return clsCmp;
+            return (a.teacherName || '').localeCompare(b.teacherName || '', 'vi');
+          });
+          let prevMon = null;
+          rows.forEach(r => {
+            const curMon = (r.monGv || '').trim().toLowerCase();
+            if (prevMon !== null && curMon !== prevMon) r.isClassFirstRow = true;
+            prevMon = curMon;
+          });
+        } else {
+          rows.sort((a, b) => {
+            const tCmp = (a.teacherName || '').localeCompare(b.teacherName || '', 'vi');
+            if (tCmp !== 0) return tCmp;
+            const clsCmp = compareSchoolClasses(a.lop || '', b.lop || '');
+            if (clsCmp !== 0) return clsCmp;
+            return (a.monGv || '').localeCompare(b.monGv || '', 'vi');
+          });
+        }
         return rows;
       }
 
@@ -24633,8 +24656,14 @@ function handleGetAllGdtcData() {
           <tr class="bg-indigo-50/70 border-b border-slate-200 text-slate-800 font-bold text-center">
             <th class="py-3 px-2 w-10 text-center border-r border-slate-200">STT</th>
             <th class="py-3 px-3 text-left min-w-[160px] border-r border-slate-200">Tên Giáo Viên</th>
-            <th class="py-3 px-3 text-center w-24 border-r border-slate-200">Môn Dạy</th>
-            <th class="py-3 px-3 text-center w-20 border-r border-slate-200">Lớp Dạy</th>
+            <th class="py-3 px-3 text-center w-24 border-r border-slate-200 cursor-pointer select-none hover:bg-indigo-100/70 transition ${hoaNhapSummaryViewMode === 'by_subject' ? 'bg-indigo-100/80 text-indigo-950 font-black' : ''}"
+              onclick="switchHoaNhapSummaryViewMode('by_subject')" title="Nhấp để sắp xếp theo Môn dạy → Lớp dạy">
+              Môn Dạy <i class="fa-solid ${hoaNhapSummaryViewMode === 'by_subject' ? 'fa-arrow-down-a-z text-indigo-700' : 'fa-sort text-slate-400'} text-[10px] ml-0.5"></i>
+            </th>
+            <th class="py-3 px-3 text-center w-20 border-r border-slate-200 cursor-pointer select-none hover:bg-indigo-100/70 transition ${hoaNhapSummaryViewMode === 'by_class' ? 'bg-indigo-100/80 text-indigo-950 font-black' : ''}"
+              onclick="switchHoaNhapSummaryViewMode('by_class')" title="Nhấp để sắp xếp theo Lớp dạy (6A1 → 9A14)">
+              Lớp Dạy <i class="fa-solid ${hoaNhapSummaryViewMode === 'by_class' ? 'fa-arrow-down-1-9 text-indigo-700' : 'fa-sort text-slate-400'} text-[10px] ml-0.5"></i>
+            </th>
             <th class="py-3 px-3 text-left min-w-[170px] border-r border-slate-200">Họ và tên học sinh</th>
             <th class="py-3 px-3 text-center w-32 border-r border-slate-200">Ngày sinh</th>
             <th class="py-3 px-3 text-left min-w-[160px] border-r border-slate-200">Dạng Khuyết Tật</th>
