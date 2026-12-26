@@ -23492,7 +23492,10 @@ function handleGetAllGdtcData() {
         hoaNhapDataStore.subjects = currentHnSubjects;
         hoaNhapDataStore.monGv = currentHnSubjects.join(", ");
         hoaNhapDataStore._isSaved = true;
-        if (hoaNhapCurrentSem === 'hk2') {
+        if (hoaNhapActiveSem === 'all') {
+          hoaNhapDataStore._savedHk1 = true;
+          hoaNhapDataStore._savedHk2 = true;
+        } else if (hoaNhapActiveSem === 'hk2') {
           hoaNhapDataStore._savedHk2 = true;
         } else {
           hoaNhapDataStore._savedHk1 = true;
