@@ -9802,16 +9802,27 @@ function handleGetAllGdtcData() {
     // Lấy tên trường đang chọn / đang đăng nhập
     function getCurrentSchoolName() {
       try {
-        const currentSchoolUrl = typeof getActiveBackendUrl === 'function' ? getActiveBackendUrl() : '';
+        const currentSchoolUrl = (typeof getActiveBackendUrl === 'function' ? getActiveBackendUrl() : '').trim();
         const currentTk = (currentUser && currentUser.taiKhoan) ? currentUser.taiKhoan.toLowerCase() : '';
 
-        // 1. Kiểm tra từ hubSchoolsList theo tài khoản hoặc backend URL hiện tại
+        // 1. Ưu tiên khớp chính xác theo backend URL đang chọn từ hubSchoolsList (tránh trùng tài khoản admin giữa Trụ sở chính & Phân hiệu)
         if (Array.isArray(hubSchoolsList) && hubSchoolsList.length > 0) {
-          const found = hubSchoolsList.find(s => (s.url && s.url === currentSchoolUrl) || (currentTk && isUsernameEqual(s.taiKhoan, currentTk)));
+          let found = currentSchoolUrl
+            ? hubSchoolsList.find(s => s.url && String(s.url).trim() === currentSchoolUrl)
+            : null;
+          if (!found && currentTk && !(typeof isHighestAdmin === 'function' && isHighestAdmin(currentUser))) {
+            found = hubSchoolsList.find(s => isUsernameEqual(s.taiKhoan, currentTk));
+          }
           if (found && found.tenTruong && found.tenTruong.trim()) return found.tenTruong.trim();
         }
 
-        // 2. Nếu là tài khoản Admin/BGH trường, tên trường chính là currentUser.tenGv (VD: THCS BÌNH LỢI TRUNG)
+        // 2. Nếu là Admin cao nhất đang chuyển đơn vị, ưu tiên SELECTED_SCHOOL_NAME_KEY
+        if (typeof isHighestAdmin === 'function' && isHighestAdmin(currentUser)) {
+          const storedAdminUnit = localStorage.getItem(SELECTED_SCHOOL_NAME_KEY);
+          if (storedAdminUnit && storedAdminUnit.trim()) return storedAdminUnit.trim();
+        }
+
+        // 3. Nếu là tài khoản Admin/BGH trường, tên trường chính là currentUser.tenGv (VD: THCS BÌNH LỢI TRUNG)
         if (currentUser && currentUser.tenGv && (currentUser.quyen === 'admin' || currentUser.isLoggedInAsAdmin || isRoleBgh(currentUser.quyen))) {
           const tName = currentUser.tenGv.trim();
           if (tName && !tName.toLowerCase().includes('ban giám hiệu (admin)') && !tName.toLowerCase().startsWith('admin')) {
@@ -9819,17 +9830,17 @@ function handleGetAllGdtcData() {
           }
         }
 
-        // 3. Kiểm tra localStorage theo tài khoản
+        // 4. Kiểm tra localStorage theo tài khoản
         if (currentTk) {
           const uName = localStorage.getItem('school_name_' + currentTk);
           if (uName && uName.trim()) return uName.trim();
         }
 
-        // 4. Kiểm tra SELECTED_SCHOOL_NAME_KEY
+        // 5. Kiểm tra SELECTED_SCHOOL_NAME_KEY
         const stored = localStorage.getItem(SELECTED_SCHOOL_NAME_KEY);
         if (stored && stored.trim()) return stored.trim();
 
-        // 5. Kiểm tra select dropdown ở màn hình đăng nhập
+        // 6. Kiểm tra select dropdown ở màn hình đăng nhập
         const select = document.getElementById('login-school-select');
         if (select && select.selectedOptions && select.selectedOptions[0]) {
           const val = select.selectedOptions[0].getAttribute('data-name') || select.selectedOptions[0].textContent.trim();
@@ -9842,12 +9853,17 @@ function handleGetAllGdtcData() {
     // Lấy tên phường / cơ quan cấp trên
     function getCurrentSchoolWard() {
       try {
-        const currentSchoolUrl = typeof getActiveBackendUrl === 'function' ? getActiveBackendUrl() : '';
+        const currentSchoolUrl = (typeof getActiveBackendUrl === 'function' ? getActiveBackendUrl() : '').trim();
         const currentTk = (currentUser && currentUser.taiKhoan) ? currentUser.taiKhoan.toLowerCase() : '';
 
-        // 1. Kiểm tra từ hubSchoolsList
+        // 1. Ưu tiên khớp chính xác theo backend URL đang chọn từ hubSchoolsList
         if (Array.isArray(hubSchoolsList) && hubSchoolsList.length > 0) {
-          const found = hubSchoolsList.find(s => (s.url && s.url === currentSchoolUrl) || (currentTk && isUsernameEqual(s.taiKhoan, currentTk)));
+          let found = currentSchoolUrl
+            ? hubSchoolsList.find(s => s.url && String(s.url).trim() === currentSchoolUrl)
+            : null;
+          if (!found && currentTk && !(typeof isHighestAdmin === 'function' && isHighestAdmin(currentUser))) {
+            found = hubSchoolsList.find(s => isUsernameEqual(s.taiKhoan, currentTk));
+          }
           if (found && found.tenPhuong && found.tenPhuong.trim()) return found.tenPhuong.trim();
         }
 
@@ -10930,8 +10946,8 @@ function handleGetAllGdtcData() {
 
     function getCurrentHubSchool() {
       if (!Array.isArray(hubSchoolsList) || hubSchoolsList.length === 0) return null;
-      const currentSchoolUrl = typeof getActiveBackendUrl === 'function' ? getActiveBackendUrl() : '';
-      let school = currentSchoolUrl ? hubSchoolsList.find(s => s.url === currentSchoolUrl) : null;
+      const currentSchoolUrl = (typeof getActiveBackendUrl === 'function' ? getActiveBackendUrl() : '').trim();
+      let school = currentSchoolUrl ? hubSchoolsList.find(s => s.url && String(s.url).trim() === currentSchoolUrl) : null;
       if (!school && currentUser && currentUser.taiKhoan) {
         school = hubSchoolsList.find(s => isUsernameEqual(s.taiKhoan, currentUser.taiKhoan));
       }
