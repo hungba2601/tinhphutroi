@@ -23492,6 +23492,11 @@ function handleGetAllGdtcData() {
         hoaNhapDataStore.subjects = currentHnSubjects;
         hoaNhapDataStore.monGv = currentHnSubjects.join(", ");
         hoaNhapDataStore._isSaved = true;
+        if (hoaNhapCurrentSem === 'hk2') {
+          hoaNhapDataStore._savedHk2 = true;
+        } else {
+          hoaNhapDataStore._savedHk1 = true;
+        }
         const isResubmitFromReject = isStoreRejected(hoaNhapDataStore);
         const sendStore = JSON.parse(JSON.stringify(hoaNhapDataStore));
         if (isResubmitFromReject) {
@@ -24157,6 +24162,18 @@ function handleGetAllGdtcData() {
       const rejectionInfo = getStoreRejectionInfo(store);
       const isRejected = !!rejectionInfo;
 
+      // Nếu GV đã bấm Lưu & nộp phiếu (không bị từ chối) dù các lớp dạy không có HS hòa nhập (0 tiết),
+      // vẫn ghi nhận đã hoàn thành kê khai cho học kỳ tương ứng để không bị liệt kê nhầm vào "Chưa kê khai"
+      if (!isRejected && hasActualData) {
+        if (store._savedHk1 === true || (store._isSaved === true && !hasHk2Declared && store._savedHk2 !== true)) {
+          hasHk1Declared = true;
+        }
+        if (store._savedHk2 === true) {
+          hasHk2Declared = true;
+        }
+      }
+      const finalHasBothDeclared = !!(hasHk1Declared && hasHk2Declared);
+
       // Giáo viên được tính là ĐÃ KÊ KHAI Phân hệ 2 khi và chỉ khi:
       // Có dữ liệu hợp lệ trên sheet dulieu_hoanhap VÀ (có dòng kê khai tiết > 0 HOẶC có cờ đã lưu _isSaved) và KHÔNG bị từ chối
       const isDeclared = !isRejected && hasActualData && (hasHk1Declared || hasHk2Declared || hk1Total > 0 || hk2Total > 0 || store._isSaved === true);
@@ -24166,10 +24183,10 @@ function handleGetAllGdtcData() {
         hnClassesList,
         hk1Total: isRejected ? 0 : hk1Total,
         hk2Total: isRejected ? 0 : hk2Total,
-        yearTotal: isRejected ? 0 : yearTotal,
+        yearTotal: isRejected ? 0 : (finalHasBothDeclared ? (hk1Total + hk2Total) : 0),
         hasHk1Declared: isRejected ? false : hasHk1Declared,
         hasHk2Declared: isRejected ? false : hasHk2Declared,
-        hasBothDeclared: isRejected ? false : hasBothDeclared,
+        hasBothDeclared: isRejected ? false : finalHasBothDeclared,
         isDeclared,
         isRejected,
         rejectionInfo,
