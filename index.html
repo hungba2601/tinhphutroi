@@ -24302,6 +24302,8 @@ function handleGetAllGdtcData() {
         return;
       }
 
+      const canDeleteHoaNhap = !!(currentUser && (isHighestAdmin(currentUser) || isSuperAdmin(currentUser.quyen)));
+
       list.forEach((t, idx) => {
         const stats = getTeacherHoaNhapStats(t);
         const tr = document.createElement('tr');
@@ -24389,15 +24391,78 @@ function handleGetAllGdtcData() {
             ${statusHtml}
           </td>
           <td class="py-3 px-3 text-center">
-            <button type="button" onclick="openAdminViewTeacherHoaNhapModal('${safeTk}')"
-              class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold rounded-lg text-xs transition border border-indigo-200 active:scale-95 flex items-center justify-center gap-1 mx-auto">
-              <i class="fa-solid fa-eye text-xs"></i>
-              <span>Xem Sổ</span>
-            </button>
+            <div class="flex items-center justify-center gap-1.5">
+              <button type="button" onclick="openAdminViewTeacherHoaNhapModal('${safeTk}')"
+                class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold rounded-lg text-xs transition border border-indigo-200 active:scale-95 flex items-center justify-center gap-1">
+                <i class="fa-solid fa-eye text-xs"></i>
+                <span>Xem Sổ</span>
+              </button>
+              ${canDeleteHoaNhap && (stats.isDeclared || stats.isRejected || (t.dataHoaNhapJson && String(t.dataHoaNhapJson).trim() !== '' && String(t.dataHoaNhapJson).trim() !== '{}')) ? `
+              <button type="button" onclick="deleteTeacherHoaNhapDeclaration('${safeTk}', this)" title="Xóa dữ liệu kê khai hòa nhập của giáo viên này"
+                class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold rounded-lg text-xs transition border border-rose-200 active:scale-95 flex items-center justify-center gap-1">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+                <span>Xóa</span>
+              </button>` : ''}
+            </div>
           </td>
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    async function deleteTeacherHoaNhapDeclaration(taiKhoan, btnEl = null) {
+      if (!currentUser || (!isHighestAdmin(currentUser) && !isSuperAdmin(currentUser.quyen))) {
+        showToast("Chỉ tài khoản Admin mới có quyền xóa dữ liệu kê khai hòa nhập của giáo viên!", "warning");
+        return;
+      }
+      const teacher = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, taiKhoan));
+      if (!teacher) {
+        showToast("Không tìm thấy thông tin giáo viên!", "error");
+        return;
+      }
+      const ok = confirm(`Bạn có chắc chắn muốn XÓA toàn bộ dữ liệu kê khai dạy hòa nhập (HK1, HK2) của giáo viên "${teacher.tenGv || taiKhoan}" không?\n\nLưu ý: Hành động này sẽ đưa trạng thái Phân hệ 2 của giáo viên về "Chưa kê khai" và không thể hoàn tác!`);
+      if (!ok) return;
+
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.classList.add('opacity-60', 'cursor-not-allowed');
+        btnEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Đang xóa...</span>`;
+      }
+
+      try {
+        const res = await fetch(getActiveBackendUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveHoaNhapData",
+            taiKhoan: teacher.taiKhoan,
+            dataJson: "",
+            isAdmin: true
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.success) {
+          throw new Error((data && data.message) ? data.message : "Không thể xóa dữ liệu trên Google Sheet!");
+        }
+
+        teacher._hnStore = null;
+        teacher.dataHoaNhapJson = "";
+        localStorage.removeItem(`offline_hoanhap_data_${teacher.taiKhoan}`);
+        localStorage.removeItem(`offline_hoanhap_data_${normalizeUsername(teacher.taiKhoan)}`);
+
+        renderHoaNhapAdminTeachersTable();
+        renderHoaNhapAdminSummaryTable();
+        showToast(`Đã xóa dữ liệu kê khai hòa nhập của GV ${teacher.tenGv || taiKhoan}!`, "success");
+      } catch (err) {
+        console.error("Lỗi deleteTeacherHoaNhapDeclaration:", err);
+        showToast("Lỗi khi xóa kê khai hòa nhập: " + (err.message || "Lỗi kết nối"), "error");
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.classList.remove('opacity-60', 'cursor-not-allowed');
+          btnEl.innerHTML = origHtml;
+        }
+      }
     }
 
     // Chế độ sắp xếp Tab 2: 'by_class' (Mặc định: theo danh sách lớp của trường) hoặc 'by_teacher'
@@ -26870,6 +26935,8 @@ function handleGetAllGdtcData() {
       let hasAnyBothDeclared = false;
       let totalHnClassesCount = 0;
       let declaredCount = 0;
+
+      const canDeleteHoaNhap = !!(currentUser && (isHighestAdmin(currentUser) || isSuperAdmin(currentUser.quyen)));
 
       list.forEach((t, idx) => {
         const stats = getTeacherHoaNhapStats(t);
