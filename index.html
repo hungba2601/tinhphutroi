@@ -2124,10 +2124,13 @@
               <option value="">Toàn trường</option>
               <option value="hk1_done">HK1: Đã kê khai</option>
               <option value="hk1_none">HK1: Chưa kê khai</option>
+              <option value="hk1_missing">HK1: Kê khai thiếu</option>
               <option value="hk2_done">HK2: Đã kê khai</option>
               <option value="hk2_none">HK2: Chưa kê khai</option>
+              <option value="hk2_missing">HK2: Kê khai thiếu</option>
               <option value="both_done">Đã kê khai cả 2 HK</option>
               <option value="both_none">Chưa kê khai cả 2 HK</option>
+              <option value="both_missing">Kê khai thiếu cả 2 HK</option>
             </select>
           </div>
 
@@ -3099,10 +3102,13 @@
               <option value="">Toàn trường</option>
               <option value="hk1_done">HK1: Đã kê khai</option>
               <option value="hk1_none">HK1: Chưa kê khai</option>
+              <option value="hk1_missing">HK1: Kê khai thiếu</option>
               <option value="hk2_done">HK2: Đã kê khai</option>
               <option value="hk2_none">HK2: Chưa kê khai</option>
+              <option value="hk2_missing">HK2: Kê khai thiếu</option>
               <option value="both_done">Đã kê khai cả 2 HK</option>
               <option value="both_none">Chưa kê khai cả 2 HK</option>
+              <option value="both_missing">Kê khai thiếu cả 2 HK</option>
             </select>
 
             <!-- Lọc bộ môn -->
@@ -13499,6 +13505,23 @@ function handleGetAllGdtcData() {
       return stats;
     }
 
+    function matchesP1AdminStatusFilter(teacher, filterStatus) {
+      if (!filterStatus) return true;
+      const stats = calculateAdminTeacherOvertimeTotals(teacher.dataJson);
+      if (filterStatus === "hk1_done") return stats.hasDeclaredHk1;
+      if (filterStatus === "hk1_none") return !stats.hasDeclaredHk1;
+      if (filterStatus === "hk1_missing") return checkTeacherMissingWeeks(teacher.dataJson, 'hk1').isMissing;
+      if (filterStatus === "hk2_done") return stats.hasDeclaredHk2;
+      if (filterStatus === "hk2_none") return !stats.hasDeclaredHk2;
+      if (filterStatus === "hk2_missing") return checkTeacherMissingWeeks(teacher.dataJson, 'hk2').isMissing;
+      if (filterStatus === "both_done") return stats.hasDeclaredHk1 && stats.hasDeclaredHk2;
+      if (filterStatus === "both_none") return !stats.hasDeclaredHk1 && !stats.hasDeclaredHk2;
+      if (filterStatus === "both_missing") {
+        return checkTeacherMissingWeeks(teacher.dataJson, 'hk1').isMissing && checkTeacherMissingWeeks(teacher.dataJson, 'hk2').isMissing;
+      }
+      return true;
+    }
+
     function renderAdminTeachersTable() {
       const tbody = document.getElementById('admin-teachers-tbody');
 
@@ -13560,13 +13583,7 @@ function handleGetAllGdtcData() {
         const matchText = nameMatch || tkMatch || dobMatch || subMatch || statusMatch;
         const matchSubject = !filterSubject || stats.subject === filterSubject;
 
-        let matchStatus = true;
-        if (filterStatus === "hk1_done") matchStatus = stats.hasDeclaredHk1;
-        else if (filterStatus === "hk1_none") matchStatus = !stats.hasDeclaredHk1;
-        else if (filterStatus === "hk2_done") matchStatus = stats.hasDeclaredHk2;
-        else if (filterStatus === "hk2_none") matchStatus = !stats.hasDeclaredHk2;
-        else if (filterStatus === "both_done") matchStatus = stats.hasDeclaredHk1 && stats.hasDeclaredHk2;
-        else if (filterStatus === "both_none") matchStatus = !stats.hasDeclaredHk1 && !stats.hasDeclaredHk2;
+        const matchStatus = matchesP1AdminStatusFilter(t, filterStatus);
 
         return matchText && matchSubject && matchStatus;
       });
@@ -13587,19 +13604,25 @@ function handleGetAllGdtcData() {
       if (btnPdfLabel) {
         if (filterStatus === 'hk1_none') btnPdfLabel.textContent = "Xuất PDF (HK1: Chưa khai)";
         else if (filterStatus === 'hk1_done') btnPdfLabel.textContent = "Xuất PDF (HK1: Đã khai)";
+        else if (filterStatus === 'hk1_missing') btnPdfLabel.textContent = "Xuất PDF (HK1: Kê khai thiếu)";
         else if (filterStatus === 'hk2_none') btnPdfLabel.textContent = "Xuất PDF (HK2: Chưa khai)";
         else if (filterStatus === 'hk2_done') btnPdfLabel.textContent = "Xuất PDF (HK2: Đã khai)";
+        else if (filterStatus === 'hk2_missing') btnPdfLabel.textContent = "Xuất PDF (HK2: Kê khai thiếu)";
         else if (filterStatus === 'both_done') btnPdfLabel.textContent = "Xuất PDF (Xong cả năm)";
         else if (filterStatus === 'both_none') btnPdfLabel.textContent = "Xuất PDF (Chưa khai cả năm)";
+        else if (filterStatus === 'both_missing') btnPdfLabel.textContent = "Xuất PDF (Thiếu cả 2 HK)";
         else btnPdfLabel.textContent = "Xuất PDF Thống Kê";
       }
       if (btnExcelLabel) {
         if (filterStatus === 'hk1_none') btnExcelLabel.textContent = "Xuất Excel (HK1: Chưa khai)";
         else if (filterStatus === 'hk1_done') btnExcelLabel.textContent = "Xuất Excel (HK1: Đã khai)";
+        else if (filterStatus === 'hk1_missing') btnExcelLabel.textContent = "Xuất Excel (HK1: Kê khai thiếu)";
         else if (filterStatus === 'hk2_none') btnExcelLabel.textContent = "Xuất Excel (HK2: Chưa khai)";
         else if (filterStatus === 'hk2_done') btnExcelLabel.textContent = "Xuất Excel (HK2: Đã khai)";
+        else if (filterStatus === 'hk2_missing') btnExcelLabel.textContent = "Xuất Excel (HK2: Kê khai thiếu)";
         else if (filterStatus === 'both_done') btnExcelLabel.textContent = "Xuất Excel (Xong cả năm)";
         else if (filterStatus === 'both_none') btnExcelLabel.textContent = "Xuất Excel (Chưa khai cả năm)";
+        else if (filterStatus === 'both_missing') btnExcelLabel.textContent = "Xuất Excel (Thiếu cả 2 HK)";
         else btnExcelLabel.textContent = "Xuất Excel Thống Kê";
       }
 
@@ -15352,13 +15375,7 @@ function handleGetAllGdtcData() {
 
           const matchText = !search || name.includes(search) || displayTk.includes(search) || rawTk.includes(search) || sub.includes(search) || dob.includes(search);
           const matchSubject = !filterSubject || stats.subject === filterSubject;
-          let matchStatus = true;
-          if (filterStatus === "hk1_done") matchStatus = stats.hasDeclaredHk1;
-          else if (filterStatus === "hk1_none") matchStatus = !stats.hasDeclaredHk1;
-          else if (filterStatus === "hk2_done") matchStatus = stats.hasDeclaredHk2;
-          else if (filterStatus === "hk2_none") matchStatus = !stats.hasDeclaredHk2;
-          else if (filterStatus === "both_done") matchStatus = stats.hasDeclaredHk1 && stats.hasDeclaredHk2;
-          else if (filterStatus === "both_none") matchStatus = !stats.hasDeclaredHk1 && !stats.hasDeclaredHk2;
+          const matchStatus = matchesP1AdminStatusFilter(t, filterStatus);
 
           return matchText && matchSubject && matchStatus;
         });
@@ -15370,10 +15387,13 @@ function handleGetAllGdtcData() {
           const statusLabels = {
             hk1_done: "HK1: Đã kê khai",
             hk1_none: "HK1: Chưa kê khai",
+            hk1_missing: "HK1: Kê khai thiếu",
             hk2_done: "HK2: Đã kê khai",
             hk2_none: "HK2: Chưa kê khai",
+            hk2_missing: "HK2: Kê khai thiếu",
             both_done: "Đã kê khai cả 2 HK",
-            both_none: "Chưa kê khai cả 2 HK"
+            both_none: "Chưa kê khai cả 2 HK",
+            both_missing: "Kê khai thiếu cả 2 HK"
           };
           conditions.push(`Trạng thái: ${statusLabels[filterStatus] || filterStatus}`);
         }
@@ -15746,13 +15766,7 @@ function handleGetAllGdtcData() {
         const matchText = nameMatch || tkMatch || dobMatch || subMatch || statusMatch;
         const matchSubject = !filterSubject || stats.subject === filterSubject;
 
-        let matchStatus = true;
-        if (filterStatus === "hk1_done") matchStatus = stats.hasDeclaredHk1;
-        else if (filterStatus === "hk1_none") matchStatus = !stats.hasDeclaredHk1;
-        else if (filterStatus === "hk2_done") matchStatus = stats.hasDeclaredHk2;
-        else if (filterStatus === "hk2_none") matchStatus = !stats.hasDeclaredHk2;
-        else if (filterStatus === "both_done") matchStatus = stats.hasDeclaredHk1 && stats.hasDeclaredHk2;
-        else if (filterStatus === "both_none") matchStatus = !stats.hasDeclaredHk1 && !stats.hasDeclaredHk2;
+        const matchStatus = matchesP1AdminStatusFilter(t, filterStatus);
 
         return matchText && matchSubject && matchStatus;
       });
@@ -15766,10 +15780,13 @@ function handleGetAllGdtcData() {
           const statusLabels = {
             hk1_done: "HK1: Đã kê khai",
             hk1_none: "HK1: Chưa kê khai",
+            hk1_missing: "HK1: Kê khai thiếu",
             hk2_done: "HK2: Đã kê khai",
             hk2_none: "HK2: Chưa kê khai",
+            hk2_missing: "HK2: Kê khai thiếu",
             both_done: "Đã kê khai cả 2 HK",
-            both_none: "Chưa kê khai cả 2 HK"
+            both_none: "Chưa kê khai cả 2 HK",
+            both_missing: "Kê khai thiếu cả 2 HK"
           };
           conditions.push(`Trạng thái: ${statusLabels[filterStatus] || filterStatus}`);
         }
