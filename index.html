@@ -1529,26 +1529,27 @@
 
         <!-- Bộ lọc & Thống kê toàn trường -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <!-- Bộ chọn kỳ -->
-            <div class="order-1 flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 shrink-0">
-              <button type="button" onclick="switchHoaNhapAdminSem('hk1')" id="btn-hn-admin-sem-hk1"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow-sm">
-                <span>Học Kỳ 1 (18 tuần)</span>
-              </button>
-              <button type="button" onclick="switchHoaNhapAdminSem('hk2')" id="btn-hn-admin-sem-hk2"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
-                <span>Học Kỳ 2 (17 tuần)</span>
-              </button>
-              <button type="button" onclick="switchHoaNhapAdminSem('all')" id="btn-hn-admin-sem-all"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
-                <span>Cả Năm (Tổng hợp)</span>
-              </button>
-            </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <!-- Nhóm trái/giữa: Bộ chọn kỳ + Chế độ sắp xếp -->
+            <div class="flex flex-wrap items-center gap-3">
+              <!-- Bộ chọn kỳ -->
+              <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 shrink-0">
+                <button type="button" onclick="switchHoaNhapAdminSem('hk1')" id="btn-hn-admin-sem-hk1"
+                  class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow-sm">
+                  <span>Học Kỳ 1 (18 tuần)</span>
+                </button>
+                <button type="button" onclick="switchHoaNhapAdminSem('hk2')" id="btn-hn-admin-sem-hk2"
+                  class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
+                  <span>Học Kỳ 2 (17 tuần)</span>
+                </button>
+                <button type="button" onclick="switchHoaNhapAdminSem('all')" id="btn-hn-admin-sem-all"
+                  class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
+                  <span>Cả Năm (Tổng hợp)</span>
+                </button>
+              </div>
 
-            <!-- Chế độ xem: Theo Lớp (Mặc định), Theo Giáo Viên, hoặc Theo Môn -> Lớp (Căn giữa) -->
-            <div class="order-3 2xl:order-2 w-full 2xl:w-auto flex justify-center shrink-0">
-              <div class="flex flex-wrap sm:flex-nowrap items-center justify-center gap-1 p-1 bg-indigo-50 border border-indigo-200 rounded-xl">
+              <!-- Chế độ xem: Theo Lớp (Mặc định), Theo Giáo Viên, hoặc Theo Môn -> Lớp -->
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-indigo-50 border border-indigo-200 rounded-xl shrink-0">
                 <button type="button" onclick="switchHoaNhapSummaryViewMode('by_class')" id="btn-hn-sum-mode-class"
                   class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-xs">
                   <i class="fa-solid fa-layer-group"></i>
@@ -1567,8 +1568,8 @@
               </div>
             </div>
 
-            <!-- Nút Duyệt tất cả, Bỏ duyệt tất cả, Xuất PDF & Excel toàn trường -->
-            <div class="order-2 2xl:order-3 flex items-center gap-1.5 flex-nowrap shrink-0 ml-auto 2xl:ml-0">
+            <!-- Nhóm phải: Nút Duyệt tất cả, Bỏ duyệt tất cả, Xuất PDF & Excel toàn trường -->
+            <div class="flex items-center gap-1.5 flex-nowrap shrink-0 ml-auto">
               <button type="button" id="btn-p2-approve-all" onclick="approveAllVisibleTeachers('p2')"
                 class="px-2.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1 whitespace-nowrap shadow-xs active:scale-95">
                 <i class="fa-solid fa-check-double"></i>
