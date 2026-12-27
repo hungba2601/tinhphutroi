@@ -1529,56 +1529,56 @@
 
         <!-- Bộ lọc & Thống kê toàn trường -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
             <!-- Bộ chọn kỳ -->
-            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit border border-slate-200">
+            <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 shrink-0">
               <button type="button" onclick="switchHoaNhapAdminSem('hk1')" id="btn-hn-admin-sem-hk1"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm">
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow-sm">
                 <span>Học Kỳ 1 (18 tuần)</span>
               </button>
               <button type="button" onclick="switchHoaNhapAdminSem('hk2')" id="btn-hn-admin-sem-hk2"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
                 <span>Học Kỳ 2 (17 tuần)</span>
               </button>
               <button type="button" onclick="switchHoaNhapAdminSem('all')" id="btn-hn-admin-sem-all"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
                 <span>Cả Năm (Tổng hợp)</span>
               </button>
             </div>
 
             <!-- Chế độ xem: Theo Lớp (Mặc định), Theo Giáo Viên, hoặc Theo Môn -> Lớp -->
-            <div class="flex flex-wrap items-center gap-1.5 p-1 bg-indigo-50 border border-indigo-200 rounded-xl w-fit">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-indigo-50 border border-indigo-200 rounded-xl shrink-0">
               <button type="button" onclick="switchHoaNhapSummaryViewMode('by_class')" id="btn-hn-sum-mode-class"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-xs">
                 <i class="fa-solid fa-layer-group"></i>
                 <span id="btn-hn-sum-mode-class-text">Sắp Xếp Theo Lớp</span>
               </button>
               <button type="button" onclick="switchHoaNhapSummaryViewMode('by_teacher')" id="btn-hn-sum-mode-teacher"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-indigo-900">
                 <i class="fa-solid fa-user-tie"></i>
                 <span>Sắp Xếp Theo Giáo Viên</span>
               </button>
               <button type="button" onclick="switchHoaNhapSummaryViewMode('by_subject')" id="btn-hn-sum-mode-subject"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-indigo-900">
                 <i class="fa-solid fa-book-open"></i>
                 <span>Sắp Xếp Theo Môn → Lớp</span>
               </button>
             </div>
 
             <!-- Nút Duyệt tất cả, Xuất PDF & Excel toàn trường -->
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-nowrap shrink-0 ml-auto">
               <button type="button" id="btn-p2-approve-all" onclick="approveAllVisibleTeachers('p2')"
-                class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95">
+                class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap shadow-xs active:scale-95">
                 <i class="fa-solid fa-check-double"></i>
                 <span>Duyệt tất cả</span>
               </button>
               <button type="button" onclick="exportHoaNhapAdminPdf()"
-                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95">
+                class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap shadow-xs active:scale-95">
                 <i class="fa-solid fa-file-pdf"></i>
                 <span>Xuất PDF Báo Cáo</span>
               </button>
               <button type="button" onclick="exportHoaNhapAdminExcel()"
-                class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95">
+                class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap shadow-xs active:scale-95">
                 <i class="fa-solid fa-file-excel"></i>
                 <span>Xuất Excel Báo Cáo</span>
               </button>
