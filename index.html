@@ -3280,6 +3280,7 @@
                   <option value="all">Tất cả</option>
                   <option value="overtime">Vượt định mức (0)</option>
                   <option value="no_overtime">Không vượt định mức</option>
+                  <option value="missing">Kê khai thiếu (0)</option>
                 </select>
                 <span
                   class="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-500 pointer-events-none text-xs">
@@ -17482,6 +17483,7 @@ function handleGetAllGdtcData() {
           const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
           if (adminSummaryOvertimeFilter === 'overtime') return ov > 0;
           if (adminSummaryOvertimeFilter === 'no_overtime') return ov <= 0;
+          if (adminSummaryOvertimeFilter === 'missing') return isTeacherMissingInSemester(t, adminSummarySemester);
           return true;
         });
         targets = filteredTeachers.filter(t => {
@@ -17642,16 +17644,25 @@ function handleGetAllGdtcData() {
       return stats.hasDeclaredBoth ? (stats.yearOvertime || 0) : 0;
     }
 
+    function isTeacherMissingInSemester(teacher, semester) {
+      if (!teacher || isTeacherRejectedInP1(teacher) || isTeacherMaternityLeave(teacher, 'p1')) return false;
+      if (semester === 'hk1') return checkTeacherMissingWeeks(teacher.dataJson, 'hk1').isMissing;
+      if (semester === 'hk2') return checkTeacherMissingWeeks(teacher.dataJson, 'hk2').isMissing;
+      return checkTeacherMissingWeeks(teacher.dataJson, 'hk1').isMissing || checkTeacherMissingWeeks(teacher.dataJson, 'hk2').isMissing;
+    }
+
     function updateAdminSummaryFilterButtons() {
       const activeList = getSummaryTeachersList();
       let countAll = activeList.length;
       let countOver = 0;
       let countNoOver = 0;
+      let countMissing = 0;
 
       activeList.forEach(t => {
         const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
         if (ov > 0) countOver++;
         else countNoOver++;
+        if (isTeacherMissingInSemester(t, adminSummarySemester)) countMissing++;
       });
 
       // Cập nhật list chọn trạng thái dạng select dropdown
@@ -17661,9 +17672,11 @@ function handleGetAllGdtcData() {
         const optAll = selectFilter.querySelector('option[value="all"]');
         const optOver = selectFilter.querySelector('option[value="overtime"]');
         const optNoOver = selectFilter.querySelector('option[value="no_overtime"]');
+        const optMissing = selectFilter.querySelector('option[value="missing"]');
         if (optAll) optAll.textContent = `Tất cả`;
         if (optOver) optOver.textContent = `Vượt định mức (${countOver})`;
         if (optNoOver) optNoOver.textContent = `Không vượt định mức`;
+        if (optMissing) optMissing.textContent = `Kê khai thiếu (${countMissing})`;
       }
 
       const btnAll = document.getElementById('btn-sum-filter-all');
@@ -17690,6 +17703,7 @@ function handleGetAllGdtcData() {
       let filterSuffix = "";
       if (adminSummaryOvertimeFilter === 'overtime') filterSuffix = " (Vượt ĐM)";
       else if (adminSummaryOvertimeFilter === 'no_overtime') filterSuffix = " (Không Vượt ĐM)";
+      else if (adminSummaryOvertimeFilter === 'missing') filterSuffix = " (Kê khai thiếu)";
 
       if (btnExportPdfLabel) {
         btnExportPdfLabel.textContent = `Xuất PDF ${semName}${filterSuffix}`;
@@ -17775,6 +17789,7 @@ function handleGetAllGdtcData() {
         const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
         if (adminSummaryOvertimeFilter === 'overtime') return ov > 0;
         if (adminSummaryOvertimeFilter === 'no_overtime') return ov <= 0;
+        if (adminSummaryOvertimeFilter === 'missing') return isTeacherMissingInSemester(t, adminSummarySemester);
         return true;
       });
 
@@ -17887,6 +17902,9 @@ function handleGetAllGdtcData() {
       } else if (adminSummaryOvertimeFilter === 'no_overtime') {
         filterSubtitleTag = " • ĐANG LỌC: KHÔNG VƯỢT ĐỊNH MỨC (≤ 0 TIẾT)";
         filterFooterTag = " KHÔNG VƯỢT ĐỊNH MỨC";
+      } else if (adminSummaryOvertimeFilter === 'missing') {
+        filterSubtitleTag = " • ĐANG LỌC: KÊ KHAI THIẾU TUẦN";
+        filterFooterTag = " KÊ KHAI THIẾU";
       }
       const cardFilterTagMap = {
         undeclared: " • GV CHƯA KÊ KHAI",
@@ -19003,6 +19021,7 @@ function handleGetAllGdtcData() {
         const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
         if (adminSummaryOvertimeFilter === 'overtime' && !(ov > 0)) return false;
         if (adminSummaryOvertimeFilter === 'no_overtime' && !(ov <= 0)) return false;
+        if (adminSummaryOvertimeFilter === 'missing' && !isTeacherMissingInSemester(t, adminSummarySemester)) return false;
         return true;
       });
       return baseTeachers.filter(t => {
@@ -19034,6 +19053,10 @@ function handleGetAllGdtcData() {
         slugParts.push('KhongVuotDinhMuc');
         footParts.push('KHÔNG VƯỢT ĐỊNH MỨC');
         noteParts.push('GIÁO VIÊN KHÔNG VƯỢT ĐỊNH MỨC');
+      } else if (adminSummaryOvertimeFilter === 'missing') {
+        slugParts.push('KeKhaiThieu');
+        footParts.push('KÊ KHAI THIẾU');
+        noteParts.push('GIÁO VIÊN KÊ KHAI THIẾU TUẦN');
       }
       const cardMeta = {
         declared: { slug: 'DaKeKhai', label: 'GV ĐÃ KÊ KHAI' },
