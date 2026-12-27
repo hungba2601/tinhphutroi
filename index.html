@@ -17091,15 +17091,17 @@ function handleGetAllGdtcData() {
     }
 
     function isP1LockedForCurrentUser() {
-      if (moduleLocks.p1 !== true) return false;
       if (currentUser && isRoleAdmin(currentUser.quyen)) return false;
+      if (typeof dataStore !== 'undefined' && isStoreApproved(dataStore)) return true;
+      if (moduleLocks.p1 !== true) return false;
       if (typeof dataStore !== 'undefined' && isStoreRejected(dataStore)) return false;
       return true;
     }
 
     function isHoaNhapLockedForCurrentUser() {
-      if (moduleLocks.p2 !== true) return false;
       if (currentUser && isRoleAdmin(currentUser.quyen)) return false;
+      if (typeof hoaNhapDataStore !== 'undefined' && isStoreApproved(hoaNhapDataStore)) return true;
+      if (moduleLocks.p2 !== true) return false;
       if (typeof hoaNhapDataStore !== 'undefined' && isStoreRejected(hoaNhapDataStore)) return false;
       return true;
     }
@@ -19782,6 +19784,32 @@ function handleGetAllGdtcData() {
       if (isStoreRejected(dataStore)) {
         noticeBox.className = "mb-5 animate-fade-in";
         noticeBox.innerHTML = getTeacherRejectionBannerHtml(dataStore, 'Phân hệ 1', 'saveDataToGoogleSheet(true)');
+        return;
+      }
+
+      // TRƯỜNG HỢP 1B: GIÁO VIÊN ĐÃ ĐƯỢC DUYỆT -> TỰ ĐỘNG KHÓA KÊ KHAI
+      if (isStoreApproved(dataStore) && isP1LockedForCurrentUser()) {
+        noticeBox.className = "mb-5 p-4 sm:p-5 rounded-3xl bg-sky-50 border-2 border-sky-400 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in";
+        noticeBox.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md shadow-sky-600/30">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-black text-sm sm:text-base text-sky-950 uppercase tracking-tight">
+                  KÊ KHAI ĐÃ ĐƯỢC DUYỆT &amp; TỰ ĐỘNG KHÓA
+                </h4>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-600 text-white shadow-2xs">
+                  <i class="fa-solid fa-circle-check mr-1"></i>Đã duyệt
+                </span>
+              </div>
+              <p class="text-xs text-sky-900 font-medium">
+                Kê khai của Thầy/Cô đã được Admin / BGH duyệt nên hệ thống tự động khóa chỉnh sửa. Nếu cần sửa lại, vui lòng liên hệ Admin / BGH để <b>Bỏ duyệt</b>.
+              </p>
+            </div>
+          </div>
+        `;
         return;
       }
 
@@ -23233,6 +23261,32 @@ function handleGetAllGdtcData() {
         noticeBox.classList.remove('hidden');
         noticeBox.className = "mb-4 animate-fade-in";
         noticeBox.innerHTML = getTeacherRejectionBannerHtml(hoaNhapDataStore, 'Phân hệ 2', 'saveHoaNhapTeacherDataToCloud()');
+        return;
+      }
+
+      if (isStoreApproved(hoaNhapDataStore) && isHoaNhapLockedForCurrentUser()) {
+        noticeBox.classList.remove('hidden');
+        noticeBox.className = "mb-4 p-4 sm:p-5 rounded-2xl bg-sky-50 border-2 border-sky-400 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in";
+        noticeBox.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md shadow-sky-600/30">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-black text-sm sm:text-base text-sky-950 uppercase tracking-tight">
+                  KÊ KHAI ĐÃ ĐƯỢC DUYỆT &amp; TỰ ĐỘNG KHÓA (PHÂN HỆ 2)
+                </h4>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-600 text-white shadow-2xs">
+                  <i class="fa-solid fa-circle-check mr-1"></i>Đã duyệt
+                </span>
+              </div>
+              <p class="text-xs text-sky-900 font-medium">
+                Kê khai Phân hệ 2 của Thầy/Cô đã được Admin / BGH duyệt nên hệ thống tự động khóa chỉnh sửa. Nếu cần sửa lại, vui lòng liên hệ Admin / BGH để <b>Bỏ duyệt</b>.
+              </p>
+            </div>
+          </div>
+        `;
         return;
       }
 
