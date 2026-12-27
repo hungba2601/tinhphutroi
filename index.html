@@ -1511,7 +1511,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <select id="hn-summary-status-filter" onchange="handleHoaNhapSummaryStatusFilterChange(this.value)"
                 class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition">
-                <option value="declared" selected>1. Các lớp đã khai báo</option>
+                <option value="declared" selected>1. GV đã kê khai</option>
                 <option value="not_declared">2. GV chưa kê khai</option>
                 <option value="all">3. Tất cả các lớp</option>
                 <option value="gv_has_hn">4. GV dạy có HS hòa nhập</option>
@@ -27000,7 +27000,7 @@ function handleGetAllGdtcData() {
       });
 
       const filterTitleNote = hoaNhapSummaryStatusFilter === 'declared'
-        ? ' - CÁC LỚP ĐÃ KHAI BÁO'
+        ? ' - GV ĐÃ KÊ KHAI'
         : hoaNhapSummaryStatusFilter === 'not_declared'
           ? ' - GV CHƯA KÊ KHAI'
           : hoaNhapSummaryStatusFilter === 'gv_has_hn'
@@ -27660,7 +27660,7 @@ function handleGetAllGdtcData() {
       const todayYear = now.getFullYear();
 
       const filterTitleNote = hoaNhapSummaryStatusFilter === 'declared'
-        ? ' - CÁC LỚP ĐÃ KHAI BÁO'
+        ? ' - GV ĐÃ KÊ KHAI'
         : hoaNhapSummaryStatusFilter === 'not_declared'
           ? ' - GV CHƯA KÊ KHAI'
           : hoaNhapSummaryStatusFilter === 'gv_has_hn'
