@@ -94,6 +94,26 @@ function isTeacherRowRejectedInSheet(sheet, taiKhoan, jsonColIndex) {
   return false;
 }
 
+function isTeacherRowApprovedInSheet(sheet, taiKhoan, jsonColIndex) {
+  if (!sheet || !taiKhoan) return false;
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return false;
+  const vals = sheet.getRange(2, 1, lastRow - 1, jsonColIndex).getValues();
+  const disp = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  for (let i = 0; i < vals.length; i++) {
+    const tk = String(disp[i][0] || vals[i][0] || "").trim();
+    if (isUsernameMatch(tk, taiKhoan)) {
+      const rawJson = vals[i][jsonColIndex - 1];
+      if (!rawJson) return false;
+      try {
+        const parsed = typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson;
+        if (parsed && parsed._approved && parsed._approved.status === "approved" && !(parsed._rejected && parsed._rejected.status === "rejected")) return true;
+      } catch (e) { }
+    }
+  }
+  return false;
+}
+
 /**
  * LẤY CẤU HÌNH HIỂN THỊ CỘT KÊ KHAI (CỘT 3: BD HSG & CỘT 4: DẠY TS10)
  */
@@ -1234,6 +1254,12 @@ function handleSaveHoaNhapData(taiKhoan, dataJson, isAdmin) {
 
   // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin hoặc GV đang bị từ chối nộp lại)
   const isUserAdmin = isAdmin === true;
+  if (!isUserAdmin && isTeacherRowApprovedInSheet(sheetDuLieuHN, taiKhoan, 3)) {
+    return jsonResponse({
+      success: false,
+      message: "Kê khai Phân hệ 2 của Thầy/Cô đã được BGH/Admin duyệt nên hệ thống đã tự động khóa, không thể chỉnh sửa!"
+    });
+  }
   if (isSystemLocked("p2") && !isUserAdmin && !isTeacherRowRejectedInSheet(sheetDuLieuHN, taiKhoan, 3)) {
     return jsonResponse({
       success: false,
@@ -1602,6 +1628,12 @@ function handleSaveData(taiKhoan, tenGv, dataJson, isAdmin, lopDay) {
 
   // Kiểm tra nếu hệ thống đang bị khóa kê khai toàn trường (trừ tài khoản admin hoặc GV đang bị từ chối nộp lại)
   const isUserAdmin = isAdmin === true || String(taiKhoan).trim().toLowerCase() === "admin";
+  if (!isUserAdmin && isTeacherRowApprovedInSheet(sheetDuLieu, taiKhoan, 3)) {
+    return jsonResponse({
+      success: false,
+      message: "Kê khai của Thầy/Cô đã được BGH/Admin duyệt nên hệ thống đã tự động khóa, không thể chỉnh sửa!"
+    });
+  }
   if (isSystemLocked("p1") && !isUserAdmin && !isTeacherRowRejectedInSheet(sheetDuLieu, taiKhoan, 3)) {
     return jsonResponse({
       success: false,
