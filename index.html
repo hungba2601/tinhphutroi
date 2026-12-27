@@ -1512,7 +1512,7 @@
               <select id="hn-summary-status-filter" onchange="handleHoaNhapSummaryStatusFilterChange(this.value)"
                 class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition">
                 <option value="declared" selected>1. Các lớp đã khai báo</option>
-                <option value="not_declared">2. Các lớp chưa khai báo</option>
+                <option value="not_declared">2. GV chưa kê khai</option>
                 <option value="all">3. Tất cả các lớp</option>
                 <option value="gv_has_hn">4. GV dạy có HS hòa nhập</option>
                 <option value="gv_no_hn">5. GV dạy không có HS hòa nhập</option>
@@ -3303,18 +3303,6 @@
         <!-- Thẻ Thống Kê Tổng Quan (8 thẻ gọn gàng: thêm Đã duyệt & Chưa duyệt, nhấp vào để lọc danh sách bên dưới) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
 
-          <div id="p1-stat-card-all" onclick="toggleP1SummaryCardFilter('all')" title="Nhấp để hiển thị tất cả giáo viên"
-            class="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2 cursor-pointer transition hover:shadow-md">
-            <div
-              class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm shrink-0">
-              <i class="fa-solid fa-users"></i>
-            </div>
-            <div class="min-w-0">
-              <p class="text-[10px] font-bold text-slate-400 uppercase truncate">Tổng Giáo Viên</p>
-              <h4 id="stat-total-teachers" class="text-base sm:text-lg font-black text-slate-800">0</h4>
-            </div>
-          </div>
-
           <div id="p1-stat-card-declared" onclick="toggleP1SummaryCardFilter('declared')" title="Nhấp để lọc GV đã kê khai"
             class="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2 cursor-pointer transition hover:shadow-md">
             <div
@@ -3324,6 +3312,18 @@
             <div class="min-w-0">
               <p id="stat-submitted-label" class="text-[10px] font-bold text-slate-400 uppercase truncate">Đã Kê Khai (HK1)</p>
               <h4 id="stat-submitted-teachers" class="text-base sm:text-lg font-black text-emerald-700">0</h4>
+            </div>
+          </div>
+
+          <div id="p1-stat-card-undeclared" onclick="toggleP1SummaryCardFilter('undeclared')" title="Nhấp để lọc GV chưa kê khai"
+            class="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2 cursor-pointer transition hover:shadow-md">
+            <div
+              class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-sm shrink-0">
+              <i class="fa-solid fa-user-clock"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-slate-500 uppercase truncate">GV Chưa Kê Khai</p>
+              <h4 id="stat-undeclared-teachers" class="text-base sm:text-lg font-black text-slate-800">0</h4>
             </div>
           </div>
 
@@ -17702,7 +17702,7 @@ function handleGetAllGdtcData() {
 
     function updateP1SummaryCardHighlights() {
       const map = {
-        all: 'p1-stat-card-all',
+        undeclared: 'p1-stat-card-undeclared',
         declared: 'p1-stat-card-declared',
         approved: 'p1-stat-card-approved',
         unapproved: 'p1-stat-card-unapproved',
@@ -17743,6 +17743,7 @@ function handleGetAllGdtcData() {
       let submittedTeachersHk1 = 0;
       let submittedTeachersHk2 = 0;
       let submittedTeachersAll = 0;
+      let undeclaredTeachersCount = 0;
       let approvedTeachersCount = 0;
       let unapprovedTeachersCount = 0;
 
@@ -17759,6 +17760,9 @@ function handleGetAllGdtcData() {
         const isDeclaredInSem = adminSummarySemester === 'hk1'
           ? stats.hasDeclaredHk1
           : (adminSummarySemester === 'hk2' ? stats.hasDeclaredHk2 : stats.hasDeclared);
+        if (!isDeclaredInSem && !isTeacherMaternityLeave(t, 'p1')) {
+          undeclaredTeachersCount++;
+        }
         if (isTeacherApprovedInP1(t)) {
           approvedTeachersCount++;
         } else if (isDeclaredInSem && !isTeacherMaternityLeave(t, 'p1')) {
@@ -17797,6 +17801,7 @@ function handleGetAllGdtcData() {
           ? st.hasDeclaredHk1
           : (adminSummarySemester === 'hk2' ? st.hasDeclaredHk2 : st.hasDeclared);
         if (p1SummaryCardFilter === 'declared') return !!isDeclaredInSem;
+        if (p1SummaryCardFilter === 'undeclared') return !isDeclaredInSem && !isTeacherMaternityLeave(t, 'p1');
         if (p1SummaryCardFilter === 'approved') return isTeacherApprovedInP1(t);
         if (p1SummaryCardFilter === 'unapproved') return !!isDeclaredInSem && !isTeacherMaternityLeave(t, 'p1') && !isTeacherApprovedInP1(t);
         const ov = adminSummarySemester === 'hk1' ? st.hk1Overtime : (adminSummarySemester === 'hk2' ? st.hk2Overtime : st.yearOvertime);
@@ -17822,13 +17827,9 @@ function handleGetAllGdtcData() {
       const statCard5Label = document.getElementById('stat-card5-label');
       const statCard5Val = document.getElementById('stat-card5-val');
 
-      const totalTeachersEl = document.getElementById('stat-total-teachers');
-      if (totalTeachersEl) {
-        if (adminSummaryOvertimeFilter === 'all') {
-          totalTeachersEl.textContent = totalTeachers;
-        } else {
-          totalTeachersEl.innerHTML = `<span class="text-emerald-700">${baseTeachers.length}</span><span class="text-xs text-slate-400 font-semibold"> / ${totalTeachers} GV</span>`;
-        }
+      const undeclaredEl = document.getElementById('stat-undeclared-teachers');
+      if (undeclaredEl) {
+        undeclaredEl.textContent = undeclaredTeachersCount;
       }
       const rejectedTeachersEl = document.getElementById('stat-rejected-teachers');
       if (rejectedTeachersEl) {
@@ -17846,6 +17847,7 @@ function handleGetAllGdtcData() {
         filterFooterTag = " KHÔNG VƯỢT ĐỊNH MỨC";
       }
       const cardFilterTagMap = {
+        undeclared: " • GV CHƯA KÊ KHAI",
         declared: " • ĐÃ KÊ KHAI",
         approved: " • GV ĐÃ DUYỆT",
         unapproved: " • GV CHƯA DUYỆT",
@@ -25076,6 +25078,60 @@ function handleGetAllGdtcData() {
 
       const isDeclaredOnlyFilter = (hoaNhapSummaryStatusFilter === 'declared' || hoaNhapSummaryStatusFilter === 'gv_has_hn');
 
+      if (hoaNhapSummaryStatusFilter === 'not_declared') {
+        const undeclaredRows = [];
+        getHoaNhapTeachersList(true).forEach(t => {
+          const stats = getTeacherHoaNhapStats(t);
+          if (stats.isRejected || isTeacherMaternityLeave(t, 'p2')) return;
+          const isDeclaredSem = sem === 'hk1'
+            ? stats.hasHk1Declared
+            : (sem === 'hk2' ? stats.hasHk2Declared : stats.isDeclared);
+          if (isDeclaredSem) return;
+
+          const store = stats.store || { hk1: [], hk2: [] };
+          if (stats.hnClassesList && stats.hnClassesList.length > 0) {
+            stats.hnClassesList.forEach(c => {
+              const matchedStudents = (hoaNhapStudentsList || []).filter(s => isSameClass(s.lop, c));
+              const classWeeksList = matchedStudents.map(s => calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks);
+              const soTuan = classWeeksList.length > 0 ? Math.max(...classWeeksList) : defaultSoTuan;
+              undeclaredRows.push({
+                teacherTk: t.taiKhoan,
+                teacherName: t.tenGv,
+                monGv: (Array.isArray(store.subjects) && store.subjects.length > 0) ? store.subjects.join(', ') : (t.monGv || t.subject || "--"),
+                lop: c,
+                students: matchedStudents,
+                tietTuan: 0,
+                soTuan: soTuan,
+                tongTiet: 0,
+                isDeclared: false
+              });
+            });
+          } else {
+            const classLabel = (Array.isArray(store.classes) && store.classes.length > 0)
+              ? store.classes.join(', ')
+              : "--";
+            undeclaredRows.push({
+              teacherTk: t.taiKhoan,
+              teacherName: t.tenGv,
+              monGv: (Array.isArray(store.subjects) && store.subjects.length > 0) ? store.subjects.join(', ') : (t.monGv || t.subject || "--"),
+              lop: classLabel,
+              tenHs: "Chưa kê khai",
+              namSinh: "--",
+              dangKhuyetTat: "--",
+              mucDo: "--",
+              students: [{ tenHs: "Chưa kê khai", namSinh: "--", dangKhuyetTat: "--", mucDo: "--" }],
+              tietTuan: 0,
+              soTuan: 0,
+              tongTiet: 0,
+              isDeclared: false,
+              isNoHnRow: true
+            });
+          }
+        });
+        undeclaredRows.sort((a, b) => (a.teacherName || '').localeCompare(b.teacherName || '', 'vi'));
+        return undeclaredRows;
+      }
+
       if (hoaNhapSummaryStatusFilter === 'gv_no_hn' || hoaNhapSummaryStatusFilter === 'gv_declared_no_hn') {
         const onlyDeclaredNoHn = (hoaNhapSummaryStatusFilter === 'gv_declared_no_hn');
         const noHnRows = [];
@@ -25579,7 +25635,7 @@ function handleGetAllGdtcData() {
       const statTotalTeachers = document.getElementById('hn-sum-stat-total-teachers');
       if (statTotalTeachers) {
         if (hoaNhapSummaryStatusFilter === 'not_declared') {
-          statTotalTeachers.textContent = `${activeGradeTeachers.size} / ${totalTeachers} GV (Chưa khai báo)`;
+          statTotalTeachers.textContent = `${activeGradeTeachers.size} / ${totalTeachers} GV (Chưa kê khai)`;
         } else if (hoaNhapSummaryStatusFilter === 'gv_no_hn') {
           statTotalTeachers.textContent = `${activeGradeTeachers.size} / ${totalTeachers} GV (Không có HS HN)`;
         } else if (hoaNhapSummaryStatusFilter === 'gv_declared_no_hn') {
@@ -26946,7 +27002,7 @@ function handleGetAllGdtcData() {
       const filterTitleNote = hoaNhapSummaryStatusFilter === 'declared'
         ? ' - CÁC LỚP ĐÃ KHAI BÁO'
         : hoaNhapSummaryStatusFilter === 'not_declared'
-          ? ' - CÁC LỚP CHƯA KHAI BÁO'
+          ? ' - GV CHƯA KÊ KHAI'
           : hoaNhapSummaryStatusFilter === 'gv_has_hn'
             ? ' - GV DẠY CÓ HS HÒA NHẬP'
             : hoaNhapSummaryStatusFilter === 'gv_no_hn'
@@ -27606,7 +27662,7 @@ function handleGetAllGdtcData() {
       const filterTitleNote = hoaNhapSummaryStatusFilter === 'declared'
         ? ' - CÁC LỚP ĐÃ KHAI BÁO'
         : hoaNhapSummaryStatusFilter === 'not_declared'
-          ? ' - CÁC LỚP CHƯA KHAI BÁO'
+          ? ' - GV CHƯA KÊ KHAI'
           : hoaNhapSummaryStatusFilter === 'gv_has_hn'
             ? ' - GV DẠY CÓ HS HÒA NHẬP'
             : hoaNhapSummaryStatusFilter === 'gv_no_hn'
@@ -27770,7 +27826,7 @@ function handleGetAllGdtcData() {
       const filterFileNote = hoaNhapSummaryStatusFilter === 'declared'
         ? '_CAC_LOP_DA_KHAI_BAO'
         : hoaNhapSummaryStatusFilter === 'not_declared'
-          ? '_CAC_LOP_CHUA_KHAI_BAO'
+          ? '_GV_CHUA_KE_KHAI'
           : hoaNhapSummaryStatusFilter === 'gv_has_hn'
             ? '_GV_DAY_CO_HS_HOA_NHAP'
             : hoaNhapSummaryStatusFilter === 'gv_no_hn'
