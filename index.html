@@ -1565,8 +1565,13 @@
               </button>
             </div>
 
-            <!-- Nút Xuất PDF & Excel toàn trường -->
-            <div class="flex items-center gap-2">
+            <!-- Nút Duyệt tất cả, Xuất PDF & Excel toàn trường -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btn-p2-approve-all" onclick="approveAllVisibleTeachers('p2')"
+                class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95">
+                <i class="fa-solid fa-check-double"></i>
+                <span>Duyệt tất cả</span>
+              </button>
               <button type="button" onclick="exportHoaNhapAdminPdf()"
                 class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95">
                 <i class="fa-solid fa-file-pdf"></i>
@@ -3258,6 +3263,13 @@
           </div>
 
           <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
+            <!-- Nút Duyệt tất cả nhanh -->
+            <button type="button" id="btn-p1-approve-all" onclick="approveAllVisibleTeachers('p1')"
+              class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white font-extrabold rounded-xl text-xs shadow-md shadow-sky-600/20 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
+              <i class="fa-solid fa-check-double"></i>
+              <span>Duyệt tất cả</span>
+            </button>
+
             <!-- 3. Nút Xuất PDF Báo Cáo -->
             <button onclick="previewSchoolSummaryReport()"
               class="px-3 py-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold rounded-xl text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
@@ -11905,6 +11917,7 @@ function handleGetAllGdtcData() {
       targetStore.hk1_saved = !!(parsed.hk1_saved !== undefined ? parsed.hk1_saved : targetStore.hk1_declared);
       targetStore.hk2_saved = !!(parsed.hk2_saved !== undefined ? parsed.hk2_saved : targetStore.hk2_declared);
       targetStore._rejected = (parsed._rejected && typeof parsed._rejected === 'object') ? Object.assign({}, parsed._rejected) : null;
+      targetStore._approved = (parsed._approved && typeof parsed._approved === 'object') ? Object.assign({}, parsed._approved) : null;
       targetStore._maternityLeave = !!parsed._maternityLeave;
       return true;
     }
@@ -17003,6 +17016,20 @@ function handleGetAllGdtcData() {
       return !!(s && s._rejected && s._rejected.status === 'rejected');
     }
 
+    function isStoreApproved(store) {
+      const s = parseTeacherStoreSafe(store);
+      return !!(s && s._approved && s._approved.status === 'approved' && !isStoreRejected(s));
+    }
+
+    function isTeacherApprovedInP1(teacher) {
+      return !!(teacher && isStoreApproved(teacher.dataJson));
+    }
+
+    function isTeacherApprovedInP2(teacher) {
+      if (!teacher) return false;
+      return isStoreApproved(teacher._hnStore || teacher.dataHoaNhapJson);
+    }
+
     function getStoreRejectionInfo(store) {
       const s = parseTeacherStoreSafe(store);
       return (s && s._rejected && s._rejected.status === 'rejected') ? s._rejected : null;
@@ -17160,8 +17187,12 @@ function handleGetAllGdtcData() {
       const isNotConfigured = !GOOGLE_APPS_SCRIPT_URL || GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE");
       if (sub === 'p1') {
         let store = parseTeacherStoreSafe(teacher.dataJson) || initEmptyDataStore();
-        if (rejectedObjOrNull) store._rejected = rejectedObjOrNull;
-        else delete store._rejected;
+        if (rejectedObjOrNull) {
+          store._rejected = rejectedObjOrNull;
+          delete store._approved;
+        } else {
+          delete store._rejected;
+        }
         const jsonStr = JSON.stringify(store);
         if (!isNotConfigured) {
           const res = await callGasBackend({
@@ -17181,8 +17212,12 @@ function handleGetAllGdtcData() {
         if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
       } else if (sub === 'p2') {
         let store = parseTeacherStoreSafe(teacher._hnStore || teacher.dataHoaNhapJson) || { hk1: [], hk2: [], monGv: teacher.monGv || "" };
-        if (rejectedObjOrNull) store._rejected = rejectedObjOrNull;
-        else delete store._rejected;
+        if (rejectedObjOrNull) {
+          store._rejected = rejectedObjOrNull;
+          delete store._approved;
+        } else {
+          delete store._rejected;
+        }
         const jsonStr = JSON.stringify(store);
         if (!isNotConfigured) {
           const res = await callGasBackend({
@@ -17262,6 +17297,160 @@ function handleGetAllGdtcData() {
         }
         if (btnCancel) btnCancel.disabled = false;
         if (btnUnreject) btnUnreject.disabled = false;
+      }
+    }
+
+    async function saveTeacherApprovalState(sub, teacher, approve) {
+      const isNotConfigured = !GOOGLE_APPS_SCRIPT_URL || GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE");
+      const approvedObj = approve ? {
+        status: 'approved',
+        approvedBy: (currentUser && (currentUser.tenGv || currentUser.taiKhoan)) || 'BGH/Admin',
+        approvedAt: new Date().toISOString()
+      } : null;
+
+      if (sub === 'p1') {
+        let store = parseTeacherStoreSafe(teacher.dataJson) || initEmptyDataStore();
+        if (approvedObj) {
+          store._approved = approvedObj;
+          delete store._rejected;
+        } else {
+          delete store._approved;
+        }
+        const jsonStr = JSON.stringify(store);
+        if (!isNotConfigured) {
+          const res = await callGasBackend({
+            action: "saveData",
+            taiKhoan: teacher.taiKhoan,
+            tenGv: teacher.tenGv || teacher.taiKhoan,
+            dataJson: jsonStr,
+            lopDay: teacher.lopDay || "",
+            isAdmin: true
+          });
+          if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái duyệt (Phân hệ 1)");
+        }
+        teacher.dataJson = jsonStr;
+        localStorage.setItem(`offline_data_${normalizeUsername(teacher.taiKhoan)}`, jsonStr);
+      } else if (sub === 'p2') {
+        let store = parseTeacherStoreSafe(teacher._hnStore || teacher.dataHoaNhapJson) || { hk1: [], hk2: [], monGv: teacher.monGv || "" };
+        if (approvedObj) {
+          store._approved = approvedObj;
+          delete store._rejected;
+        } else {
+          delete store._approved;
+        }
+        const jsonStr = JSON.stringify(store);
+        if (!isNotConfigured) {
+          const res = await callGasBackend({
+            action: "saveHoaNhapData",
+            taiKhoan: teacher.taiKhoan,
+            dataJson: jsonStr,
+            isAdmin: true
+          });
+          if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được trạng thái duyệt (Phân hệ 2)");
+        }
+        teacher._hnStore = store;
+        teacher.dataHoaNhapJson = jsonStr;
+        localStorage.setItem(`offline_hoanhap_data_${teacher.taiKhoan}`, jsonStr);
+      }
+    }
+
+    async function toggleApproveTeacher(sub, taiKhoan, approve, btnEl = null) {
+      const teacher = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, taiKhoan));
+      if (!teacher) return;
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.classList.add('opacity-70', 'cursor-wait');
+        btnEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>...</span>`;
+      }
+      try {
+        await saveTeacherApprovalState(sub, teacher, approve);
+        if (sub === 'p1') {
+          if (typeof updateAdminSummaryFilterButtons === 'function') updateAdminSummaryFilterButtons();
+          if (typeof renderAdminSummaryTable === 'function') renderAdminSummaryTable();
+          if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
+        } else if (sub === 'p2') {
+          if (typeof renderHoaNhapAdminView === 'function') renderHoaNhapAdminView();
+        }
+        showToast(approve ? `Đã duyệt kê khai của ${teacher.tenGv || teacher.taiKhoan}!` : `Đã bỏ duyệt kê khai của ${teacher.tenGv || teacher.taiKhoan}!`, approve ? "success" : "info");
+      } catch (err) {
+        showToast("Lỗi cập nhật duyệt: " + err.message, "error");
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.classList.remove('opacity-70', 'cursor-wait');
+          btnEl.innerHTML = origHtml;
+        }
+      }
+    }
+
+    async function approveAllVisibleTeachers(sub) {
+      let targets = [];
+      if (sub === 'p1') {
+        const list = getFilteredSummaryTeachers ? getFilteredSummaryTeachers() : [];
+        targets = list.filter(t => {
+          if (!t || isTeacherMaternityLeave(t, 'p1') || isTeacherRejectedInP1(t) || isTeacherApprovedInP1(t)) return false;
+          const st = calculateTeacherPeriodStats(t.dataJson, false, t);
+          return !!st.hasDeclared;
+        });
+      } else if (sub === 'p2') {
+        const summaryRows = typeof getFilteredHoaNhapSummaryRows === 'function'
+          ? getFilteredHoaNhapSummaryRows(hoaNhapAdminActiveSem, hoaNhapSummaryViewMode)
+          : [];
+        const seenTk = new Set();
+        summaryRows.forEach(r => {
+          if (!r || !r.teacherTk || !r.isDeclared || r.isRejected || r.isNoHnRow) return;
+          const norm = normalizeUsername(r.teacherTk);
+          if (seenTk.has(norm)) return;
+          const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
+          if (tObj && !isTeacherMaternityLeave(tObj, 'p2') && !isTeacherRejectedInP2(tObj) && !isTeacherApprovedInP2(tObj)) {
+            seenTk.add(norm);
+            targets.push(tObj);
+          }
+        });
+      }
+
+      if (targets.length === 0) {
+        showToast("Không có giáo viên nào đã kê khai và chưa duyệt trong danh sách hiện tại!", "info");
+        return;
+      }
+      if (!confirm(`Xác nhận DUYỆT TẤT CẢ ${targets.length} giáo viên đã kê khai trong danh sách hiện tại?`)) return;
+
+      const btn = document.getElementById(sub === 'p1' ? 'btn-p1-approve-all' : 'btn-p2-approve-all');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) btn.disabled = true;
+
+      let successCount = 0;
+      let failCount = 0;
+      const batchSize = 3;
+      try {
+        for (let i = 0; i < targets.length; i += batchSize) {
+          const batch = targets.slice(i, i + batchSize);
+          if (btn) {
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>Đang duyệt ${Math.min(i + batch.length, targets.length)}/${targets.length}...</span>`;
+          }
+          const results = await Promise.allSettled(batch.map(t => saveTeacherApprovalState(sub, t, true)));
+          results.forEach(r => {
+            if (r.status === 'fulfilled') successCount++;
+            else failCount++;
+          });
+        }
+        if (sub === 'p1') {
+          if (typeof updateAdminSummaryFilterButtons === 'function') updateAdminSummaryFilterButtons();
+          if (typeof renderAdminSummaryTable === 'function') renderAdminSummaryTable();
+          if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
+        } else if (sub === 'p2') {
+          if (typeof renderHoaNhapAdminView === 'function') renderHoaNhapAdminView();
+        }
+        if (failCount === 0) {
+          showToast(`Đã duyệt nhanh thành công ${successCount} giáo viên!`, "success");
+        } else {
+          showToast(`Đã duyệt ${successCount} giáo viên (${failCount} lỗi). Vui lòng thử lại!`, "warning");
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = prevHtml;
+        }
       }
     }
 
@@ -17595,6 +17784,20 @@ function handleGetAllGdtcData() {
                   class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 transition flex items-center justify-center text-xs shadow-2xs active:scale-95 shrink-0">
                   <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </button>
+                ${isTeacherApprovedInP1(t) ? `
+                  <span class="px-2 h-7 sm:h-8 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center justify-center gap-1 text-[10.5px] font-black shrink-0" title="Đã duyệt kê khai">
+                    <i class="fa-solid fa-circle-check"></i><span>Đã duyệt</span>
+                  </span>
+                  <button onclick="toggleApproveTeacher('p1', '${escapeJs(t.taiKhoan)}', false, this)" title="Bỏ duyệt để trả về trạng thái cũ"
+                    class="px-2 h-7 sm:h-8 rounded-xl bg-slate-100 hover:bg-amber-600 hover:text-white text-slate-700 border border-slate-300 transition flex items-center justify-center gap-1 text-[10.5px] font-bold shadow-2xs active:scale-95 shrink-0">
+                    <i class="fa-solid fa-rotate-left"></i><span>Bỏ duyệt</span>
+                  </button>
+                ` : `
+                  <button onclick="toggleApproveTeacher('p1', '${escapeJs(t.taiKhoan)}', true, this)" title="Duyệt kê khai của giáo viên này"
+                    class="px-2.5 h-7 sm:h-8 rounded-xl bg-sky-50 hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 transition flex items-center justify-center gap-1 text-[11px] font-bold shadow-2xs active:scale-95 shrink-0">
+                    <i class="fa-solid fa-check"></i><span>Duyệt</span>
+                  </button>
+                `}
                 <button onclick="openRejectDeclarationModal('p1', '${escapeJs(t.taiKhoan)}')" title="${isRejectedRow ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}"
                   class="px-2.5 h-7 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[11px] font-bold shadow-2xs active:scale-95 shrink-0">
                   <i class="fa-solid fa-ban"></i>
@@ -17766,6 +17969,20 @@ function handleGetAllGdtcData() {
                   class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 transition flex items-center justify-center text-xs shadow-2xs active:scale-95">
                   <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </button>
+                ${isTeacherApprovedInP1(t) ? `
+                  <span class="px-2 h-7 sm:h-8 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center justify-center gap-1 text-[10.5px] font-black shrink-0" title="Đã duyệt kê khai">
+                    <i class="fa-solid fa-circle-check"></i><span>Đã duyệt</span>
+                  </span>
+                  <button onclick="toggleApproveTeacher('p1', '${escapeJs(t.taiKhoan)}', false, this)" title="Bỏ duyệt để trả về trạng thái cũ"
+                    class="px-2 h-7 sm:h-8 rounded-xl bg-slate-100 hover:bg-amber-600 hover:text-white text-slate-700 border border-slate-300 transition flex items-center justify-center gap-1 text-[10.5px] font-bold shadow-2xs active:scale-95 shrink-0">
+                    <i class="fa-solid fa-rotate-left"></i><span>Bỏ duyệt</span>
+                  </button>
+                ` : `
+                  <button onclick="toggleApproveTeacher('p1', '${escapeJs(t.taiKhoan)}', true, this)" title="Duyệt kê khai của giáo viên này"
+                    class="px-2.5 h-7 sm:h-8 rounded-xl bg-sky-50 hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 transition flex items-center justify-center gap-1 text-[11px] font-bold shadow-2xs active:scale-95 shrink-0">
+                    <i class="fa-solid fa-check"></i><span>Duyệt</span>
+                  </button>
+                `}
                 <button onclick="openRejectDeclarationModal('p1', '${escapeJs(t.taiKhoan)}')" title="${isRejectedRow ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}"
                   class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${isRejectedRow ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center text-xs shadow-2xs active:scale-95">
                   <i class="fa-solid fa-ban"></i>
@@ -23622,6 +23839,7 @@ function handleGetAllGdtcData() {
               if (parsed._isSaved !== undefined) hoaNhapDataStore._isSaved = !!parsed._isSaved;
               if (parsed.updatedAt) hoaNhapDataStore.updatedAt = parsed.updatedAt;
               hoaNhapDataStore._rejected = (parsed._rejected && typeof parsed._rejected === 'object') ? Object.assign({}, parsed._rejected) : null;
+        hoaNhapDataStore._approved = (parsed._approved && typeof parsed._approved === 'object') ? Object.assign({}, parsed._approved) : null;
               hoaNhapDataStore._maternityLeave = !!parsed._maternityLeave;
               localStorage.setItem(`offline_hoanhap_data_${currentUser.taiKhoan}`, JSON.stringify(hoaNhapDataStore));
               renderHnSubjectMultiSelect();
@@ -25255,13 +25473,32 @@ function handleGetAllGdtcData() {
           <td class="py-3 px-3 text-center text-slate-700 border-r border-slate-200">${formatNumber(r.soTuan)}</td>
           <td class="py-3 px-3 text-center font-black ${r.isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50/50' : 'text-purple-950 bg-purple-100/40'} text-sm border-r border-slate-200">${r.isIncompleteYear ? '--' : formatNumber(r.tongTiet)}</td>
           <td class="py-3 px-2 text-center whitespace-nowrap">
-            ${r.teacherTk ? `
-              <div class="inline-flex items-center justify-center gap-1">
+            ${r.teacherTk ? (() => {
+              const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
+              const isApprovedP2 = !!(tObj && isTeacherApprovedInP2(tObj));
+              return `
+              <div class="inline-flex items-center justify-center gap-1 flex-wrap">
                 <button type="button" onclick="openAdminViewTeacherHoaNhapModal('${safeTk}')"
                   class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white transition flex items-center justify-center"
                   title="Xem chi tiết sổ của giáo viên này">
                   <i class="fa-solid fa-eye text-xs"></i>
                 </button>
+                ${isApprovedP2 ? `
+                  <span class="px-2 h-7 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 inline-flex items-center justify-center gap-1 text-[10.5px] font-black" title="Đã duyệt">
+                    <i class="fa-solid fa-circle-check"></i><span>Đã duyệt</span>
+                  </span>
+                  <button type="button" onclick="toggleApproveTeacher('p2', '${safeTk}', false, this)"
+                    class="px-2 h-7 rounded-lg bg-slate-100 hover:bg-amber-600 hover:text-white text-slate-700 border border-slate-300 transition flex items-center justify-center gap-1 text-[10.5px] font-bold"
+                    title="Bỏ duyệt để trả về trạng thái cũ">
+                    <i class="fa-solid fa-rotate-left"></i><span>Bỏ duyệt</span>
+                  </button>
+                ` : `
+                  <button type="button" onclick="toggleApproveTeacher('p2', '${safeTk}', true, this)"
+                    class="px-2 h-7 rounded-lg bg-sky-50 hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 transition flex items-center justify-center gap-1 text-[10.5px] font-bold"
+                    title="Duyệt kê khai của giáo viên này">
+                    <i class="fa-solid fa-check"></i><span>Duyệt</span>
+                  </button>
+                `}
                 <button type="button" onclick="openRejectDeclarationModal('p2', '${safeTk}')"
                   class="px-2 h-7 rounded-lg ${r.isRejected ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[10.5px] font-bold"
                   title="${r.isRejected ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}">
@@ -25269,7 +25506,8 @@ function handleGetAllGdtcData() {
                   <span>${r.isRejected ? 'Đã từ chối' : 'Từ chối'}</span>
                 </button>
               </div>
-            ` : `--`}
+              `;
+            })() : `--`}
           </td>
         `;
         tbody.appendChild(tr);
