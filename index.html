@@ -17768,27 +17768,9 @@ function handleGetAllGdtcData() {
         } else if (isDeclaredInSem && !isTeacherMaternityLeave(t, 'p1')) {
           unapprovedTeachersCount++;
         }
-        if (stats.hasDeclaredHk1) {
-          submittedTeachersHk1++;
-          sumHk1QuotaTotal += stats.hk1Quota;
-          if (stats.hk1Overtime > 0) sumHk1PosOvertime += stats.hk1Overtime;
-          else if (stats.hk1Overtime < 0) sumHk1Deficit += Math.abs(stats.hk1Overtime);
-        }
-        if (stats.hasDeclaredHk2) {
-          submittedTeachersHk2++;
-          sumHk2QuotaTotal += stats.hk2Quota;
-          if (stats.hk2Overtime > 0) sumHk2PosOvertime += stats.hk2Overtime;
-          else if (stats.hk2Overtime < 0) sumHk2Deficit += Math.abs(stats.hk2Overtime);
-        }
+        if (stats.hasDeclaredHk1) submittedTeachersHk1++;
+        if (stats.hasDeclaredHk2) submittedTeachersHk2++;
         if (stats.hasDeclared) submittedTeachersAll++;
-
-        sumHk1Actual += stats.hk1Actual;
-        sumHk2Actual += stats.hk2Actual;
-        if (stats.hasDeclaredBoth) {
-          hasAnyBothDeclared = true;
-          if (stats.yearOvertime > 0) sumYearPosOvertime += stats.yearOvertime;
-          else if (stats.yearOvertime < 0) sumYearDeficit += Math.abs(stats.yearOvertime);
-        }
       });
 
       const filteredTeachers = baseTeachers.filter(t => {
@@ -17808,6 +17790,28 @@ function handleGetAllGdtcData() {
         if (p1SummaryCardFilter === 'overtime') return !!isDeclaredInSem && ov > 0;
         if (p1SummaryCardFilter === 'deficit') return !!isDeclaredInSem && ov < 0;
         return true;
+      });
+
+      filteredTeachers.forEach(t => {
+        if (isTeacherRejectedInP1(t) && p1SummaryCardFilter !== 'rejected') return;
+        const stats = calculateTeacherOvertimeTotals(t.dataJson);
+        if (stats.hasDeclaredHk1) {
+          sumHk1QuotaTotal += stats.hk1Quota;
+          if (stats.hk1Overtime > 0) sumHk1PosOvertime += stats.hk1Overtime;
+          else if (stats.hk1Overtime < 0) sumHk1Deficit += Math.abs(stats.hk1Overtime);
+        }
+        if (stats.hasDeclaredHk2) {
+          sumHk2QuotaTotal += stats.hk2Quota;
+          if (stats.hk2Overtime > 0) sumHk2PosOvertime += stats.hk2Overtime;
+          else if (stats.hk2Overtime < 0) sumHk2Deficit += Math.abs(stats.hk2Overtime);
+        }
+        sumHk1Actual += stats.hk1Actual;
+        sumHk2Actual += stats.hk2Actual;
+        if (stats.hasDeclaredBoth) {
+          hasAnyBothDeclared = true;
+          if (stats.yearOvertime > 0) sumYearPosOvertime += stats.yearOvertime;
+          else if (stats.yearOvertime < 0) sumYearDeficit += Math.abs(stats.yearOvertime);
+        }
       });
 
       const approvedEl = document.getElementById('stat-approved-teachers');
@@ -18940,17 +18944,72 @@ function handleGetAllGdtcData() {
 
     let currentSchoolSummaryPdfFileName = "";
 
-    function previewSchoolSummaryReport() {
-      const baseTeachers = getSummaryTeachersList().filter(t => !isTeacherRejectedInP1(t));
-      const filteredTeachers = baseTeachers.filter(t => {
+    function getP1FilteredSummaryTeachersForExport() {
+      const baseTeachers = getSummaryTeachersList().filter(t => {
+        const isRej = isTeacherRejectedInP1(t);
+        if (p1SummaryCardFilter === 'rejected') return isRej;
+        if (isRej) return false;
         const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
-        if (adminSummaryOvertimeFilter === 'overtime') return ov > 0;
-        if (adminSummaryOvertimeFilter === 'no_overtime') return ov <= 0;
+        if (adminSummaryOvertimeFilter === 'overtime' && !(ov > 0)) return false;
+        if (adminSummaryOvertimeFilter === 'no_overtime' && !(ov <= 0)) return false;
         return true;
       });
+      return baseTeachers.filter(t => {
+        if (!p1SummaryCardFilter || p1SummaryCardFilter === 'all' || p1SummaryCardFilter === 'rejected') return true;
+        const st = calculateTeacherOvertimeTotals(t.dataJson);
+        const isDeclaredInSem = adminSummarySemester === 'hk1'
+          ? st.hasDeclaredHk1
+          : (adminSummarySemester === 'hk2' ? st.hasDeclaredHk2 : st.hasDeclared);
+        if (p1SummaryCardFilter === 'declared') return !!isDeclaredInSem;
+        if (p1SummaryCardFilter === 'undeclared') return !isDeclaredInSem && !isTeacherMaternityLeave(t, 'p1');
+        if (p1SummaryCardFilter === 'approved') return isTeacherApprovedInP1(t);
+        if (p1SummaryCardFilter === 'unapproved') return !!isDeclaredInSem && !isTeacherMaternityLeave(t, 'p1') && !isTeacherApprovedInP1(t);
+        const ov = adminSummarySemester === 'hk1' ? st.hk1Overtime : (adminSummarySemester === 'hk2' ? st.hk2Overtime : st.yearOvertime);
+        if (p1SummaryCardFilter === 'overtime') return !!isDeclaredInSem && ov > 0;
+        if (p1SummaryCardFilter === 'deficit') return !!isDeclaredInSem && ov < 0;
+        return true;
+      });
+    }
+
+    function getP1SummaryExportFilterMeta(sep = '-') {
+      const slugParts = [];
+      const footParts = [];
+      const noteParts = [];
+      if (adminSummaryOvertimeFilter === 'overtime') {
+        slugParts.push('VuotDinhMuc');
+        footParts.push('VƯỢT ĐỊNH MỨC');
+        noteParts.push('GIÁO VIÊN VƯỢT ĐỊNH MỨC');
+      } else if (adminSummaryOvertimeFilter === 'no_overtime') {
+        slugParts.push('KhongVuotDinhMuc');
+        footParts.push('KHÔNG VƯỢT ĐỊNH MỨC');
+        noteParts.push('GIÁO VIÊN KHÔNG VƯỢT ĐỊNH MỨC');
+      }
+      const cardMeta = {
+        declared: { slug: 'DaKeKhai', label: 'GV ĐÃ KÊ KHAI' },
+        undeclared: { slug: 'ChuaKeKhai', label: 'GV CHƯA KÊ KHAI' },
+        approved: { slug: 'DaDuyet', label: 'GV ĐÃ DUYỆT' },
+        unapproved: { slug: 'ChuaDuyet', label: 'GV CHƯA DUYỆT' },
+        rejected: { slug: 'TuChoi', label: 'GV TỪ CHỐI' },
+        overtime: { slug: 'VuotTiet', label: 'GV VƯỢT TIẾT' },
+        deficit: { slug: 'ThieuTiet', label: 'GV THIẾU TIẾT' }
+      }[p1SummaryCardFilter];
+      if (cardMeta) {
+        slugParts.push(cardMeta.slug);
+        footParts.push(cardMeta.label);
+        noteParts.push(cardMeta.label);
+      }
+      return {
+        filterSlug: slugParts.length > 0 ? (sep + slugParts.join(sep)) : '',
+        filterFootTag: footParts.length > 0 ? (' ' + footParts.join(' • ')) : '',
+        filterSubNote: noteParts.length > 0 ? (' - DANH SÁCH ' + noteParts.join(' • ')) : ''
+      };
+    }
+
+    function previewSchoolSummaryReport() {
+      const filteredTeachers = getP1FilteredSummaryTeachersForExport();
 
       if (filteredTeachers.length === 0) {
-        showToast(`Không có giáo viên nào ${adminSummaryOvertimeFilter === 'overtime' ? 'vượt định mức (> 0 tiết)' : 'không vượt định mức (≤ 0 tiết)'} để xuất PDF!`, "warning");
+        showToast("Không có giáo viên nào phù hợp với chế độ lọc hiện tại để xuất PDF!", "warning");
         return;
       }
 
@@ -18961,7 +19020,7 @@ function handleGetAllGdtcData() {
       let hasAnyBothDeclared = false;
 
       filteredTeachers.forEach(t => {
-        if (isTeacherRejectedInP1(t)) return;
+        if (isTeacherRejectedInP1(t) && p1SummaryCardFilter !== 'rejected') return;
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
         if (stats.hasDeclaredHk1) sumHk1Quota += stats.hk1Quota;
         if (stats.hasDeclaredHk2) sumHk2Quota += stats.hk2Quota;
@@ -18981,18 +19040,7 @@ function handleGetAllGdtcData() {
       const dateSlug = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
 
       let semName = "CaNam";
-      let filterSlug = "";
-      let filterFootTag = "";
-      let filterSubNote = "";
-      if (adminSummaryOvertimeFilter === 'overtime') {
-        filterSlug = "-VuotDinhMuc";
-        filterFootTag = " VƯỢT ĐỊNH MỨC";
-        filterSubNote = " - DANH SÁCH GIÁO VIÊN VƯỢT ĐỊNH MỨC";
-      } else if (adminSummaryOvertimeFilter === 'no_overtime') {
-        filterSlug = "-KhongVuotDinhMuc";
-        filterFootTag = " KHÔNG VƯỢT ĐỊNH MỨC";
-        filterSubNote = " - DANH SÁCH GIÁO VIÊN KHÔNG VƯỢT ĐỊNH MỨC";
-      }
+      const { filterSlug, filterFootTag, filterSubNote } = getP1SummaryExportFilterMeta('-');
 
       let titleMain = "";
       let shortTitle = "";
@@ -19350,17 +19398,11 @@ function handleGetAllGdtcData() {
         return;
       }
 
-      // Lọc danh sách giáo viên chính xác (CHỈ LẤY QUYỀN GV, LOẠI BỎ TRIỆT ĐỂ ADMIN VÀ BGH)
-      const baseTeachers = getSummaryTeachersList().filter(t => !isTeacherRejectedInP1(t));
-      const filteredTeachers = baseTeachers.filter(t => {
-        const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
-        if (adminSummaryOvertimeFilter === 'overtime') return ov > 0;
-        if (adminSummaryOvertimeFilter === 'no_overtime') return ov <= 0;
-        return true;
-      });
+      // Lọc danh sách giáo viên chính xác theo đúng chế độ đang hiển thị
+      const filteredTeachers = getP1FilteredSummaryTeachersForExport();
 
       if (filteredTeachers.length === 0) {
-        showToast(`Không có giáo viên nào ${adminSummaryOvertimeFilter === 'overtime' ? 'vượt định mức (> 0 tiết)' : 'không vượt định mức (≤ 0 tiết)'} để xuất Excel!`, "warning");
+        showToast("Không có giáo viên nào phù hợp với chế độ lọc hiện tại để xuất Excel!", "warning");
         return;
       }
 
@@ -19380,18 +19422,7 @@ function handleGetAllGdtcData() {
       const fileTimestamp = `${todayYear}${todayMonth}${todayDay}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
 
       let semName = "CaNam";
-      let filterSlug = "";
-      let filterFootTag = "";
-      let filterSubNote = "";
-      if (adminSummaryOvertimeFilter === 'overtime') {
-        filterSlug = "_VuotDinhMuc";
-        filterFootTag = " VƯỢT ĐỊNH MỨC";
-        filterSubNote = " - DANH SÁCH GIÁO VIÊN VƯỢT ĐỊNH MỨC";
-      } else if (adminSummaryOvertimeFilter === 'no_overtime') {
-        filterSlug = "_KhongVuotDinhMuc";
-        filterFootTag = " KHÔNG VƯỢT ĐỊNH MỨC";
-        filterSubNote = " - DANH SÁCH GIÁO VIÊN KHÔNG VƯỢT ĐỊNH MỨC";
-      }
+      const { filterSlug, filterFootTag, filterSubNote } = getP1SummaryExportFilterMeta('_');
 
       let sumHk1Quota = 0, sumHk2Quota = 0;
       let sumHk1Act = 0, sumHk1Ov = 0;
@@ -19400,7 +19431,7 @@ function handleGetAllGdtcData() {
       let hasAnyBothDeclared = false;
 
       filteredTeachers.forEach(t => {
-        if (isTeacherRejectedInP1(t)) return;
+        if (isTeacherRejectedInP1(t) && p1SummaryCardFilter !== 'rejected') return;
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
         if (stats.hasDeclaredHk1) sumHk1Quota += stats.hk1Quota;
         if (stats.hasDeclaredHk2) sumHk2Quota += stats.hk2Quota;
@@ -25489,6 +25520,33 @@ function handleGetAllGdtcData() {
 
     let hoaNhapSummaryCardFilter = 'all';
 
+    function matchesP2SummaryCardFilter(r) {
+      if (hoaNhapSummaryCardFilter === 'all') return true;
+      if (!r || !r.teacherTk || r.isNoHnRow || r.isRejected) return false;
+      const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
+      if (!tObj) return false;
+      if (hoaNhapSummaryCardFilter === 'approved') return isTeacherApprovedInP2(tObj);
+      if (hoaNhapSummaryCardFilter === 'unapproved') return !!r.isDeclared && !isTeacherMaternityLeave(tObj, 'p2') && !isTeacherApprovedInP2(tObj);
+      return true;
+    }
+
+    function getP2SummaryReportTitleNote() {
+      let note = hoaNhapSummaryStatusFilter === 'declared'
+        ? ' - GV ĐÃ KÊ KHAI'
+        : hoaNhapSummaryStatusFilter === 'not_declared'
+          ? ' - GV CHƯA KÊ KHAI'
+          : hoaNhapSummaryStatusFilter === 'gv_has_hn'
+            ? ' - GV DẠY CÓ HS HÒA NHẬP'
+            : hoaNhapSummaryStatusFilter === 'gv_no_hn'
+              ? ' - GV DẠY KHÔNG CÓ HS HÒA NHẬP'
+              : hoaNhapSummaryStatusFilter === 'gv_declared_no_hn'
+                ? ' - GV ĐÃ KÊ KHAI (KHÔNG CÓ HS HÒA NHẬP)'
+                : '';
+      if (hoaNhapSummaryCardFilter === 'approved') note += ' (GV ĐÃ DUYỆT)';
+      else if (hoaNhapSummaryCardFilter === 'unapproved') note += ' (GV CHƯA DUYỆT)';
+      return note;
+    }
+
     function toggleP2SummaryCardFilter(mode) {
       if (!mode || mode === 'all') {
         hoaNhapSummaryCardFilter = 'all';
@@ -26978,6 +27036,7 @@ function handleGetAllGdtcData() {
 
       let summaryRows = getFilteredHoaNhapSummaryRows(sem, hoaNhapSummaryViewMode).filter(r => {
         if (!r || r.isRejected) return false;
+        if (!matchesP2SummaryCardFilter(r)) return false;
         if (!r.teacherTk && (!r.teacherName || r.teacherName === 'Chưa có GV kê khai')) return true; // Lớp chưa có GV
         const cleanTk = String(r.teacherTk || '').trim().toLowerCase().replace(/^'+/, '');
         if (cleanTk === 'admin' || cleanTk === 'blt' || cleanTk === 'bgh' || cleanTk === 'quantri') return false;
@@ -26999,17 +27058,7 @@ function handleGetAllGdtcData() {
         if (!r.isIncompleteYear) totalPeriodsAllSchool += r.tongTiet;
       });
 
-      const filterTitleNote = hoaNhapSummaryStatusFilter === 'declared'
-        ? ' - GV ĐÃ KÊ KHAI'
-        : hoaNhapSummaryStatusFilter === 'not_declared'
-          ? ' - GV CHƯA KÊ KHAI'
-          : hoaNhapSummaryStatusFilter === 'gv_has_hn'
-            ? ' - GV DẠY CÓ HS HÒA NHẬP'
-            : hoaNhapSummaryStatusFilter === 'gv_no_hn'
-              ? ' - GV DẠY KHÔNG CÓ HS HÒA NHẬP'
-              : hoaNhapSummaryStatusFilter === 'gv_declared_no_hn'
-                ? ' - GV ĐÃ KÊ KHAI (KHÔNG CÓ HS HÒA NHẬP)'
-                : '';
+      const filterTitleNote = getP2SummaryReportTitleNote();
 
       if (titleEl) titleEl.textContent = `Báo Cáo Tổng Hợp Số Tiết Dạy Hòa Nhập Toàn Trường - ${semLabel}${filterTitleNote}`;
 
@@ -27659,17 +27708,7 @@ function handleGetAllGdtcData() {
       const todayMonth = String(now.getMonth() + 1).padStart(2, '0');
       const todayYear = now.getFullYear();
 
-      const filterTitleNote = hoaNhapSummaryStatusFilter === 'declared'
-        ? ' - GV ĐÃ KÊ KHAI'
-        : hoaNhapSummaryStatusFilter === 'not_declared'
-          ? ' - GV CHƯA KÊ KHAI'
-          : hoaNhapSummaryStatusFilter === 'gv_has_hn'
-            ? ' - GV DẠY CÓ HS HÒA NHẬP'
-            : hoaNhapSummaryStatusFilter === 'gv_no_hn'
-              ? ' - GV DẠY KHÔNG CÓ HS HÒA NHẬP'
-              : hoaNhapSummaryStatusFilter === 'gv_declared_no_hn'
-                ? ' - GV ĐÃ KÊ KHAI (KHÔNG CÓ HS HÒA NHẬP)'
-                : '';
+      const filterTitleNote = getP2SummaryReportTitleNote();
       const excelTitle = `BÁO CÁO TỔNG HỢP SỐ TIẾT DẠY HÒA NHẬP TOÀN TRƯỜNG - ${semUpper}${filterTitleNote}`;
       const excelHeaders = [
         "STT", "Họ và tên giáo viên", "Môn dạy", "Lớp dạy", "Họ và tên học sinh", "Ngày sinh", "Dạng khuyết tật", "Mức độ", "Số tiết thực dạy/tuần", "Số tuần thực dạy", "Tổng số tiết dạy"
