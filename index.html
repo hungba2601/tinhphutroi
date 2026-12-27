@@ -1593,26 +1593,38 @@
             </div>
           </div>
 
-          <!-- 5 Thẻ chỉ số tổng hợp toàn trường -->
-          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 pt-2">
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[11px] font-bold text-slate-500 uppercase block">Tổng số GV đã kê khai</span>
-              <span class="text-xl font-black text-slate-900" id="hn-sum-stat-total-teachers">0</span>
+          <!-- 7 Thẻ chỉ số tổng hợp toàn trường (nhấp để lọc) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5 pt-2">
+            <div id="hn-card-total-teachers" onclick="toggleP2SummaryCardFilter('all')" title="Nhấp để xem tất cả"
+              class="p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer transition hover:shadow-md">
+              <span class="text-[10.5px] font-bold text-slate-500 uppercase block truncate">Tổng số GV đã kê khai</span>
+              <span class="text-lg sm:text-xl font-black text-slate-900" id="hn-sum-stat-total-teachers">0</span>
             </div>
-            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
-              <span class="text-[11px] font-bold text-indigo-700 uppercase block">GV dạy hòa nhập</span>
-              <span class="text-xl font-black text-indigo-900" id="hn-sum-stat-hn-teachers">0</span>
+            <div id="hn-card-hn-teachers" onclick="toggleP2SummaryCardFilter('all')" title="Nhấp để xem tất cả GV dạy hòa nhập"
+              class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 cursor-pointer transition hover:shadow-md">
+              <span class="text-[10.5px] font-bold text-indigo-700 uppercase block truncate">GV dạy hòa nhập</span>
+              <span class="text-lg sm:text-xl font-black text-indigo-900" id="hn-sum-stat-hn-teachers">0</span>
             </div>
-            <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
-              <span class="text-[11px] font-bold text-teal-700 uppercase block">Lớp có HS hòa nhập</span>
-              <span class="text-xl font-black text-teal-900" id="hn-sum-stat-total-classes">0</span>
+            <div id="hn-card-approved-teachers" onclick="toggleP2SummaryCardFilter('approved')" title="Nhấp để lọc danh sách GV đã duyệt"
+              class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer transition hover:shadow-md">
+              <span class="text-[10.5px] font-bold text-emerald-700 uppercase block truncate">GV đã duyệt</span>
+              <span class="text-lg sm:text-xl font-black text-emerald-900" id="hn-sum-stat-approved-teachers">0</span>
             </div>
-            <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
-              <span class="text-[11px] font-bold text-purple-700 uppercase block">HS hòa nhập toàn trường</span>
-              <span class="text-xl font-black text-purple-900" id="hn-sum-stat-total-students">0</span>
+            <div id="hn-card-unapproved-teachers" onclick="toggleP2SummaryCardFilter('unapproved')" title="Nhấp để lọc danh sách GV chưa duyệt"
+              class="p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer transition hover:shadow-md">
+              <span class="text-[10.5px] font-bold text-amber-700 uppercase block truncate">GV chưa duyệt</span>
+              <span class="text-lg sm:text-xl font-black text-amber-900" id="hn-sum-stat-unapproved-teachers">0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+              <span class="text-[10.5px] font-bold text-teal-700 uppercase block truncate">Lớp có HS hòa nhập</span>
+              <span class="text-lg sm:text-xl font-black text-teal-900" id="hn-sum-stat-total-classes">0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-purple-50 border border-purple-200">
+              <span class="text-[10.5px] font-bold text-purple-700 uppercase block truncate">HS hòa nhập toàn trường</span>
+              <span class="text-lg sm:text-xl font-black text-purple-900" id="hn-sum-stat-total-students">0</span>
             </div>
             <div
-              class="p-3.5 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-700 text-white shadow-md shadow-indigo-600/20">
+              class="p-3 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-700 text-white shadow-md shadow-indigo-600/20">
               <span class="text-[11px] font-bold text-indigo-200 uppercase block">Tổng số tiết dạy hòa nhập</span>
               <span class="text-xl font-black text-white" id="hn-sum-stat-total-periods">0 tiết</span>
             </div>
@@ -3287,72 +3299,99 @@
           </div>
         </div>
 
-        <!-- Thẻ Thống Kê Tổng Quan (6 thẻ gọn gàng: tách riêng Tổng Vượt & Tổng Thiếu) -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+        <!-- Thẻ Thống Kê Tổng Quan (8 thẻ gọn gàng: thêm Đã duyệt & Chưa duyệt, nhấp vào để lọc danh sách bên dưới) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
 
-          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2.5">
+          <div id="p1-stat-card-all" onclick="toggleP1SummaryCardFilter('all')" title="Nhấp để hiển thị tất cả giáo viên"
+            class="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2 cursor-pointer transition hover:shadow-md">
             <div
-              class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base shrink-0">
+              class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm shrink-0">
               <i class="fa-solid fa-users"></i>
             </div>
             <div class="min-w-0">
-              <p class="text-[10.5px] font-bold text-slate-400 uppercase truncate">Tổng Giáo Viên</p>
-              <h4 id="stat-total-teachers" class="text-base sm:text-xl font-black text-slate-800">0</h4>
+              <p class="text-[10px] font-bold text-slate-400 uppercase truncate">Tổng Giáo Viên</p>
+              <h4 id="stat-total-teachers" class="text-base sm:text-lg font-black text-slate-800">0</h4>
             </div>
           </div>
 
-          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2.5">
+          <div id="p1-stat-card-declared" onclick="toggleP1SummaryCardFilter('declared')" title="Nhấp để lọc GV đã kê khai"
+            class="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2 cursor-pointer transition hover:shadow-md">
             <div
-              class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0">
+              class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm shrink-0">
               <i class="fa-solid fa-file-circle-check"></i>
             </div>
             <div class="min-w-0">
-              <p id="stat-submitted-label" class="text-[10.5px] font-bold text-slate-400 uppercase truncate">Đã Kê Khai (HK1)</p>
-              <h4 id="stat-submitted-teachers" class="text-base sm:text-xl font-black text-emerald-700">0</h4>
+              <p id="stat-submitted-label" class="text-[10px] font-bold text-slate-400 uppercase truncate">Đã Kê Khai (HK1)</p>
+              <h4 id="stat-submitted-teachers" class="text-base sm:text-lg font-black text-emerald-700">0</h4>
             </div>
           </div>
 
-          <div class="bg-white p-3 rounded-2xl border border-rose-200 shadow-sm flex items-center gap-2.5 bg-rose-50/40">
+          <div id="p1-stat-card-approved" onclick="toggleP1SummaryCardFilter('approved')" title="Nhấp để lọc GV đã duyệt"
+            class="bg-white p-2.5 rounded-2xl border border-sky-200 bg-sky-50/40 shadow-sm flex items-center gap-2 cursor-pointer transition hover:shadow-md">
             <div
-              class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-base shrink-0">
+              class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm shrink-0">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-sky-600 uppercase truncate">GV Đã Duyệt</p>
+              <h4 id="stat-approved-teachers" class="text-base sm:text-lg font-black text-sky-800">0</h4>
+            </div>
+          </div>
+
+          <div id="p1-stat-card-unapproved" onclick="toggleP1SummaryCardFilter('unapproved')" title="Nhấp để lọc GV đã kê khai nhưng chưa duyệt"
+            class="bg-white p-2.5 rounded-2xl border border-amber-200 bg-amber-50/40 shadow-sm flex items-center gap-2 cursor-pointer transition hover:shadow-md">
+            <div
+              class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm shrink-0">
+              <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-amber-600 uppercase truncate">GV Chưa Duyệt</p>
+              <h4 id="stat-unapproved-teachers" class="text-base sm:text-lg font-black text-amber-800">0</h4>
+            </div>
+          </div>
+
+          <div id="p1-stat-card-rejected" onclick="toggleP1SummaryCardFilter('rejected')" title="Nhấp để lọc GV từ chối"
+            class="bg-white p-2.5 rounded-2xl border border-rose-200 shadow-sm flex items-center gap-2 bg-rose-50/40 cursor-pointer transition hover:shadow-md">
+            <div
+              class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-sm shrink-0">
               <i class="fa-solid fa-ban"></i>
             </div>
             <div class="min-w-0">
-              <p class="text-[10.5px] font-bold text-rose-500 uppercase truncate">GV Từ Chối</p>
-              <h4 id="stat-rejected-teachers" class="text-base sm:text-xl font-black text-rose-700">0</h4>
+              <p class="text-[10px] font-bold text-rose-500 uppercase truncate">GV Từ Chối</p>
+              <h4 id="stat-rejected-teachers" class="text-base sm:text-lg font-black text-rose-700">0</h4>
             </div>
           </div>
 
-          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2.5">
+          <div class="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2">
             <div id="stat-card3-icon-wrap"
-              class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base shrink-0">
+              class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-sm shrink-0">
               <i class="fa-solid fa-calendar-day"></i>
             </div>
             <div class="min-w-0">
-              <p id="stat-card3-label" class="text-[10.5px] font-bold text-slate-400 uppercase truncate">Tổng Thực Dạy HK1</p>
-              <h4 id="stat-card3-val" class="text-base sm:text-xl font-black text-teal-700">0 tiết</h4>
+              <p id="stat-card3-label" class="text-[10px] font-bold text-slate-400 uppercase truncate">Tổng Thực Dạy HK1</p>
+              <h4 id="stat-card3-val" class="text-base sm:text-lg font-black text-teal-700">0 tiết</h4>
             </div>
           </div>
 
-          <div
-            class="bg-white p-3 rounded-2xl border border-emerald-200 shadow-sm bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center text-base shrink-0">
+          <div id="p1-stat-card-overtime" onclick="toggleP1SummaryCardFilter('overtime')" title="Nhấp để lọc GV vượt tiết"
+            class="bg-white p-2.5 rounded-2xl border border-emerald-200 shadow-sm bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center gap-2 cursor-pointer transition hover:shadow-md">
+            <div class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center text-sm shrink-0">
               <i class="fa-solid fa-award"></i>
             </div>
             <div class="min-w-0">
-              <p id="stat-card4-label" class="text-[10.5px] font-black uppercase text-emerald-100 truncate">Tổng Vượt Tiết HK1</p>
-              <h4 id="stat-card4-val" class="text-base sm:text-xl font-black text-amber-300">0 tiết</h4>
+              <p id="stat-card4-label" class="text-[10px] font-black uppercase text-emerald-100 truncate">Tổng Vượt Tiết HK1</p>
+              <h4 id="stat-card4-val" class="text-base sm:text-lg font-black text-amber-300">0 tiết</h4>
             </div>
           </div>
 
-          <div
-            class="bg-white p-3 rounded-2xl border border-rose-300 shadow-sm bg-gradient-to-br from-rose-500 to-red-700 text-white flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center text-base shrink-0">
+          <div id="p1-stat-card-deficit" onclick="toggleP1SummaryCardFilter('deficit')" title="Nhấp để lọc GV thiếu tiết"
+            class="bg-white p-2.5 rounded-2xl border border-rose-300 shadow-sm bg-gradient-to-br from-rose-500 to-red-700 text-white flex items-center gap-2 cursor-pointer transition hover:shadow-md">
+            <div class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center text-sm shrink-0">
               <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div class="min-w-0">
-              <p id="stat-card5-label" class="text-[10.5px] font-black uppercase text-rose-100 truncate">Tổng Thiếu Tiết HK1</p>
-              <h4 id="stat-card5-val" class="text-base sm:text-xl font-black text-white">0 tiết</h4>
+              <p id="stat-card5-label" class="text-[10px] font-black uppercase text-rose-100 truncate">Tổng Thiếu Tiết HK1</p>
+              <h4 id="stat-card5-val" class="text-base sm:text-lg font-black text-white">0 tiết</h4>
             </div>
           </div>
 
@@ -17649,6 +17688,37 @@ function handleGetAllGdtcData() {
       renderAdminSummaryTable();
     }
 
+    let p1SummaryCardFilter = 'all';
+
+    function toggleP1SummaryCardFilter(mode) {
+      if (!mode || mode === 'all') {
+        p1SummaryCardFilter = 'all';
+      } else {
+        p1SummaryCardFilter = (p1SummaryCardFilter === mode) ? 'all' : mode;
+      }
+      renderAdminSummaryTable();
+    }
+
+    function updateP1SummaryCardHighlights() {
+      const map = {
+        all: 'p1-stat-card-all',
+        declared: 'p1-stat-card-declared',
+        approved: 'p1-stat-card-approved',
+        unapproved: 'p1-stat-card-unapproved',
+        rejected: 'p1-stat-card-rejected',
+        overtime: 'p1-stat-card-overtime',
+        deficit: 'p1-stat-card-deficit'
+      };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k]);
+        if (!el) return;
+        const isActive = p1SummaryCardFilter === k && k !== 'all';
+        el.classList.toggle('ring-2', isActive);
+        el.classList.toggle('ring-sky-500', isActive);
+        el.classList.toggle('ring-offset-1', isActive);
+      });
+    }
+
     function renderAdminSummaryTable() {
       const thead = document.getElementById('admin-summary-thead');
       const tbody = document.getElementById('admin-summary-tbody');
@@ -17658,10 +17728,11 @@ function handleGetAllGdtcData() {
       tbody.innerHTML = "";
 
       updateAdminSummaryFilterButtons();
+      updateP1SummaryCardHighlights();
 
       const activeList = getSummaryTeachersList();
       let totalTeachers = activeList.length;
-      let filteredTeachers = activeList.filter(t => {
+      let baseTeachers = activeList.filter(t => {
         const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
         if (adminSummaryOvertimeFilter === 'overtime') return ov > 0;
         if (adminSummaryOvertimeFilter === 'no_overtime') return ov <= 0;
@@ -17671,6 +17742,8 @@ function handleGetAllGdtcData() {
       let submittedTeachersHk1 = 0;
       let submittedTeachersHk2 = 0;
       let submittedTeachersAll = 0;
+      let approvedTeachersCount = 0;
+      let unapprovedTeachersCount = 0;
 
       let sumHk1QuotaTotal = 0;
       let sumHk2QuotaTotal = 0;
@@ -17679,9 +17752,17 @@ function handleGetAllGdtcData() {
       let sumYearPosOvertime = 0, sumYearDeficit = 0;
       let hasAnyBothDeclared = false;
 
-      filteredTeachers.forEach(t => {
+      baseTeachers.forEach(t => {
         if (isTeacherRejectedInP1(t)) return;
         const stats = calculateTeacherOvertimeTotals(t.dataJson);
+        const isDeclaredInSem = adminSummarySemester === 'hk1'
+          ? stats.hasDeclaredHk1
+          : (adminSummarySemester === 'hk2' ? stats.hasDeclaredHk2 : stats.hasDeclared);
+        if (isTeacherApprovedInP1(t)) {
+          approvedTeachersCount++;
+        } else if (isDeclaredInSem && !isTeacherMaternityLeave(t, 'p1')) {
+          unapprovedTeachersCount++;
+        }
         if (stats.hasDeclaredHk1) {
           submittedTeachersHk1++;
           sumHk1QuotaTotal += stats.hk1Quota;
@@ -17705,6 +17786,29 @@ function handleGetAllGdtcData() {
         }
       });
 
+      const filteredTeachers = baseTeachers.filter(t => {
+        if (p1SummaryCardFilter === 'all') return true;
+        const isRej = isTeacherRejectedInP1(t);
+        if (p1SummaryCardFilter === 'rejected') return isRej;
+        if (isRej) return false;
+        const st = calculateTeacherOvertimeTotals(t.dataJson);
+        const isDeclaredInSem = adminSummarySemester === 'hk1'
+          ? st.hasDeclaredHk1
+          : (adminSummarySemester === 'hk2' ? st.hasDeclaredHk2 : st.hasDeclared);
+        if (p1SummaryCardFilter === 'declared') return !!isDeclaredInSem;
+        if (p1SummaryCardFilter === 'approved') return isTeacherApprovedInP1(t);
+        if (p1SummaryCardFilter === 'unapproved') return !!isDeclaredInSem && !isTeacherMaternityLeave(t, 'p1') && !isTeacherApprovedInP1(t);
+        const ov = adminSummarySemester === 'hk1' ? st.hk1Overtime : (adminSummarySemester === 'hk2' ? st.hk2Overtime : st.yearOvertime);
+        if (p1SummaryCardFilter === 'overtime') return !!isDeclaredInSem && ov > 0;
+        if (p1SummaryCardFilter === 'deficit') return !!isDeclaredInSem && ov < 0;
+        return true;
+      });
+
+      const approvedEl = document.getElementById('stat-approved-teachers');
+      if (approvedEl) approvedEl.textContent = approvedTeachersCount;
+      const unapprovedEl = document.getElementById('stat-unapproved-teachers');
+      if (unapprovedEl) unapprovedEl.textContent = unapprovedTeachersCount;
+
       // Cập nhật Header & Tiêu đề bảng
       const titleEl = document.getElementById('admin-summary-table-title');
       const subEl = document.getElementById('admin-summary-table-sub');
@@ -17722,7 +17826,7 @@ function handleGetAllGdtcData() {
         if (adminSummaryOvertimeFilter === 'all') {
           totalTeachersEl.textContent = totalTeachers;
         } else {
-          totalTeachersEl.innerHTML = `<span class="text-emerald-700">${filteredTeachers.length}</span><span class="text-xs text-slate-400 font-semibold"> / ${totalTeachers} GV</span>`;
+          totalTeachersEl.innerHTML = `<span class="text-emerald-700">${baseTeachers.length}</span><span class="text-xs text-slate-400 font-semibold"> / ${totalTeachers} GV</span>`;
         }
       }
       const rejectedTeachersEl = document.getElementById('stat-rejected-teachers');
@@ -17739,6 +17843,17 @@ function handleGetAllGdtcData() {
       } else if (adminSummaryOvertimeFilter === 'no_overtime') {
         filterSubtitleTag = " • ĐANG LỌC: KHÔNG VƯỢT ĐỊNH MỨC (≤ 0 TIẾT)";
         filterFooterTag = " KHÔNG VƯỢT ĐỊNH MỨC";
+      }
+      const cardFilterTagMap = {
+        declared: " • ĐÃ KÊ KHAI",
+        approved: " • GV ĐÃ DUYỆT",
+        unapproved: " • GV CHƯA DUYỆT",
+        rejected: " • GV TỪ CHỐI",
+        overtime: " • VƯỢT TIẾT",
+        deficit: " • THIẾU TIẾT"
+      };
+      if (p1SummaryCardFilter && p1SummaryCardFilter !== 'all' && cardFilterTagMap[p1SummaryCardFilter]) {
+        filterSubtitleTag += cardFilterTagMap[p1SummaryCardFilter];
       }
 
       const schoolSpec = getSchoolLevelSpec();
@@ -17911,7 +18026,7 @@ function handleGetAllGdtcData() {
         if (titleEl) titleEl.textContent = "Bảng Kê Tổng Hợp Số Tiết Dạy Vượt Định Mức - Học Kỳ 1";
         if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Học Kỳ 1 (18 tuần thực dạy)` + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (HK1)";
-        if (statSubVal) statSubVal.textContent = `${submittedTeachersHk1} / ${filteredTeachers.length}`;
+        if (statSubVal) statSubVal.textContent = `${submittedTeachersHk1} / ${baseTeachers.length}`;
         if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy HK1";
         if (statCard3Val) statCard3Val.textContent = formatNumber(sumHk1Actual) + " tiết";
         if (statCard4Label) statCard4Label.textContent = "Tổng Vượt Tiết HK1";
@@ -17924,7 +18039,7 @@ function handleGetAllGdtcData() {
         if (titleEl) titleEl.textContent = "Bảng Kê Tổng Hợp Số Tiết Dạy Vượt Định Mức - Học Kỳ 2";
         if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Học Kỳ 2 (17 tuần thực dạy)` + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (HK2)";
-        if (statSubVal) statSubVal.textContent = `${submittedTeachersHk2} / ${filteredTeachers.length}`;
+        if (statSubVal) statSubVal.textContent = `${submittedTeachersHk2} / ${baseTeachers.length}`;
         if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy HK2";
         if (statCard3Val) statCard3Val.textContent = formatNumber(sumHk2Actual) + " tiết";
         if (statCard4Label) statCard4Label.textContent = "Tổng Vượt Tiết HK2";
@@ -17938,7 +18053,7 @@ function handleGetAllGdtcData() {
         if (titleEl) titleEl.textContent = "BẢNG KÊ TỔNG HỢP TIẾT DẠY VƯỢT ĐỊNH MỨC TOÀN TRƯỜNG - CẢ NĂM HỌC";
         if (subEl) subEl.textContent = `Cấp ${schoolSpec.label}: ĐM chuẩn ${schoolSpec.baseQuota}t/tuần (TT 99/2026) | Cả năm: 35 tuần thực dạy (HK1: 18t, HK2: 17t)` + filterSubtitleTag;
         if (statSubLabel) statSubLabel.textContent = "Đã Kê Khai (Cả Năm)";
-        if (statSubVal) statSubVal.textContent = `${submittedTeachersAll} / ${filteredTeachers.length}`;
+        if (statSubVal) statSubVal.textContent = `${submittedTeachersAll} / ${baseTeachers.length}`;
         if (statCard3Label) statCard3Label.textContent = "Tổng Thực Dạy Cả Năm";
         if (statCard3Val) statCard3Val.textContent = formatNumber(sumHk1Actual + sumHk2Actual) + " tiết";
         if (statCard4Label) statCard4Label.textContent = "Tổng Vượt Cả Năm";
@@ -25313,9 +25428,38 @@ function handleGetAllGdtcData() {
       });
     }
 
+    let hoaNhapSummaryCardFilter = 'all';
+
+    function toggleP2SummaryCardFilter(mode) {
+      if (!mode || mode === 'all') {
+        hoaNhapSummaryCardFilter = 'all';
+      } else {
+        hoaNhapSummaryCardFilter = (hoaNhapSummaryCardFilter === mode) ? 'all' : mode;
+      }
+      renderHoaNhapAdminSummaryTable();
+    }
+
+    function updateP2SummaryCardHighlights() {
+      const cardApproved = document.getElementById('hn-card-approved-teachers');
+      const cardUnapproved = document.getElementById('hn-card-unapproved-teachers');
+      if (cardApproved) {
+        const active = hoaNhapSummaryCardFilter === 'approved';
+        cardApproved.classList.toggle('ring-2', active);
+        cardApproved.classList.toggle('ring-emerald-500', active);
+        cardApproved.classList.toggle('ring-offset-1', active);
+      }
+      if (cardUnapproved) {
+        const active = hoaNhapSummaryCardFilter === 'unapproved';
+        cardUnapproved.classList.toggle('ring-2', active);
+        cardUnapproved.classList.toggle('ring-amber-500', active);
+        cardUnapproved.classList.toggle('ring-offset-1', active);
+      }
+    }
+
     // Render Tab 2: Tổng Hợp Toàn Trường (Dạy Hòa Nhập) - 11 cột chuẩn như cũ
     function renderHoaNhapAdminSummaryTable() {
       updateHoaNhapSummaryClassButtonLabel();
+      updateP2SummaryCardHighlights();
       const tbody = document.getElementById('hn-admin-summary-tbody');
       const thead = document.getElementById('hn-admin-summary-thead');
       const tfoot = document.getElementById('hn-admin-summary-tfoot');
@@ -25370,7 +25514,32 @@ function handleGetAllGdtcData() {
       });
 
       // Tạo các dòng tổng hợp theo lớp từ 6A1 -> 9A14 (hoặc theo GV) đã qua bộ lọc
-      const summaryRows = getFilteredHoaNhapSummaryRows(hoaNhapAdminActiveSem, hoaNhapSummaryViewMode);
+      const allSummaryRows = getFilteredHoaNhapSummaryRows(hoaNhapAdminActiveSem, hoaNhapSummaryViewMode);
+
+      // Đếm số GV đã duyệt / chưa duyệt trên tập dòng trước khi áp lọc thẻ
+      const approvedTeachersSetP2 = new Set();
+      const unapprovedTeachersSetP2 = new Set();
+      allSummaryRows.forEach(r => {
+        if (!r || !r.teacherTk || r.isNoHnRow || !r.isDeclared || r.isRejected) return;
+        const normTk = normalizeUsername(r.teacherTk);
+        const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
+        if (tObj && isTeacherApprovedInP2(tObj)) approvedTeachersSetP2.add(normTk);
+        else if (tObj && !isTeacherMaternityLeave(tObj, 'p2')) unapprovedTeachersSetP2.add(normTk);
+      });
+      const statApprovedP2 = document.getElementById('hn-sum-stat-approved-teachers');
+      if (statApprovedP2) statApprovedP2.textContent = approvedTeachersSetP2.size;
+      const statUnapprovedP2 = document.getElementById('hn-sum-stat-unapproved-teachers');
+      if (statUnapprovedP2) statUnapprovedP2.textContent = unapprovedTeachersSetP2.size;
+
+      const summaryRows = allSummaryRows.filter(r => {
+        if (hoaNhapSummaryCardFilter === 'all') return true;
+        if (!r || !r.teacherTk || r.isNoHnRow || r.isRejected) return false;
+        const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
+        if (!tObj) return false;
+        if (hoaNhapSummaryCardFilter === 'approved') return isTeacherApprovedInP2(tObj);
+        if (hoaNhapSummaryCardFilter === 'unapproved') return !!r.isDeclared && !isTeacherMaternityLeave(tObj, 'p2') && !isTeacherApprovedInP2(tObj);
+        return true;
+      });
 
       // Tính tổng số tiết thực dạy/tuần và tổng tiết toàn trường trực tiếp từ danh sách các dòng hiển thị
       let totalPeriodsAllSchool = 0;
