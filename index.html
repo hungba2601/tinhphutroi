@@ -809,7 +809,7 @@
     <!-- Header Phân Hệ 2 -->
     <header
       class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl sticky top-0 z-30 border-b border-indigo-800/40">
-      <div class="max-w-full mx-auto px-3 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-3">
         <!-- Logo & Title -->
         <div class="flex items-center gap-3">
           <div
@@ -905,7 +905,7 @@
     <!-- ==========================================
          A. GIAO DIỆN GIÁO VIÊN: KÊ KHAI TIẾT DẠY HÒA NHẬP
          ========================================== -->
-    <main id="hoanhap-teacher-view" class="max-w-full mx-auto px-2 sm:px-5 py-4 sm:py-6 w-full flex-grow space-y-4">
+    <main id="hoanhap-teacher-view" class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6 w-full flex-grow space-y-4">
       <!-- 2 TAB CHO GIÁO VIÊN: 1. KÊ KHAI TIẾT DẠY | 2. DANH SÁCH HS HÒA NHẬP -->
       <div class="flex items-center gap-2 p-1.5 bg-white rounded-2xl border border-slate-200 shadow-xs flex-wrap">
         <button type="button" onclick="switchHoaNhapTeacherTab('declaration')" id="btn-hn-teacher-tab-declaration"
@@ -1372,7 +1372,7 @@
          B. GIAO DIỆN QUẢN TRỊ / BGH: PHÂN HỆ 2
          ========================================== -->
     <main id="hoanhap-admin-view"
-      class="max-w-full mx-auto px-2 sm:px-5 py-4 sm:py-6 w-full flex-grow space-y-4 hidden">
+      class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6 w-full flex-grow space-y-4 hidden">
       <!-- 3 TAB QUẢN TRỊ HÒA NHẬP -->
       <div class="flex items-center gap-2 p-1.5 bg-white rounded-2xl border border-slate-200 shadow-xs flex-wrap">
         <button type="button" onclick="switchHoaNhapAdminTab('teachers')" id="btn-hn-tab-teachers"
@@ -1529,56 +1529,56 @@
 
         <!-- Bộ lọc & Thống kê toàn trường -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 space-y-4">
-          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <!-- Bộ chọn kỳ -->
-            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit border border-slate-200 shrink-0">
+            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit border border-slate-200">
               <button type="button" onclick="switchHoaNhapAdminSem('hk1')" id="btn-hn-admin-sem-hk1"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow-sm">
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm">
                 <span>Học Kỳ 1 (18 tuần)</span>
               </button>
               <button type="button" onclick="switchHoaNhapAdminSem('hk2')" id="btn-hn-admin-sem-hk2"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
                 <span>Học Kỳ 2 (17 tuần)</span>
               </button>
               <button type="button" onclick="switchHoaNhapAdminSem('all')" id="btn-hn-admin-sem-all"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
                 <span>Cả Năm (Tổng hợp)</span>
               </button>
             </div>
 
             <!-- Chế độ xem: Theo Lớp (Mặc định), Theo Giáo Viên, hoặc Theo Môn -> Lớp -->
-            <div class="flex flex-wrap items-center gap-1.5 p-1 bg-indigo-50 border border-indigo-200 rounded-xl w-fit shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 p-1 bg-indigo-50 border border-indigo-200 rounded-xl w-fit">
               <button type="button" onclick="switchHoaNhapSummaryViewMode('by_class')" id="btn-hn-sum-mode-class"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-xs">
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs">
                 <i class="fa-solid fa-layer-group"></i>
                 <span id="btn-hn-sum-mode-class-text">Sắp Xếp Theo Lớp</span>
               </button>
               <button type="button" onclick="switchHoaNhapSummaryViewMode('by_teacher')" id="btn-hn-sum-mode-teacher"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-indigo-900">
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900">
                 <i class="fa-solid fa-user-tie"></i>
                 <span>Sắp Xếp Theo Giáo Viên</span>
               </button>
               <button type="button" onclick="switchHoaNhapSummaryViewMode('by_subject')" id="btn-hn-sum-mode-subject"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-indigo-900">
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900">
                 <i class="fa-solid fa-book-open"></i>
                 <span>Sắp Xếp Theo Môn → Lớp</span>
               </button>
             </div>
 
             <!-- Nút Duyệt tất cả, Xuất PDF & Excel toàn trường -->
-            <div class="flex items-center gap-2 flex-wrap xl:flex-nowrap shrink-0">
+            <div class="flex items-center gap-2 flex-wrap">
               <button type="button" id="btn-p2-approve-all" onclick="approveAllVisibleTeachers('p2')"
-                class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap shadow-xs active:scale-95">
+                class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95">
                 <i class="fa-solid fa-check-double"></i>
                 <span>Duyệt tất cả</span>
               </button>
               <button type="button" onclick="exportHoaNhapAdminPdf()"
-                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap shadow-xs active:scale-95">
+                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95">
                 <i class="fa-solid fa-file-pdf"></i>
                 <span>Xuất PDF Báo Cáo</span>
               </button>
               <button type="button" onclick="exportHoaNhapAdminExcel()"
-                class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap shadow-xs active:scale-95">
+                class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95">
                 <i class="fa-solid fa-file-excel"></i>
                 <span>Xuất Excel Báo Cáo</span>
               </button>
@@ -1720,7 +1720,7 @@
     </main>
 
     <!-- Footer Phân Hệ 2 -->
-    <footer class="max-w-full mx-auto px-4 text-center text-xs text-slate-400 py-3" id="hoanhap-footer-school-name">
+    <footer class="max-w-[1600px] mx-auto px-4 text-center text-xs text-slate-400 py-3" id="hoanhap-footer-school-name">
       Trường THCS An Nhơn - Hệ thống Quản Lý & Tính Tiết Phụ Trội Dạy Hòa Nhập • Tác giả: Nguyễn Phi Hùng (Zalo:
       0938750424)
     </footer>
@@ -1733,7 +1733,7 @@
     <!-- Header Phân Hệ 3 -->
     <header
       class="bg-gradient-to-r from-slate-900 via-amber-950 to-slate-900 text-white shadow-xl sticky top-0 z-30 border-b border-amber-800/40">
-      <div class="max-w-full mx-auto px-3 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-3">
         <!-- Logo & Title -->
         <div class="flex items-center gap-3">
           <div
@@ -17384,10 +17384,18 @@ function handleGetAllGdtcData() {
     async function approveAllVisibleTeachers(sub) {
       let targets = [];
       if (sub === 'p1') {
-        const list = getFilteredSummaryTeachers ? getFilteredSummaryTeachers() : [];
-        targets = list.filter(t => {
+        const activeList = typeof getSummaryTeachersList === 'function' ? getSummaryTeachersList() : [];
+        const filteredTeachers = activeList.filter(t => {
+          const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
+          if (adminSummaryOvertimeFilter === 'overtime') return ov > 0;
+          if (adminSummaryOvertimeFilter === 'no_overtime') return ov <= 0;
+          return true;
+        });
+        targets = filteredTeachers.filter(t => {
           if (!t || isTeacherMaternityLeave(t, 'p1') || isTeacherRejectedInP1(t) || isTeacherApprovedInP1(t)) return false;
-          const st = calculateTeacherPeriodStats(t.dataJson, false, t);
+          const st = calculateTeacherOvertimeTotals(t.dataJson);
+          if (adminSummarySemester === 'hk1') return !!st.hasDeclaredHk1;
+          if (adminSummarySemester === 'hk2') return !!st.hasDeclaredHk2;
           return !!st.hasDeclared;
         });
       } else if (sub === 'p2') {
@@ -25266,14 +25274,14 @@ function handleGetAllGdtcData() {
               onclick="switchHoaNhapSummaryViewMode('by_class')" title="Nhấp để sắp xếp theo Lớp dạy (6A1 → 9A14)">
               Lớp Dạy <i class="fa-solid ${hoaNhapSummaryViewMode === 'by_class' ? 'fa-arrow-down-1-9 text-indigo-700' : 'fa-sort text-slate-400'} text-[10px] ml-0.5"></i>
             </th>
-            <th class="py-3 px-3 text-left min-w-[170px] border-r border-slate-200">Họ và tên học sinh</th>
-            <th class="py-3 px-3 text-center w-32 border-r border-slate-200">Ngày sinh</th>
-            <th class="py-3 px-3 text-left min-w-[160px] border-r border-slate-200">Dạng Khuyết Tật</th>
-            <th class="py-3 px-3 text-center w-20 border-r border-slate-200">Mức Độ</th>
-            <th class="py-3 px-3 text-center w-24 bg-indigo-100/40 text-indigo-950 font-black border-r border-slate-200">Số tiết/tuần</th>
-            <th class="py-3 px-3 text-center w-20 bg-indigo-100/40 text-indigo-950 font-black border-r border-slate-200">Số tuần</th>
-            <th class="py-3 px-3 text-center w-28 bg-purple-100/50 text-purple-950 font-black border-r border-slate-200">Tổng tiết dạy</th>
-            <th class="py-3 px-2 w-16 text-center">Thao tác</th>
+            <th class="py-3 px-2.5 text-left min-w-[150px] border-r border-slate-200">Họ và tên học sinh</th>
+            <th class="py-3 px-2 text-center w-24 border-r border-slate-200">Ngày sinh</th>
+            <th class="py-3 px-2.5 text-left w-36 max-w-[150px] border-r border-slate-200">Dạng Khuyết Tật</th>
+            <th class="py-3 px-2 text-center w-20 border-r border-slate-200">Mức Độ</th>
+            <th class="py-3 px-2 text-center w-20 bg-indigo-100/40 text-indigo-950 font-black border-r border-slate-200">Số tiết/tuần</th>
+            <th class="py-3 px-2 text-center w-16 bg-indigo-100/40 text-indigo-950 font-black border-r border-slate-200">Số tuần</th>
+            <th class="py-3 px-2 text-center w-24 bg-purple-100/50 text-purple-950 font-black border-r border-slate-200">Tổng tiết dạy</th>
+            <th class="py-3 px-2 min-w-[155px] text-center">Thao tác</th>
           </tr>
         `;
       }
@@ -25378,9 +25386,29 @@ function handleGetAllGdtcData() {
         return;
       }
 
+      // Khi ở chế độ Sắp Xếp Theo Giáo Viên, gộp cột Thao tác theo từng giáo viên (1 cụm nút Duyệt / Từ chối / Xem cho cùng 1 GV)
+      const isByTeacherMode = hoaNhapSummaryViewMode === 'by_teacher';
+      const actionRowSpans = new Array(summaryRows.length).fill(1);
+      if (isByTeacherMode && summaryRows.length > 0) {
+        const getGroupKey = (row) => (row && row.teacherTk) ? normalizeUsername(row.teacherTk) : ('name:' + String(row?.teacherName || '').trim().toLowerCase());
+        let gStart = 0;
+        while (gStart < summaryRows.length) {
+          const gKey = getGroupKey(summaryRows[gStart]);
+          let gEnd = gStart + 1;
+          while (gEnd < summaryRows.length && getGroupKey(summaryRows[gEnd]) === gKey) {
+            gEnd++;
+          }
+          const span = gEnd - gStart;
+          actionRowSpans[gStart] = span;
+          for (let k = gStart + 1; k < gEnd; k++) actionRowSpans[k] = 0;
+          gStart = gEnd;
+        }
+      }
+
       summaryRows.forEach((r, idx) => {
         const tr = document.createElement('tr');
-        const isNewClassBorder = r.isClassFirstRow && idx > 0 ? "border-t-2 border-indigo-200 " : "";
+        const isNewTeacherGroup = isByTeacherMode && idx > 0 && actionRowSpans[idx] > 0;
+        const isNewClassBorder = ((r.isClassFirstRow && idx > 0) || isNewTeacherGroup) ? "border-t-2 border-indigo-200 " : "";
         tr.className = isNewClassBorder + (idx % 2 === 0 ? "bg-white hover:bg-indigo-50/20 transition align-middle" : "bg-slate-50/70 hover:bg-indigo-50/20 transition align-middle");
 
         const safeTk = (r.teacherTk || "").replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -25461,44 +25489,45 @@ function handleGetAllGdtcData() {
           <td class="py-3 px-3 text-center text-slate-700 text-xs border-r border-slate-200 leading-snug">
             ${studentBirthsHtml}
           </td>
-          <td class="py-3 px-3 text-left text-slate-700 text-xs border-r border-slate-200 leading-snug">
+          <td class="py-3 px-2.5 text-left text-slate-700 text-xs border-r border-slate-200 leading-snug max-w-[150px]">
             ${disabilityHtml}
           </td>
-          <td class="py-3 px-3 text-center border-r border-slate-200">
+          <td class="py-3 px-2 text-center border-r border-slate-200">
             ${levelsHtml}
           </td>
-          <td class="py-3 px-3 text-center font-black text-indigo-950 bg-indigo-50/30 border-r border-slate-200">${formatNumber(r.tietTuan)}</td>
-          <td class="py-3 px-3 text-center text-slate-700 border-r border-slate-200">${formatNumber(r.soTuan)}</td>
-          <td class="py-3 px-3 text-center font-black ${r.isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50/50' : 'text-purple-950 bg-purple-100/40'} text-sm border-r border-slate-200">${r.isIncompleteYear ? '--' : formatNumber(r.tongTiet)}</td>
-          <td class="py-3 px-2 text-center whitespace-nowrap">
+          <td class="py-3 px-2 text-center font-black text-indigo-950 bg-indigo-50/30 border-r border-slate-200">${formatNumber(r.tietTuan)}</td>
+          <td class="py-3 px-2 text-center text-slate-700 border-r border-slate-200">${formatNumber(r.soTuan)}</td>
+          <td class="py-3 px-2 text-center font-black ${r.isIncompleteYear ? 'text-slate-400 font-normal italic bg-slate-50/50' : 'text-purple-950 bg-purple-100/40'} text-sm border-r border-slate-200">${r.isIncompleteYear ? '--' : formatNumber(r.tongTiet)}</td>
+          ${actionRowSpans[idx] > 0 ? `
+          <td ${actionRowSpans[idx] > 1 ? `rowspan="${actionRowSpans[idx]}"` : ''} class="py-3 px-2 text-center whitespace-nowrap align-middle ${actionRowSpans[idx] > 1 ? 'bg-white/90 border-l border-slate-200' : ''}">
             ${r.teacherTk ? (() => {
               const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
               const isApprovedP2 = !!(tObj && isTeacherApprovedInP2(tObj));
               return `
-              <div class="inline-flex items-center justify-center gap-1 flex-wrap">
+              <div class="inline-flex items-center justify-center gap-1">
                 <button type="button" onclick="openAdminViewTeacherHoaNhapModal('${safeTk}')"
-                  class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white transition flex items-center justify-center"
+                  class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white transition flex items-center justify-center shrink-0"
                   title="Xem chi tiết sổ của giáo viên này">
                   <i class="fa-solid fa-eye text-xs"></i>
                 </button>
                 ${isApprovedP2 ? `
-                  <span class="px-2 h-7 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 inline-flex items-center justify-center gap-1 text-[10.5px] font-black" title="Đã duyệt">
+                  <span class="px-2 h-7 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 inline-flex items-center justify-center gap-1 text-[10.5px] font-black shrink-0" title="Đã duyệt">
                     <i class="fa-solid fa-circle-check"></i><span>Đã duyệt</span>
                   </span>
                   <button type="button" onclick="toggleApproveTeacher('p2', '${safeTk}', false, this)"
-                    class="px-2 h-7 rounded-lg bg-slate-100 hover:bg-amber-600 hover:text-white text-slate-700 border border-slate-300 transition flex items-center justify-center gap-1 text-[10.5px] font-bold"
+                    class="px-2 h-7 rounded-lg bg-slate-100 hover:bg-amber-600 hover:text-white text-slate-700 border border-slate-300 transition flex items-center justify-center gap-1 text-[10.5px] font-bold shrink-0"
                     title="Bỏ duyệt để trả về trạng thái cũ">
                     <i class="fa-solid fa-rotate-left"></i><span>Bỏ duyệt</span>
                   </button>
                 ` : `
                   <button type="button" onclick="toggleApproveTeacher('p2', '${safeTk}', true, this)"
-                    class="px-2 h-7 rounded-lg bg-sky-50 hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 transition flex items-center justify-center gap-1 text-[10.5px] font-bold"
+                    class="px-2 h-7 rounded-lg bg-sky-50 hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 transition flex items-center justify-center gap-1 text-[10.5px] font-bold shrink-0"
                     title="Duyệt kê khai của giáo viên này">
                     <i class="fa-solid fa-check"></i><span>Duyệt</span>
                   </button>
                 `}
                 <button type="button" onclick="openRejectDeclarationModal('p2', '${safeTk}')"
-                  class="px-2 h-7 rounded-lg ${r.isRejected ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[10.5px] font-bold"
+                  class="px-2 h-7 rounded-lg ${r.isRejected ? 'bg-rose-600 text-white' : 'bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200'} transition flex items-center justify-center gap-1 text-[10.5px] font-bold shrink-0"
                   title="${r.isRejected ? 'Đã từ chối (Nhấn để sửa lý do hoặc hủy từ chối)' : 'Từ chối kê khai &amp; mở khóa cho GV sửa lại'}">
                   <i class="fa-solid fa-ban"></i>
                   <span>${r.isRejected ? 'Đã từ chối' : 'Từ chối'}</span>
@@ -25506,7 +25535,7 @@ function handleGetAllGdtcData() {
               </div>
               `;
             })() : `--`}
-          </td>
+          </td>` : ''}
         `;
         tbody.appendChild(tr);
       });
