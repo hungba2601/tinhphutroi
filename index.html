@@ -11997,6 +11997,7 @@ function handleGetAllGdtcData() {
       targetStore.hk2_saved = !!(parsed.hk2_saved !== undefined ? parsed.hk2_saved : targetStore.hk2_declared);
       targetStore._rejected = (parsed._rejected && typeof parsed._rejected === 'object') ? Object.assign({}, parsed._rejected) : null;
       targetStore._approved = (parsed._approved && typeof parsed._approved === 'object') ? Object.assign({}, parsed._approved) : null;
+      targetStore._ignoreMissing = (parsed._ignoreMissing && typeof parsed._ignoreMissing === 'object') ? Object.assign({}, parsed._ignoreMissing) : (parsed._ignoreMissing === true ? { hk1: true, hk2: true } : null);
       targetStore._maternityLeave = !!parsed._maternityLeave;
       return true;
     }
@@ -15376,7 +15377,11 @@ function handleGetAllGdtcData() {
 
           const matchText = !search || name.includes(search) || displayTk.includes(search) || rawTk.includes(search) || sub.includes(search) || dob.includes(search);
           const matchSubject = !filterSubject || stats.subject === filterSubject;
-          const matchStatus = matchesP1AdminStatusFilter(t, filterStatus);
+          const matchStatus = matchesP1AdminStatusFilter(t, filterStatus) && !(
+            (filterStatus === 'hk1_missing' && isTeacherIgnoreMissingInSem(t, 'hk1')) ||
+            (filterStatus === 'hk2_missing' && isTeacherIgnoreMissingInSem(t, 'hk2')) ||
+            (filterStatus === 'both_missing' && isTeacherIgnoreMissingInSem(t, 'all'))
+          );
 
           return matchText && matchSubject && matchStatus;
         });
@@ -15767,7 +15772,11 @@ function handleGetAllGdtcData() {
         const matchText = nameMatch || tkMatch || dobMatch || subMatch || statusMatch;
         const matchSubject = !filterSubject || stats.subject === filterSubject;
 
-        const matchStatus = matchesP1AdminStatusFilter(t, filterStatus);
+        const matchStatus = matchesP1AdminStatusFilter(t, filterStatus) && !(
+          (filterStatus === 'hk1_missing' && isTeacherIgnoreMissingInSem(t, 'hk1')) ||
+          (filterStatus === 'hk2_missing' && isTeacherIgnoreMissingInSem(t, 'hk2')) ||
+          (filterStatus === 'both_missing' && isTeacherIgnoreMissingInSem(t, 'all'))
+        );
 
         return matchText && matchSubject && matchStatus;
       });
@@ -17644,6 +17653,58 @@ function handleGetAllGdtcData() {
       return stats.hasDeclaredBoth ? (stats.yearOvertime || 0) : 0;
     }
 
+    function isTeacherIgnoreMissingInSem(teacher, sem) {
+      if (!teacher) return false;
+      const s = parseTeacherStoreSafe(teacher.dataJson);
+      if (!s || !s._ignoreMissing) return false;
+      if (s._ignoreMissing === true) return true;
+      if (sem === 'hk1') return !!s._ignoreMissing.hk1;
+      if (sem === 'hk2') return !!s._ignoreMissing.hk2;
+      return !!(s._ignoreMissing.hk1 || s._ignoreMissing.hk2);
+    }
+
+    async function toggleTeacherIgnoreMissing(taiKhoan, sem, checked) {
+      const teacher = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, taiKhoan));
+      if (!teacher) return;
+      const isNotConfigured = !GOOGLE_APPS_SCRIPT_URL || GOOGLE_APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_WEB_APP_URL_HERE");
+      let store = parseTeacherStoreSafe(teacher.dataJson) || initEmptyDataStore();
+      if (!store._ignoreMissing || typeof store._ignoreMissing !== 'object') {
+        const oldBool = store._ignoreMissing === true;
+        store._ignoreMissing = { hk1: oldBool, hk2: oldBool };
+      }
+      if (sem === 'hk1') store._ignoreMissing.hk1 = !!checked;
+      else if (sem === 'hk2') store._ignoreMissing.hk2 = !!checked;
+      else {
+        store._ignoreMissing.hk1 = !!checked;
+        store._ignoreMissing.hk2 = !!checked;
+      }
+      if (!store._ignoreMissing.hk1 && !store._ignoreMissing.hk2) {
+        delete store._ignoreMissing;
+      }
+      const jsonStr = JSON.stringify(store);
+      teacher.dataJson = jsonStr;
+      localStorage.setItem(`offline_data_${normalizeUsername(teacher.taiKhoan)}`, jsonStr);
+      renderAdminSummaryTable();
+      if (typeof renderAdminTeachersTable === 'function') renderAdminTeachersTable();
+
+      if (!isNotConfigured) {
+        try {
+          const res = await callGasBackend({
+            action: "saveData",
+            taiKhoan: teacher.taiKhoan,
+            tenGv: teacher.tenGv || teacher.taiKhoan,
+            dataJson: jsonStr,
+            lopDay: teacher.lopDay || "",
+            isAdmin: true
+          });
+          if (!res || !res.success) throw new Error((res && res.message) || "Không lưu được tùy chọn bỏ qua thiếu tuần");
+          showToast(checked ? `Đã đánh dấu không xuất "${teacher.tenGv || teacher.taiKhoan}" vào báo cáo thiếu tuần!` : `Đã bỏ đánh dấu cho "${teacher.tenGv || teacher.taiKhoan}"!`, checked ? "info" : "success");
+        } catch (err) {
+          showToast("Lỗi lưu lên Sheet: " + err.message, "error");
+        }
+      }
+    }
+
     function isTeacherMissingInSemester(teacher, semester) {
       if (!teacher || isTeacherRejectedInP1(teacher) || isTeacherMaternityLeave(teacher, 'p1')) return false;
       if (semester === 'hk1') return checkTeacherMissingWeeks(teacher.dataJson, 'hk1').isMissing;
@@ -17969,7 +18030,8 @@ function handleGetAllGdtcData() {
           const semActual = isRejectedRow ? 0 : (isHk1 ? stats.hk1Actual : stats.hk2Actual);
           const semOvertime = isRejectedRow ? 0 : (isHk1 ? stats.hk1Overtime : stats.hk2Overtime);
           const weeklyList = (isHk1 ? stats.hk1WeeklyActuals : stats.hk2WeeklyActuals) || [];
-          const rowBgSticky = isRejectedRow ? 'bg-rose-50' : (isMissing ? 'bg-rose-50' : (idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'));
+          const isIgnoredMissingRow = isMissing && isTeacherIgnoreMissingInSem(t, semKey);
+          const rowBgSticky = isRejectedRow ? 'bg-rose-50' : (isMissing ? (isIgnoredMissingRow ? 'bg-slate-50' : 'bg-rose-50') : (idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'));
 
           const weekCellsHtml = weeksCfg.map((w, wIdx) => {
             const wInfo = weeklyList[wIdx] || { actual: 0, quota: 0, overtime: 0, hasActivity: false };
@@ -18006,9 +18068,15 @@ function handleGetAllGdtcData() {
                   </span>
                 ` : ''}
                 ${isMissing ? `
-                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs" title="Thiếu tại: ${missSem.missingWeekLabels.join(', ')}">
-                    <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>Thiếu ${missSem.missingWeeks.length}t
+                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black ${isIgnoredMissingRow ? 'bg-slate-200 text-slate-600 border border-slate-300' : 'bg-rose-100 text-rose-800 border border-rose-300'} shadow-2xs" title="Thiếu tại: ${missSem.missingWeekLabels.join(', ')}">
+                    <i class="fa-solid fa-triangle-exclamation ${isIgnoredMissingRow ? 'text-slate-500' : 'text-rose-600'}"></i>Thiếu ${missSem.missingWeeks.length}t
                   </span>
+                  <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer select-none transition ${isIgnoredMissingRow ? 'bg-slate-700 text-white border-slate-700' : 'bg-white/90 text-slate-600 border-slate-300 hover:border-slate-500'}"
+                    title="Tích chọn để không đưa giáo viên này vào file xuất báo cáo Kê khai thiếu">
+                    <input type="checkbox" ${isIgnoredMissingRow ? 'checked' : ''} onchange="toggleTeacherIgnoreMissing('${escapeJs(t.taiKhoan)}', '${semKey}', this.checked)"
+                      class="w-3 h-3 rounded text-slate-700 focus:ring-slate-500 border-slate-400">
+                    <span>${isIgnoredMissingRow ? 'Không xuất BC' : 'Bỏ BC thiếu'}</span>
+                  </label>
                 ` : ''}
               </div>
               <div class="text-[10px] font-mono font-normal text-slate-400 mt-0.5">${normalizeUsername(t.taiKhoan)} • ĐM: ${getQuotaShortLabel(stats.quota, semKey, stats.reduction)}t/t${(() => {
@@ -18192,6 +18260,16 @@ function handleGetAllGdtcData() {
                     <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>HK2: Thiếu ${missHk2.missingWeeks.length}t
                   </span>
                 ` : ''}
+                ${isMissing ? (() => {
+                  const isIgnoredAll = isTeacherIgnoreMissingInSem(t, 'all');
+                  return `
+                  <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer select-none transition ${isIgnoredAll ? 'bg-slate-700 text-white border-slate-700' : 'bg-white/90 text-slate-600 border-slate-300 hover:border-slate-500'}"
+                    title="Tích chọn để không đưa giáo viên này vào file xuất báo cáo Kê khai thiếu">
+                    <input type="checkbox" ${isIgnoredAll ? 'checked' : ''} onchange="toggleTeacherIgnoreMissing('${escapeJs(t.taiKhoan)}', 'all', this.checked)"
+                      class="w-3 h-3 rounded text-slate-700 focus:ring-slate-500 border-slate-400">
+                    <span>${isIgnoredAll ? 'Không xuất BC' : 'Bỏ BC thiếu'}</span>
+                  </label>`;
+                })() : ''}
               </div>
             </td>
             <td class="py-3 px-2 text-center text-xs text-slate-600 font-medium whitespace-nowrap">${t.ngaySinh || '--'}</td>
@@ -19021,7 +19099,10 @@ function handleGetAllGdtcData() {
         const ov = getTeacherOvertimeBySemester(t, adminSummarySemester);
         if (adminSummaryOvertimeFilter === 'overtime' && !(ov > 0)) return false;
         if (adminSummaryOvertimeFilter === 'no_overtime' && !(ov <= 0)) return false;
-        if (adminSummaryOvertimeFilter === 'missing' && !isTeacherMissingInSemester(t, adminSummarySemester)) return false;
+        if (adminSummaryOvertimeFilter === 'missing') {
+          if (!isTeacherMissingInSemester(t, adminSummarySemester)) return false;
+          if (isTeacherIgnoreMissingInSem(t, adminSummarySemester)) return false;
+        }
         return true;
       });
       return baseTeachers.filter(t => {
