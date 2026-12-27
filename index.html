@@ -3263,13 +3263,6 @@
           </div>
 
           <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
-            <!-- Nút Duyệt tất cả nhanh -->
-            <button type="button" id="btn-p1-approve-all" onclick="approveAllVisibleTeachers('p1')"
-              class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white font-extrabold rounded-xl text-xs shadow-md shadow-sky-600/20 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
-              <i class="fa-solid fa-check-double"></i>
-              <span>Duyệt tất cả</span>
-            </button>
-
             <!-- 3. Nút Xuất PDF Báo Cáo -->
             <button onclick="previewSchoolSummaryReport()"
               class="px-3 py-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold rounded-xl text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
@@ -3368,6 +3361,11 @@
               <p id="admin-summary-table-sub" class="text-xs text-slate-500">Định mức tính theo quy định của từng giáo
                 viên | Học Kỳ 1 (18 tuần: Tuần 1 -> Tuần 18)</p>
             </div>
+            <button type="button" id="btn-p1-approve-all" onclick="approveAllVisibleTeachers('p1')"
+              class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-extrabold rounded-xl text-xs shadow-md shadow-sky-600/20 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
+              <i class="fa-solid fa-check-double"></i>
+              <span>Duyệt tất cả</span>
+            </button>
           </div>
 
           <div class="overflow-x-auto custom-scrollbar">
