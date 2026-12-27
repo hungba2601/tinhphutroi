@@ -1565,20 +1565,25 @@
               </button>
             </div>
 
-            <!-- Nút Duyệt tất cả, Xuất PDF & Excel toàn trường -->
-            <div class="flex items-center gap-2 flex-nowrap shrink-0 ml-auto">
+            <!-- Nút Duyệt tất cả, Bỏ duyệt tất cả, Xuất PDF & Excel toàn trường -->
+            <div class="flex items-center gap-1.5 flex-nowrap shrink-0 ml-auto">
               <button type="button" id="btn-p2-approve-all" onclick="approveAllVisibleTeachers('p2')"
-                class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap shadow-xs active:scale-95">
+                class="px-2.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1 whitespace-nowrap shadow-xs active:scale-95">
                 <i class="fa-solid fa-check-double"></i>
                 <span>Duyệt tất cả</span>
               </button>
+              <button type="button" id="btn-p2-unapprove-all" onclick="unapproveAllVisibleTeachers('p2')"
+                class="px-2.5 py-2 bg-slate-100 hover:bg-amber-600 hover:text-white text-slate-700 border border-slate-300 font-bold rounded-xl text-xs transition flex items-center gap-1 whitespace-nowrap shadow-xs active:scale-95">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Bỏ duyệt tất cả</span>
+              </button>
               <button type="button" onclick="exportHoaNhapAdminPdf()"
-                class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap shadow-xs active:scale-95">
+                class="px-2.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1 whitespace-nowrap shadow-xs active:scale-95">
                 <i class="fa-solid fa-file-pdf"></i>
                 <span>Xuất PDF Báo Cáo</span>
               </button>
               <button type="button" onclick="exportHoaNhapAdminExcel()"
-                class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap shadow-xs active:scale-95">
+                class="px-2.5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1 whitespace-nowrap shadow-xs active:scale-95">
                 <i class="fa-solid fa-file-excel"></i>
                 <span>Xuất Excel Báo Cáo</span>
               </button>
@@ -3361,11 +3366,18 @@
               <p id="admin-summary-table-sub" class="text-xs text-slate-500">Định mức tính theo quy định của từng giáo
                 viên | Học Kỳ 1 (18 tuần: Tuần 1 -> Tuần 18)</p>
             </div>
-            <button type="button" id="btn-p1-approve-all" onclick="approveAllVisibleTeachers('p1')"
-              class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-extrabold rounded-xl text-xs shadow-md shadow-sky-600/20 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
-              <i class="fa-solid fa-check-double"></i>
-              <span>Duyệt tất cả</span>
-            </button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btn-p1-approve-all" onclick="approveAllVisibleTeachers('p1')"
+                class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-extrabold rounded-xl text-xs shadow-md shadow-sky-600/20 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
+                <i class="fa-solid fa-check-double"></i>
+                <span>Duyệt tất cả</span>
+              </button>
+              <button type="button" id="btn-p1-unapprove-all" onclick="unapproveAllVisibleTeachers('p1')"
+                class="px-3.5 py-2 bg-slate-100 hover:bg-amber-600 hover:text-white text-slate-700 border border-slate-300 font-extrabold rounded-xl text-xs shadow-2xs active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Bỏ duyệt tất cả</span>
+              </button>
+            </div>
           </div>
 
           <div class="overflow-x-auto custom-scrollbar">
@@ -17381,7 +17393,7 @@ function handleGetAllGdtcData() {
       }
     }
 
-    async function approveAllVisibleTeachers(sub) {
+    function getBulkApprovalTargets(sub, approve) {
       let targets = [];
       if (sub === 'p1') {
         const activeList = typeof getSummaryTeachersList === 'function' ? getSummaryTeachersList() : [];
@@ -17392,11 +17404,15 @@ function handleGetAllGdtcData() {
           return true;
         });
         targets = filteredTeachers.filter(t => {
-          if (!t || isTeacherMaternityLeave(t, 'p1') || isTeacherRejectedInP1(t) || isTeacherApprovedInP1(t)) return false;
-          const st = calculateTeacherOvertimeTotals(t.dataJson);
-          if (adminSummarySemester === 'hk1') return !!st.hasDeclaredHk1;
-          if (adminSummarySemester === 'hk2') return !!st.hasDeclaredHk2;
-          return !!st.hasDeclared;
+          if (!t) return false;
+          if (approve) {
+            if (isTeacherMaternityLeave(t, 'p1') || isTeacherRejectedInP1(t) || isTeacherApprovedInP1(t)) return false;
+            const st = calculateTeacherOvertimeTotals(t.dataJson);
+            if (adminSummarySemester === 'hk1') return !!st.hasDeclaredHk1;
+            if (adminSummarySemester === 'hk2') return !!st.hasDeclaredHk2;
+            return !!st.hasDeclared;
+          }
+          return isTeacherApprovedInP1(t);
         });
       } else if (sub === 'p2') {
         const summaryRows = typeof getFilteredHoaNhapSummaryRows === 'function'
@@ -17404,41 +17420,67 @@ function handleGetAllGdtcData() {
           : [];
         const seenTk = new Set();
         summaryRows.forEach(r => {
-          if (!r || !r.teacherTk || !r.isDeclared || r.isRejected || r.isNoHnRow) return;
+          if (!r || !r.teacherTk || r.isNoHnRow) return;
           const norm = normalizeUsername(r.teacherTk);
           if (seenTk.has(norm)) return;
           const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
-          if (tObj && !isTeacherMaternityLeave(tObj, 'p2') && !isTeacherRejectedInP2(tObj) && !isTeacherApprovedInP2(tObj)) {
-            seenTk.add(norm);
-            targets.push(tObj);
+          if (!tObj) return;
+          if (approve) {
+            if (!r.isDeclared || r.isRejected || isTeacherMaternityLeave(tObj, 'p2') || isTeacherRejectedInP2(tObj) || isTeacherApprovedInP2(tObj)) return;
+          } else {
+            if (!isTeacherApprovedInP2(tObj)) return;
           }
+          seenTk.add(norm);
+          targets.push(tObj);
         });
       }
+      return targets;
+    }
 
+    async function runBulkApprovalForTeachers(sub, approve) {
+      const targets = getBulkApprovalTargets(sub, approve);
       if (targets.length === 0) {
-        showToast("Không có giáo viên nào đã kê khai và chưa duyệt trong danh sách hiện tại!", "info");
+        showToast(
+          approve
+            ? "Không có giáo viên nào đã kê khai và chưa duyệt trong danh sách hiện tại!"
+            : "Không có giáo viên nào đang ở trạng thái Đã duyệt trong danh sách hiện tại!",
+          "info"
+        );
         return;
       }
-      if (!confirm(`Xác nhận DUYỆT TẤT CẢ ${targets.length} giáo viên đã kê khai trong danh sách hiện tại?`)) return;
+      const confirmMsg = approve
+        ? `Xác nhận DUYỆT TẤT CẢ ${targets.length} giáo viên đã kê khai trong danh sách hiện tại?`
+        : `Xác nhận BỎ DUYỆT TẤT CẢ ${targets.length} giáo viên đang được duyệt để trả về trạng thái cũ?`;
+      if (!confirm(confirmMsg)) return;
 
-      const btn = document.getElementById(sub === 'p1' ? 'btn-p1-approve-all' : 'btn-p2-approve-all');
+      const btnId = approve
+        ? (sub === 'p1' ? 'btn-p1-approve-all' : 'btn-p2-approve-all')
+        : (sub === 'p1' ? 'btn-p1-unapprove-all' : 'btn-p2-unapprove-all');
+      const btn = document.getElementById(btnId);
+      const otherBtnId = approve
+        ? (sub === 'p1' ? 'btn-p1-unapprove-all' : 'btn-p2-unapprove-all')
+        : (sub === 'p1' ? 'btn-p1-approve-all' : 'btn-p2-approve-all');
+      const otherBtn = document.getElementById(otherBtnId);
       const prevHtml = btn ? btn.innerHTML : '';
       if (btn) btn.disabled = true;
+      if (otherBtn) otherBtn.disabled = true;
 
       let successCount = 0;
       let failCount = 0;
-      const batchSize = 3;
       try {
-        for (let i = 0; i < targets.length; i += batchSize) {
-          const batch = targets.slice(i, i + batchSize);
+        // Chạy tuần tự từng giáo viên một để tránh xung đột ghi đồng thời trên Google Apps Script / Google Sheets
+        for (let i = 0; i < targets.length; i++) {
+          const t = targets[i];
           if (btn) {
-            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>Đang duyệt ${Math.min(i + batch.length, targets.length)}/${targets.length}...</span>`;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${approve ? 'Đang duyệt' : 'Đang bỏ duyệt'} ${i + 1}/${targets.length}...</span>`;
           }
-          const results = await Promise.allSettled(batch.map(t => saveTeacherApprovalState(sub, t, true)));
-          results.forEach(r => {
-            if (r.status === 'fulfilled') successCount++;
-            else failCount++;
-          });
+          try {
+            await saveTeacherApprovalState(sub, t, approve);
+            successCount++;
+          } catch (err) {
+            console.warn(`Lỗi ${approve ? 'duyệt' : 'bỏ duyệt'} GV ${t.taiKhoan}:`, err);
+            failCount++;
+          }
         }
         if (sub === 'p1') {
           if (typeof updateAdminSummaryFilterButtons === 'function') updateAdminSummaryFilterButtons();
@@ -17448,16 +17490,33 @@ function handleGetAllGdtcData() {
           if (typeof renderHoaNhapAdminView === 'function') renderHoaNhapAdminView();
         }
         if (failCount === 0) {
-          showToast(`Đã duyệt nhanh thành công ${successCount} giáo viên!`, "success");
+          showToast(
+            approve
+              ? `Đã duyệt nhanh thành công ${successCount} giáo viên lên Google Sheet!`
+              : `Đã bỏ duyệt nhanh thành công ${successCount} giáo viên!`,
+            approve ? "success" : "info"
+          );
         } else {
-          showToast(`Đã duyệt ${successCount} giáo viên (${failCount} lỗi). Vui lòng thử lại!`, "warning");
+          showToast(
+            `Đã xử lý ${successCount} giáo viên (${failCount} lỗi). Vui lòng thử lại!`,
+            "warning"
+          );
         }
       } finally {
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = prevHtml;
         }
+        if (otherBtn) otherBtn.disabled = false;
       }
+    }
+
+    function approveAllVisibleTeachers(sub) {
+      return runBulkApprovalForTeachers(sub, true);
+    }
+
+    function unapproveAllVisibleTeachers(sub) {
+      return runBulkApprovalForTeachers(sub, false);
     }
 
     async function confirmUnrejectTeacherDeclaration() {
