@@ -7862,24 +7862,11 @@ function handleGetAllGdtcData() {
 
           <div class="flex flex-wrap items-center gap-3">
             <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-slate-500 uppercase" for="admin-modal-subject-select">Môn
-                dạy:</label>
-              <select id="admin-modal-subject-select" disabled
-                class="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none cursor-not-allowed select-none">
-                <option value="Toán">Toán</option>
-                <option value="Ngữ văn">Ngữ văn</option>
-                <option value="Tiếng Anh">Tiếng Anh</option>
-                <option value="Khoa học tự nhiên">Khoa học tự nhiên</option>
-                <option value="Lịch sử và Địa lí">Lịch sử và Địa lí</option>
-                <option value="Giáo dục thể chất">Giáo dục thể chất</option>
-                <option value="Nghệ thuật (Âm nhạc)">Nghệ thuật (Âm nhạc)</option>
-                <option value="Nghệ thuật (Mỹ thuật)">Nghệ thuật (Mỹ thuật)</option>
-                <option value="Hoạt động TN, HN">Hoạt động TN, HN</option>
-                <option value="Giáo dục địa phương">Giáo dục địa phương</option>
-                <option value="Công nghệ">Công nghệ</option>
-                <option value="Giáo dục công dân">Giáo dục công dân</option>
-                <option value="Tin học">Tin học</option>
-              </select>
+              <span class="text-xs font-bold text-slate-500 uppercase whitespace-nowrap">Môn dạy:</span>
+              <div id="admin-modal-subject-select"
+                class="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 max-w-[360px] flex flex-wrap items-center gap-1">
+                Chưa chọn
+              </div>
             </div>
 
             <div class="flex items-center gap-2">
@@ -18517,10 +18504,23 @@ function handleGetAllGdtcData() {
         subtitleEl.textContent = "Chế độ xem chi tiết số liệu kê khai của giáo viên (Chỉ xem, không chỉnh sửa)";
       }
 
-      const subjectSelect = document.getElementById('admin-modal-subject-select');
-      if (subjectSelect) {
-        subjectSelect.value = tStore.subject || "Toán";
-        subjectSelect.disabled = true;
+      const subjectDisplay = document.getElementById('admin-modal-subject-select');
+      if (subjectDisplay) {
+        const rawSub = (tStore.subject || currentAdminEditingTeacher.monGv || currentAdminEditingTeacher.subject || "").trim();
+        if (!rawSub || rawSub === '--') {
+          subjectDisplay.innerHTML = `<span class="text-slate-400 italic font-semibold">Chưa chọn</span>`;
+        } else {
+          const subjectsList = typeof splitTeacherSubjects === 'function'
+            ? splitTeacherSubjects(rawSub)
+            : rawSub.split(',').map(s => s.trim()).filter(Boolean);
+          if (subjectsList.length > 0) {
+            subjectDisplay.innerHTML = subjectsList.map(sub =>
+              `<span class="inline-block px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold">${escapeHtml(sub)}</span>`
+            ).join('');
+          } else {
+            subjectDisplay.textContent = rawSub;
+          }
+        }
       }
 
       const quotaInput = document.getElementById('admin-modal-quota-input');
