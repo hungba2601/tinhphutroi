@@ -25478,6 +25478,32 @@ function handleGetAllGdtcData() {
                 isIncompleteYear
               });
             });
+          } else if (hoaNhapSummaryStatusFilter === 'declared' && stats.isDeclared && !stats.isRejected) {
+            const storeSubjects = (Array.isArray(store.subjects) && store.subjects.length > 0) ? store.subjects.join(', ') : (t.monGv || t.subject || "--");
+            const storeClasses = (Array.isArray(store.classes) && store.classes.length > 0) ? store.classes.join(', ') : "--";
+            const statusLabel = "Đã kê khai (Không có HS hòa nhập)";
+            rows.push({
+              teacherTk: t.taiKhoan,
+              teacherName: t.tenGv,
+              monGv: storeSubjects,
+              lop: storeClasses,
+              tenHs: statusLabel,
+              namSinh: "--",
+              dangKhuyetTat: "--",
+              mucDo: "--",
+              students: [{
+                tenHs: statusLabel,
+                namSinh: "--",
+                dangKhuyetTat: "--",
+                mucDo: "--"
+              }],
+              tietTuan: 0,
+              soTuan: 0,
+              tongTiet: 0,
+              isDeclared: true,
+              isRejected: false,
+              isNoHnRow: true
+            });
           } else if (!stats.isDeclared) {
             // Giáo viên chưa kê khai -> nếu có lớp có HS hòa nhập, hiển thị dòng lớp đó với số tiết = 0
             if (stats.hnClassesList && stats.hnClassesList.length > 0) {
@@ -25621,6 +25647,32 @@ function handleGetAllGdtcData() {
                 });
               }
             });
+          } else if (hoaNhapSummaryStatusFilter === 'declared' && stats.isDeclared && !stats.isRejected) {
+            const storeSubjects = (Array.isArray(store.subjects) && store.subjects.length > 0) ? store.subjects.join(', ') : (t.monGv || t.subject || "--");
+            const storeClasses = (Array.isArray(store.classes) && store.classes.length > 0) ? store.classes.join(', ') : "--";
+            const statusLabel = "Đã kê khai (Không có HS hòa nhập)";
+            rows.push({
+              teacherTk: t.taiKhoan,
+              teacherName: t.tenGv,
+              monGv: storeSubjects,
+              lop: storeClasses,
+              tenHs: statusLabel,
+              namSinh: "--",
+              dangKhuyetTat: "--",
+              mucDo: "--",
+              students: [{
+                tenHs: statusLabel,
+                namSinh: "--",
+                dangKhuyetTat: "--",
+                mucDo: "--"
+              }],
+              tietTuan: 0,
+              soTuan: 0,
+              tongTiet: 0,
+              isDeclared: true,
+              isRejected: false,
+              isNoHnRow: true
+            });
           } else if (!stats.isDeclared) {
             if (stats.hnClassesList && stats.hnClassesList.some(c => isSameClass(c, clsItem.rawClass))) {
               const classWeeksList = (clsItem.students || []).map(s => calculateHoaNhapStudentWeeks(s.thoiGian, sem).weeks);
@@ -25700,6 +25752,49 @@ function handleGetAllGdtcData() {
         }
       });
 
+      if (hoaNhapSummaryStatusFilter === 'declared') {
+        const teachersWithRows = new Set(
+          resultRows.filter(r => r && r.teacherTk).map(r => normalizeUsername(r.teacherTk))
+        );
+        const extraDeclaredNoHn = [];
+        list.forEach(t => {
+          const stats = getTeacherHoaNhapStats(t);
+          if (!stats.isDeclared || stats.isRejected) return;
+          if (teachersWithRows.has(normalizeUsername(t.taiKhoan))) return;
+          const store = stats.store || { hk1: [], hk2: [] };
+          const storeSubjects = (Array.isArray(store.subjects) && store.subjects.length > 0) ? store.subjects.join(', ') : (t.monGv || t.subject || "--");
+          const storeClasses = (Array.isArray(store.classes) && store.classes.length > 0) ? store.classes.join(', ') : "--";
+          const statusLabel = "Đã kê khai (Không có HS hòa nhập)";
+          extraDeclaredNoHn.push({
+            teacherTk: t.taiKhoan,
+            teacherName: t.tenGv,
+            monGv: storeSubjects,
+            lop: storeClasses,
+            tenHs: statusLabel,
+            namSinh: "--",
+            dangKhuyetTat: "--",
+            mucDo: "--",
+            students: [{
+              tenHs: statusLabel,
+              namSinh: "--",
+              dangKhuyetTat: "--",
+              mucDo: "--"
+            }],
+            tietTuan: 0,
+            soTuan: 0,
+            tongTiet: 0,
+            isDeclared: true,
+            isRejected: false,
+            isNoHnRow: true
+          });
+        });
+        extraDeclaredNoHn.sort((a, b) => (a.teacherName || '').localeCompare(b.teacherName || '', 'vi'));
+        if (extraDeclaredNoHn.length > 0) {
+          extraDeclaredNoHn[0].isClassFirstRow = true;
+          extraDeclaredNoHn.forEach(r => resultRows.push(r));
+        }
+      }
+
       return resultRows;
     }
 
@@ -25729,7 +25824,7 @@ function handleGetAllGdtcData() {
 
     function matchesP2SummaryCardFilter(r) {
       if (hoaNhapSummaryCardFilter === 'all') return true;
-      if (!r || !r.teacherTk || r.isNoHnRow || r.isRejected) return false;
+      if (!r || !r.teacherTk || r.isRejected) return false;
       const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
       if (!tObj) return false;
       if (hoaNhapSummaryCardFilter === 'approved') return isTeacherApprovedInP2(tObj);
@@ -25844,7 +25939,7 @@ function handleGetAllGdtcData() {
       const approvedTeachersSetP2 = new Set();
       const unapprovedTeachersSetP2 = new Set();
       allSummaryRows.forEach(r => {
-        if (!r || !r.teacherTk || r.isNoHnRow || !r.isDeclared || r.isRejected) return;
+        if (!r || !r.teacherTk || !r.isDeclared || r.isRejected) return;
         const normTk = normalizeUsername(r.teacherTk);
         const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
         if (tObj && isTeacherApprovedInP2(tObj)) approvedTeachersSetP2.add(normTk);
@@ -25855,15 +25950,7 @@ function handleGetAllGdtcData() {
       const statUnapprovedP2 = document.getElementById('hn-sum-stat-unapproved-teachers');
       if (statUnapprovedP2) statUnapprovedP2.textContent = unapprovedTeachersSetP2.size;
 
-      const summaryRows = allSummaryRows.filter(r => {
-        if (hoaNhapSummaryCardFilter === 'all') return true;
-        if (!r || !r.teacherTk || r.isNoHnRow || r.isRejected) return false;
-        const tObj = (adminTeachersList || []).find(t => isUsernameMatch(t.taiKhoan, r.teacherTk));
-        if (!tObj) return false;
-        if (hoaNhapSummaryCardFilter === 'approved') return isTeacherApprovedInP2(tObj);
-        if (hoaNhapSummaryCardFilter === 'unapproved') return !!r.isDeclared && !isTeacherMaternityLeave(tObj, 'p2') && !isTeacherApprovedInP2(tObj);
-        return true;
-      });
+      const summaryRows = allSummaryRows.filter(r => matchesP2SummaryCardFilter(r));
 
       // Tính tổng số tiết thực dạy/tuần và tổng tiết toàn trường trực tiếp từ danh sách các dòng hiển thị
       let totalPeriodsAllSchool = 0;
