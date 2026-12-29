@@ -25196,6 +25196,11 @@ function handleGetAllGdtcData() {
 
     function switchHoaNhapSummaryViewMode(mode) {
       hoaNhapSummaryViewMode = mode;
+      if (mode === 'by_class') {
+        hoaNhapSummaryStatusFilter = 'all';
+        const statusSel = document.getElementById('hn-summary-status-filter');
+        if (statusSel) statusSel.value = 'all';
+      }
       const btnClass = document.getElementById('btn-hn-sum-mode-class');
       const btnTeacher = document.getElementById('btn-hn-sum-mode-teacher');
       const btnSubject = document.getElementById('btn-hn-sum-mode-subject');
