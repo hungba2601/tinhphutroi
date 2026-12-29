@@ -1549,15 +1549,15 @@
                 </button>
               </div>
 
-              <!-- Chế độ xem: Theo Lớp (Mặc định), Theo Giáo Viên, hoặc Theo Môn -> Lớp -->
+              <!-- Chế độ xem: Theo Giáo Viên (Mặc định), Theo Lớp, hoặc Theo Môn -> Lớp -->
               <div class="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-indigo-50 border border-indigo-200 rounded-xl shrink-0">
                 <button type="button" onclick="switchHoaNhapSummaryViewMode('by_class')" id="btn-hn-sum-mode-class"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-xs">
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-indigo-900">
                   <i class="fa-solid fa-layer-group"></i>
                   <span id="btn-hn-sum-mode-class-text">Sắp Xếp Theo Lớp</span>
                 </button>
                 <button type="button" onclick="switchHoaNhapSummaryViewMode('by_teacher')" id="btn-hn-sum-mode-teacher"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-indigo-900">
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-xs">
                   <i class="fa-solid fa-user-tie"></i>
                   <span>Sắp Xếp Theo Giáo Viên</span>
                 </button>
@@ -25107,8 +25107,8 @@ function handleGetAllGdtcData() {
       }
     }
 
-    // Chế độ sắp xếp Tab 2: 'by_class' (Mặc định: theo danh sách lớp của trường) hoặc 'by_teacher'
-    let hoaNhapSummaryViewMode = 'by_class';
+    // Chế độ sắp xếp Tab 2: 'by_teacher' (Mặc định: theo giáo viên), 'by_class' hoặc 'by_subject'
+    let hoaNhapSummaryViewMode = 'by_teacher';
 
     // Lấy nhãn dải lớp thực tế của đơn vị/trường đang đăng nhập (VD: 6/1 → 9/4 hoặc 6A1 → 9A14)
     // Ưu tiên lấy từ HUB_SERVER trước, sau đó mới fallback về localStorage / DATA / Hoa Nhập / mặc định
@@ -25199,8 +25199,8 @@ function handleGetAllGdtcData() {
       const btnClass = document.getElementById('btn-hn-sum-mode-class');
       const btnTeacher = document.getElementById('btn-hn-sum-mode-teacher');
       const btnSubject = document.getElementById('btn-hn-sum-mode-subject');
-      const activeModeCls = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs";
-      const inactiveModeCls = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-900";
+      const activeModeCls = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-xs";
+      const inactiveModeCls = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-indigo-900";
 
       if (btnClass) btnClass.className = mode === 'by_class' ? activeModeCls : inactiveModeCls;
       if (btnTeacher) btnTeacher.className = mode === 'by_teacher' ? activeModeCls : inactiveModeCls;
