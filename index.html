@@ -21663,9 +21663,13 @@ function handleGetAllGdtcData() {
           }
         }
 
-        // Cập nhật lại giao diện và thông báo (lúc này mới hiện nút ĐÃ LƯU TRÊN HỆ THỐNG)
+        // Cập nhật lại giao diện và thông báo (lúc này mới hiện nút ĐÃ LƯU TRÊN HỆ THỐNG hoặc tự khóa lại nếu phân hệ đang khóa)
         renderCurrentSemesterTable();
         updateTeacherDeclarationNotice();
+        if (typeof updateGlobalLockUI === 'function') updateGlobalLockUI();
+        if (isResubmitFromReject && isP1LockedForCurrentUser()) {
+          showToast("Đã nộp lại thành công! Hồ sơ của Thầy/Cô đã được khóa lại theo trạng thái khóa chung.", "info");
+        }
 
       } catch (err) {
         console.error("Lỗi lưu Google Sheet:", err);
@@ -21687,16 +21691,17 @@ function handleGetAllGdtcData() {
             btn.disabled = false;
             btn.classList.remove('cursor-wait', 'opacity-80');
             btn.classList.add('active:scale-95');
-          }
-          const icon = btn.querySelector('i');
-          if (icon) {
-            icon.className = icon.dataset.prevClass || "fa-solid fa-cloud-arrow-up";
-          }
-          const text = btn.querySelector('span');
-          if (text) {
-            text.textContent = text.dataset.prevText || "Lưu & nộp phiếu";
+            const icon = btn.querySelector('i');
+            if (icon) {
+              icon.className = icon.dataset.prevClass || "fa-solid fa-cloud-arrow-up";
+            }
+            const text = btn.querySelector('span');
+            if (text) {
+              text.textContent = text.dataset.prevText || "Lưu & nộp phiếu";
+            }
           }
         });
+        if (typeof updateGlobalLockUI === 'function') updateGlobalLockUI();
       }
     }
 
@@ -24162,6 +24167,7 @@ function handleGetAllGdtcData() {
           if (isResubmitFromReject) delete hoaNhapDataStore._rejected;
           updateHoaNhapTeacherDeclarationNotice();
           renderHoaNhapTeacherTable();
+          if (typeof updateGlobalLockUI === 'function') updateGlobalLockUI();
           savedSuccess = true;
           showToast("Đã lưu dữ liệu vào bộ nhớ máy (Chế độ offline/demo)!", "success");
           return;
@@ -24180,6 +24186,10 @@ function handleGetAllGdtcData() {
             delete hoaNhapDataStore._rejected;
             updateHoaNhapTeacherDeclarationNotice();
             renderHoaNhapTeacherTable();
+            if (typeof updateGlobalLockUI === 'function') updateGlobalLockUI();
+            if (isHoaNhapLockedForCurrentUser()) {
+              showToast("Đã nộp lại Phân hệ 2 thành công! Hồ sơ đã được khóa lại theo trạng thái khóa chung.", "info");
+            }
           }
           savedSuccess = true;
           showToast("Đã lưu bảng kê khai dạy hòa nhập lên Google Sheet thành công!", "success");
@@ -24194,6 +24204,7 @@ function handleGetAllGdtcData() {
         if (spin) spin.classList.add('hidden');
         if (isHoaNhapLockedForCurrentUser()) {
           if (typeof updateHoaNhapTeacherDeclarationNotice === 'function') updateHoaNhapTeacherDeclarationNotice();
+          if (typeof updateGlobalLockUI === 'function') updateGlobalLockUI();
         } else if (savedSuccess && btn) {
           btn.disabled = false;
           btn.className = "px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition flex items-center gap-2";
@@ -29004,6 +29015,11 @@ function handleGetAllGdtcData() {
           if (isResubmitFromReject) {
             delete gdtcTeacherStore._rejected;
             renderGdtcTeacherTable();
+            if (typeof updateGdtcTeacherDeclarationNotice === 'function') updateGdtcTeacherDeclarationNotice();
+            if (typeof updateGlobalLockUI === 'function') updateGlobalLockUI();
+            if (isGdtcLockedForCurrentUser()) {
+              showToast("Đã nộp lại Phân hệ 3 thành công! Hồ sơ đã được khóa lại theo trạng thái khóa chung.", "info");
+            }
           }
           savedSuccess = true;
           localStorage.setItem('gdtc_data_' + currentUser.taiKhoan, JSON.stringify(gdtcTeacherStore));
@@ -29018,7 +29034,10 @@ function handleGetAllGdtcData() {
       } finally {
         isSavingGdtcToCloud = false;
         if (spinSave) spinSave.classList.add('hidden');
-        if (savedSuccess && btnSave) {
+        if (isGdtcLockedForCurrentUser()) {
+          if (typeof updateGdtcTeacherDeclarationNotice === 'function') updateGdtcTeacherDeclarationNotice();
+          if (typeof updateGlobalLockUI === 'function') updateGlobalLockUI();
+        } else if (savedSuccess && btnSave) {
           btnSave.disabled = false;
           btnSave.className = "px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold rounded-xl shadow-md shadow-emerald-600/30 flex items-center gap-2 text-xs sm:text-sm transition";
           if (iconSave) {
